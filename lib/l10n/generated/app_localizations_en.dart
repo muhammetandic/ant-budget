@@ -475,6 +475,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorDebtNotFound => 'That debt entry no longer exists.';
 
   @override
+  String errorDebtCurrency(String code) {
+    return 'Debts are tracked in $code.';
+  }
+
+  @override
+  String errorReceiptCurrency(String code, String reportingCode) {
+    return 'Receipts in $code are not supported. Enter the amount in $reportingCode.';
+  }
+
+  @override
   String get debtsTitle => 'Debts & Claims';
 
   @override
@@ -533,6 +543,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationEnterPerson => 'Enter a person\'s name';
+
+  @override
+  String get debtsDeleteTitle => 'Delete debt or claim?';
+
+  @override
+  String debtsDeleteConfirm(String person) {
+    return 'Delete the record for $person? This cannot be undone.';
+  }
 
   @override
   String get navSettings => 'Settings';

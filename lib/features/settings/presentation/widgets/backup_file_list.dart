@@ -8,12 +8,14 @@ class BackupFileList extends StatelessWidget {
     super.key,
     required this.backups,
     required this.failed,
+    required this.busy,
     required this.onRestore,
     required this.onDelete,
   });
 
   final List<BackupFile> backups;
   final bool failed;
+  final bool busy;
   final ValueChanged<BackupFile> onRestore;
   final ValueChanged<BackupFile> onDelete;
 
@@ -30,9 +32,8 @@ class BackupFileList extends StatelessWidget {
         ),
         child: Text(
           l10n.settingsBackupListFailed,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: palette.negative,
-              ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.negative),
         ),
       );
     }
@@ -45,9 +46,8 @@ class BackupFileList extends StatelessWidget {
         ),
         child: Text(
           l10n.settingsBackupNoBackups,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: palette.muted,
-              ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.muted),
         ),
       );
     }
@@ -57,6 +57,7 @@ class BackupFileList extends StatelessWidget {
         for (final backup in backups)
           _BackupTile(
             backup: backup,
+            enabled: !busy,
             onRestore: () => onRestore(backup),
             onDelete: () => onDelete(backup),
           ),
@@ -68,11 +69,13 @@ class BackupFileList extends StatelessWidget {
 class _BackupTile extends StatelessWidget {
   const _BackupTile({
     required this.backup,
+    required this.enabled,
     required this.onRestore,
     required this.onDelete,
   });
 
   final BackupFile backup;
+  final bool enabled;
   final VoidCallback onRestore;
   final VoidCallback onDelete;
 
@@ -102,17 +105,16 @@ class _BackupTile extends StatelessWidget {
         ),
         title: Text(
           backup.name,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
           '${_formatDate(backup.createdAt?.toLocal())}  •  ${_formatSize(backup.sizeBytes)}',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: palette.muted,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: palette.muted),
         ),
         trailing: PopupMenuButton<String>(
+          enabled: enabled,
           onSelected: (value) {
             if (value == 'restore') onRestore();
             if (value == 'delete') onDelete();
@@ -143,7 +145,7 @@ class _BackupTile extends StatelessWidget {
             ),
           ],
         ),
-        onTap: onRestore,
+        onTap: enabled ? onRestore : null,
       ),
     );
   }

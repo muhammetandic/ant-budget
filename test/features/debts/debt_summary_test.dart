@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/config/app_config.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/debt_type.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/features/debts/domain/entities/debt_entry.dart';
@@ -39,6 +40,27 @@ void main() {
     expect(summary.totalClaims, Money(10000, currency));
     expect(summary.totalDebts, Money(3000, currency));
     expect(summary.netBalance, Money(7000, currency));
+  });
+
+  test('excludes foreign currency instead of relabelling it', () {
+    final summary = DebtSummary.fromEntries([
+      DebtEntry(
+        person: 'Alice',
+        amount: Money(10000, currency),
+        type: DebtType.claim,
+        dueDate: DateTime(2026, 11, 14),
+      ),
+      DebtEntry(
+        person: 'Bob',
+        amount: const Money(9000, Currency.usDollar),
+        type: DebtType.debt,
+        dueDate: DateTime(2026, 11, 14),
+      ),
+    ]);
+
+    expect(summary.totalClaims, Money(10000, currency));
+    expect(summary.totalDebts, Money.zero(currency));
+    expect(summary.netBalance, Money(10000, currency));
   });
 
   test('empty entries produce zero summary', () {

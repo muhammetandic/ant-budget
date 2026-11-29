@@ -41,6 +41,9 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.categoryNameTooLong => l10n.errorCategoryNameTooLong,
       ValidationIssue.categoryInUse => l10n.errorCategoryInUse,
       ValidationIssue.personEmpty => l10n.errorPersonEmpty,
+      ValidationIssue.debtCurrencyMismatch => l10n.errorDebtCurrency(
+        AppConfig.reportingCurrency.code,
+      ),
     };
 
 String _notFound(AppLocalizations l10n, String entityType) =>

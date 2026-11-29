@@ -49,6 +49,7 @@ final class SaveCategoryUseCase {
         icon: category.icon,
         colorValue: category.colorValue,
         isDefault: category.isDefault,
+        kind: category.kind,
       ),
     );
   }

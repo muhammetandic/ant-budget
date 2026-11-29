@@ -229,6 +229,20 @@
   "errorCategoryInUse": "This category is used by transactions, so it cannot be deleted.",
   "errorPersonEmpty": "Enter a person's name.",
   "errorDebtNotFound": "That debt entry no longer exists.",
+  "errorDebtCurrency": "Debts are tracked in {code}.",
+  "@errorDebtCurrency": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "errorReceiptCurrency":
+      "Receipts in {code} are not supported. Enter the amount in {reportingCode}.",
+  "@errorReceiptCurrency": {
+    "placeholders": {
+      "code": { "type": "String" },
+      "reportingCode": { "type": "String" }
+    }
+  },
 
   "navDebts": "Debts & Claims",
   "debtsTitle": "Debts & Claims",
@@ -251,6 +265,13 @@
   "debtMarkSettled": "Mark settled",
   "debtMarkPending": "Mark pending",
   "validationEnterPerson": "Enter a person's name",
+  "debtsDeleteTitle": "Delete debt or claim?",
+  "debtsDeleteConfirm": "Delete the record for {person}? This cannot be undone.",
+  "@debtsDeleteConfirm": {
+    "placeholders": {
+      "person": { "type": "String" }
+    }
+  },
 
   "navSettings": "Settings",
   "settingsTitle": "Settings",

@@ -72,9 +72,12 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     // is only known once the localizations are available (not in [initState]).
     if (_prefilledAmount) return;
     _prefilledAmount = true;
+    final currency = widget.receipt.total.currency;
+    // No exchange rate exists. A foreign total must be entered manually.
+    if (currency != AppConfig.reportingCurrency) return;
     _amount.text = MoneyFormatter.formatMinorUnits(
       widget.receipt.total.minorUnits,
-      AppConfig.reportingCurrency,
+      currency,
       languageCode: context.l10n.localeName,
     );
   }
@@ -94,12 +97,23 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked == null || !mounted) return;
+    setState(() => _date = picked);
   }
 
   Future<void> _save(int? suggestion) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
     final currency = AppConfig.reportingCurrency;
+    final receiptCurrency = widget.receipt.total.currency;
+    if (receiptCurrency != currency) {
+      setState(() {
+        _error = context.l10n.errorReceiptCurrency(
+          receiptCurrency.code,
+          currency.code,
+        );
+      });
+      return;
+    }
+    if (!(_formKey.currentState?.validate() ?? false)) return;
     final amount = AmountInputParser.tryParse(_amount.text, currency: currency);
     // An untouched dropdown keeps the suggestion that filled it in.
     final categoryId = _categoryId ?? suggestion;
@@ -231,10 +245,7 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                _error!,
-                style: TextStyle(color: palette.negative),
-              ),
+              child: Text(_error!, style: TextStyle(color: palette.negative)),
             ),
           SizedBox(
             width: double.infinity,

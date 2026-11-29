@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/app/app_composition.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
+import 'package:ant_budget/core/presentation/primary_action_button.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
@@ -25,6 +26,7 @@ void main() {
     WidgetTester tester,
     String? merchantName, {
     List<Transaction> past = const [],
+    Money total = const Money(29390, Currency.turkishLira),
   }) async {
     final database = AppDatabase(
       NativeDatabase.memory(),
@@ -49,7 +51,7 @@ void main() {
           home: Scaffold(
             body: ReceiptReviewForm(
               receipt: ScannedReceipt(
-                total: const Money(29390, Currency.turkishLira),
+                total: total,
                 purchasedAt: DateTime(2026, 10, 16),
                 merchantName: merchantName,
               ),
@@ -114,6 +116,25 @@ void main() {
 
     expect(selectedCategory(tester), isNull);
 
+    await shutDown(tester, database);
+  });
+
+  testWidgets('refuses to convert a foreign currency receipt', (tester) async {
+    final database = await pumpForm(
+      tester,
+      'ŞOK',
+      total: const Money(29390, Currency.usDollar),
+    );
+
+    final amount = tester
+        .widget<TextFormField>(find.byType(TextFormField).at(1))
+        .controller!;
+    expect(amount.text, isEmpty);
+
+    await tester.tap(find.byType(PrimaryActionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('USD'), findsWidgets);
     await shutDown(tester, database);
   });
 }

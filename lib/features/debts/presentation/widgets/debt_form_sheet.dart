@@ -40,6 +40,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   late bool _isSettled;
   String? _error;
   bool _saving = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -121,17 +122,45 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   }
 
   Future<void> _delete() async {
-    final id = widget.entry?.id;
-    if (id == null) return;
+    final entry = widget.entry;
+    final id = entry?.id;
+    if (id == null || _deleting) return;
 
-    final result = await ref.read(deleteDebtUseCaseProvider)(id);
-    if (!mounted) return;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.debtsDeleteTitle),
+        content: Text(l10n.debtsDeleteConfirm(entry!.person)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: Text(l10n.actionDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
 
-    result.fold((failure) {
-      setState(() {
-        _error = failureMessageOf(context, failure);
-      });
-    }, (_) => Navigator.of(context).pop());
+    setState(() => _deleting = true);
+    try {
+      final result = await ref.read(deleteDebtUseCaseProvider)(id);
+      if (!mounted) return;
+      result.fold((failure) {
+        setState(() {
+          _error = failureMessageOf(context, failure);
+        });
+      }, (_) => Navigator.of(context).pop());
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
   }
 
   @override
@@ -148,7 +177,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: l10n.actionDelete,
-            onPressed: _saving ? null : _delete,
+            onPressed: _saving || _deleting ? null : _delete,
           ),
         IconButton(
           icon: const Icon(Icons.close),
@@ -198,9 +227,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
               ),
               prefixIcon: const Icon(Icons.attach_money),
             ),
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
           const SizedBox(height: 8),
           ListTile(

@@ -469,6 +469,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorDebtNotFound => 'Bu borç kaydı artık mevcut değil.';
 
   @override
+  String errorDebtCurrency(String code) {
+    return 'Borçlar $code cinsinden tutulur.';
+  }
+
+  @override
+  String errorReceiptCurrency(String code, String reportingCode) {
+    return '$code cinsinden fişler desteklenmiyor. Tutarı $reportingCode cinsinden girin.';
+  }
+
+  @override
   String get debtsTitle => 'Borç & Alacak';
 
   @override
@@ -527,6 +537,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get validationEnterPerson => 'Bir kişi adı girin';
+
+  @override
+  String get debtsDeleteTitle => 'Borç veya alacak silinsin mi?';
+
+  @override
+  String debtsDeleteConfirm(String person) {
+    return '$person kaydı silinsin mi? Bu işlem geri alınamaz.';
+  }
 
   @override
   String get navSettings => 'Ayarlar';

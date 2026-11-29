@@ -162,7 +162,8 @@ class GoogleDriveBackupService {
         if (await sidecar.exists()) await sidecar.delete();
       }
       await stagedFile.rename(dbFile.path);
-      if (await previousFile.exists()) await previousFile.delete();
+      // Check the replacement before destroying the only rollback copy.
+      await _validateDatabase(dbFile);
     } catch (_) {
       if (await previousFile.exists()) {
         if (await dbFile.exists()) await dbFile.delete();
@@ -170,6 +171,17 @@ class GoogleDriveBackupService {
       }
       rethrow;
     }
+  }
+
+  /// Discards the rollback copy once the restored database reopens cleanly.
+  ///
+  /// Called by the UI after it invalidates `appDatabaseProvider` so migrations
+  /// and `beforeOpen` have run on the replacement file.
+  Future<void> confirmRestore() async {
+    final dbFile = File(await _getDatabasePath());
+    final previousFile = File('${dbFile.path}.restore_previous');
+    await _validateDatabase(dbFile);
+    if (await previousFile.exists()) await previousFile.delete();
   }
 
   /// Backs up the database to Google Drive.

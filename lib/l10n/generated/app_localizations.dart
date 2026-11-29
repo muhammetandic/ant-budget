@@ -932,6 +932,18 @@ abstract class AppLocalizations {
   /// **'That debt entry no longer exists.'**
   String get errorDebtNotFound;
 
+  /// No description provided for @errorDebtCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts are tracked in {code}.'**
+  String errorDebtCurrency(String code);
+
+  /// No description provided for @errorReceiptCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts in {code} are not supported. Enter the amount in {reportingCode}.'**
+  String errorReceiptCurrency(String code, String reportingCode);
+
   /// No description provided for @debtsTitle.
   ///
   /// In en, this message translates to:
@@ -1051,6 +1063,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a person\'s name'**
   String get validationEnterPerson;
+
+  /// No description provided for @debtsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete debt or claim?'**
+  String get debtsDeleteTitle;
+
+  /// No description provided for @debtsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the record for {person}? This cannot be undone.'**
+  String debtsDeleteConfirm(String person);
 
   /// No description provided for @navSettings.
   ///

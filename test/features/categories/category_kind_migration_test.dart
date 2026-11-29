@@ -10,26 +10,31 @@ import 'package:ant_budget/core/values/transaction_kind.dart';
 /// categories without asking the user to recreate anything.
 void main() {
   test('upgrades v3 in place without losing categories', () async {
-    final database = AppDatabase(
-      NativeDatabase.memory(setup: seedV3Database),
-    );
+    final database = AppDatabase(NativeDatabase.memory(setup: seedV3Database));
 
     final rows = await database.select(database.categories).get();
-    expect(rows.map((row) => row.name), containsAll(['Groceries', 'Salary']));
+    expect(
+      rows.map((row) => row.name),
+      containsAll(['Groceries', 'Salary', 'Paycheck']),
+    );
     final byName = {for (final row in rows) row.name: row.kind};
     expect(byName['Groceries'], TransactionKind.expense);
     expect(byName['Salary'], TransactionKind.income);
+    // Renamed income categories are still recognised by their stable icon.
+    expect(byName['Paycheck'], TransactionKind.income);
 
     // The upgraded schema accepts an explicitly typed new category.
-    await database.into(database.categories).insert(
-      CategoriesCompanion.insert(
-        name: 'Freelance',
-        icon: CategoryIcon.salary,
-        colorValue: 0xFF00796B,
-        kind: const Value(TransactionKind.income),
-      ),
-    );
-    expect(await database.select(database.categories).get(), hasLength(3));
+    await database
+        .into(database.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            name: 'Freelance',
+            icon: CategoryIcon.salary,
+            colorValue: 0xFF00796B,
+            kind: const Value(TransactionKind.income),
+          ),
+        );
+    expect(await database.select(database.categories).get(), hasLength(4));
 
     await database.close();
   });
@@ -51,6 +56,7 @@ void seedV3Database(dynamic raw) {
   raw.execute(
     "INSERT INTO categories (id, name, icon, color_value) VALUES "
     "(1, 'Groceries', 'groceries', 781652312), "
-    "(2, 'Salary', 'salary', 4291453191);",
+    "(2, 'Salary', 'salary', 4291453191), "
+    "(3, 'Paycheck', 'salary', 4291453191);",
   );
 }

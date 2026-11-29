@@ -21,6 +21,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   List<BackupFile> _backups = [];
   bool _loadingBackups = false;
   bool _backingUp = false;
+  bool _restoring = false;
   bool _backupListFailed = false;
   String? _accountId;
 
@@ -113,49 +114,58 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   }
 
   Future<void> _restoreBackup(BackupFile backup) async {
+    if (_restoring) return;
     final l10n = AppLocalizations.of(context);
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.settingsBackupRestoreConfirmTitle),
-        content: Text(l10n.settingsBackupRestoreConfirmMessage(backup.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.actionCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.orange),
-            child: Text(l10n.settingsBackupRestore),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm != true || !mounted) return;
-
+    setState(() => _restoring = true);
     try {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.settingsBackupRestoreConfirmTitle),
+          content: Text(l10n.settingsBackupRestoreConfirmMessage(backup.name)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.actionCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(backgroundColor: Colors.orange),
+              child: Text(l10n.settingsBackupRestore),
+            ),
+          ],
+        ),
+      );
+
+      if (confirm != true || !mounted) return;
+
       final result = await ref.read(restoreBackupUseCaseProvider)(backup);
-      if (mounted) {
-        switch (result) {
-          case RestoreSuccess():
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(l10n.settingsBackupRestored),
-                backgroundColor: Colors.green,
-              ),
-            );
-          case RestoreFailure():
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(l10n.settingsBackupRestoreFailed),
-                backgroundColor: Colors.red,
-              ),
-            );
-        }
+      if (!mounted) return;
+      switch (result) {
+        case RestoreSuccess():
+          // Reopen through the provider so migrations run before the rollback
+          // copy kept by the backup service is discarded.
+          ref.invalidate(appDatabaseProvider);
+          await ref
+              .read(appDatabaseProvider)
+              .customStatement('PRAGMA integrity_check');
+          await ref.read(googleDriveBackupServiceProvider).confirmRestore();
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.settingsBackupRestored),
+              backgroundColor: Colors.green,
+            ),
+          );
+        case RestoreFailure():
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.settingsBackupRestoreFailed),
+              backgroundColor: Colors.red,
+            ),
+          );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -165,7 +175,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         );
       }
     } finally {
-      ref.invalidate(appDatabaseProvider);
+      if (mounted) setState(() => _restoring = false);
     }
   }
 
@@ -233,9 +243,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           if (!isSignedIn) ...[
             Text(
               l10n.settingsBackupSignInRequired,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: palette.muted,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: palette.muted),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -304,6 +313,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             BackupFileList(
               backups: _backups,
               failed: _backupListFailed,
+              busy: _restoring,
               onRestore: _restoreBackup,
               onDelete: _deleteBackup,
             ),

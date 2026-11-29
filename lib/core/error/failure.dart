@@ -82,6 +82,9 @@ enum ValidationIssue {
 
   /// A debt or claim was submitted without a person name.
   personEmpty,
+
+  /// A debt or claim was submitted in a currency other than the reporting one.
+  debtCurrencyMismatch,
 }
 
 /// A requested entity does not exist (or no longer exists).

@@ -57,11 +57,11 @@ class AppDatabase extends _$AppDatabase {
       // Older app versions simply ignore the new column.
       if (from < categoryKindSchemaVersion) {
         await m.addColumn(categories, categories.kind);
+        // `name` is user-editable and localized; `icon` is a stable enum value.
+        // Renamed salary categories must keep their income kind.
         await customStatement(
           "UPDATE categories SET kind = 'income' "
-          "WHERE lower(name) IN "
-          "('salary', 'freelance', 'other income', "
-          "'maaş', 'serbest gelir', 'diğer gelir')",
+          "WHERE icon = 'salary'",
         );
       }
     },

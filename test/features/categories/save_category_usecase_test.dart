@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/domain/usecases/save_category_usecase.dart';
 
@@ -19,12 +20,14 @@ void main() {
     String name = 'Market',
     int? id,
     bool isDefault = false,
+    TransactionKind kind = TransactionKind.expense,
   }) => Category(
     id: id,
     name: name,
     icon: CategoryIcon.groceries,
     colorValue: 0xFF2E7D32,
     isDefault: isDefault,
+    kind: kind,
   );
 
   test('stores a valid category and returns its id', () async {
@@ -75,5 +78,11 @@ void main() {
 
     expect(repository.saved.single.id, 3);
     expect(repository.saved.single.isDefault, isTrue);
+  });
+
+  test('keeps the income kind when editing', () async {
+    await useCase(category(id: 4, kind: TransactionKind.income));
+
+    expect(repository.saved.single.kind, TransactionKind.income);
   });
 }

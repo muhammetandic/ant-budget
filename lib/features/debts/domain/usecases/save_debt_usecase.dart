@@ -1,3 +1,4 @@
+import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/features/debts/domain/entities/debt_entry.dart';
@@ -26,6 +27,16 @@ class SaveDebtUseCase {
         ValidationFailure(
           message: 'Enter an amount greater than zero.',
           issue: ValidationIssue.amountNotPositive,
+          field: 'amount',
+        ),
+      );
+    }
+
+    if (entry.amount.currency != AppConfig.reportingCurrency) {
+      return const Result.err(
+        ValidationFailure(
+          message: 'Debts are tracked in the reporting currency.',
+          issue: ValidationIssue.debtCurrencyMismatch,
           field: 'amount',
         ),
       );

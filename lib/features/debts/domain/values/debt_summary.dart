@@ -21,22 +21,24 @@ class DebtSummary extends Equatable {
 
   factory DebtSummary.fromEntries(List<DebtEntry> entries) {
     final currency = AppConfig.reportingCurrency;
-    var claims = 0;
-    var debts = 0;
+    var claims = Money.zero(currency);
+    var debts = Money.zero(currency);
 
     for (final entry in entries) {
       if (entry.isSettled) continue;
+      // No exchange rate exists. Never label foreign minor units as this currency.
+      if (entry.amount.currency != currency) continue;
       if (entry.type == DebtType.claim) {
-        claims += entry.amount.minorUnits;
+        claims = claims + entry.amount;
       } else {
-        debts += entry.amount.minorUnits;
+        debts = debts + entry.amount;
       }
     }
 
     return DebtSummary(
-      totalClaims: Money(claims, currency),
-      totalDebts: Money(debts, currency),
-      netBalance: Money(claims - debts, currency),
+      totalClaims: claims,
+      totalDebts: debts,
+      netBalance: claims - debts,
     );
   }
 

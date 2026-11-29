@@ -164,6 +164,20 @@
   "errorCategoryInUse": "Bu kategori işlemlerde kullanıldığı için silinemez.",
   "errorPersonEmpty": "Bir kişi adı girin.",
   "errorDebtNotFound": "Bu borç kaydı artık mevcut değil.",
+  "errorDebtCurrency": "Borçlar {code} cinsinden tutulur.",
+  "@errorDebtCurrency": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "errorReceiptCurrency":
+      "{code} cinsinden fişler desteklenmiyor. Tutarı {reportingCode} cinsinden girin.",
+  "@errorReceiptCurrency": {
+    "placeholders": {
+      "code": { "type": "String" },
+      "reportingCode": { "type": "String" }
+    }
+  },
 
   "navDebts": "Borç & Alacak",
   "debtsTitle": "Borç & Alacak",
@@ -186,6 +200,14 @@
   "debtMarkSettled": "Ödendi olarak işaretle",
   "debtMarkPending": "Bekliyor olarak işaretle",
   "validationEnterPerson": "Bir kişi adı girin",
+  "debtsDeleteTitle": "Borç veya alacak silinsin mi?",
+  "debtsDeleteConfirm":
+      "{person} kaydı silinsin mi? Bu işlem geri alınamaz.",
+  "@debtsDeleteConfirm": {
+    "placeholders": {
+      "person": { "type": "String" }
+    }
+  },
 
   "navSettings": "Ayarlar",
   "settingsTitle": "Ayarlar",
