@@ -10,24 +10,24 @@ part of 'app_router.dart';
 // ignore_for_file: type=lint, type=warning
 /// The application's [GoRouter] configuration.
 ///
-/// The five tabs live inside a [ShellRoute] so the bottom bar survives tab
-/// switches, while creation/scanning screens are pushed above the shell.
+/// The four main tabs live inside a [ShellRoute] so the bottom bar survives tab
+/// switches. Secondary screens and creation/scanning flows sit outside it.
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
 
 /// The application's [GoRouter] configuration.
 ///
-/// The five tabs live inside a [ShellRoute] so the bottom bar survives tab
-/// switches, while creation/scanning screens are pushed above the shell.
+/// The four main tabs live inside a [ShellRoute] so the bottom bar survives tab
+/// switches. Secondary screens and creation/scanning flows sit outside it.
 
 final class AppRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
   /// The application's [GoRouter] configuration.
   ///
-  /// The five tabs live inside a [ShellRoute] so the bottom bar survives tab
-  /// switches, while creation/scanning screens are pushed above the shell.
+  /// The four main tabs live inside a [ShellRoute] so the bottom bar survives tab
+  /// switches. Secondary screens and creation/scanning flows sit outside it.
   AppRouterProvider._()
     : super(
         from: null,
@@ -61,4 +61,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'75fd56dba0f4e8f81ce0fd3c99da0fc168ad87e5';
+String _$appRouterHash() => r'd1c9fa708eb7fc25130baea38cc4cf9618941103';

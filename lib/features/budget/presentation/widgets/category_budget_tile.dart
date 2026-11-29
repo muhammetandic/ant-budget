@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/features/budget/domain/values/category_budget_summary.dart';
@@ -9,11 +10,13 @@ import 'package:ant_budget/features/categories/presentation/category_label.dart'
 import 'package:ant_budget/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
-/// One category's budget: spending against its limit, with the shared health
-/// colour, one line of copy and a tap target that opens the form for it.
+/// One category's budget: name with right-aligned amounts, plus a usage bar
+/// that starts after the icon and sits directly under the text.
 ///
-/// [category] is nullable because a category can be deleted a moment before the
-/// list rebuilds; such a row renders as "unknown" instead of crashing.
+/// The palette colour carries the warning state, so the row drops the percent,
+/// the "limit" word and the derived remaining value.
+/// [category] is nullable because a category can be deleted a moment before
+/// the list rebuilds; such a row renders as "unknown" instead of crashing.
 class CategoryBudgetTile extends StatelessWidget {
   const CategoryBudgetTile({
     super.key,
@@ -22,21 +25,25 @@ class CategoryBudgetTile extends StatelessWidget {
   });
 
   final CategoryBudgetSummary summary;
-
-  /// The category this budget caps, resolved from the category index.
   final Category? category;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.designPalette;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final progress = summary.progress;
-    final color = BudgetStatusPalette.colorFor(progress.status, scheme);
+    final color = BudgetStatusPalette.colorFor(
+      progress.status,
+      theme.colorScheme,
+    );
     final category = this.category;
     final limit = progress.limit;
     String format(Money money) =>
         MoneyFormatter.format(money, languageCode: l10n.localeName);
+    final amountLine = limit == null
+        ? '${format(progress.spent)} · ${l10n.budgetNoneSet}'
+        : '${format(progress.spent)} / ${format(limit)}';
 
     return InkWell(
       onTap: () => CategoryBudgetSheet.show(
@@ -45,13 +52,13 @@ class CategoryBudgetTile extends StatelessWidget {
         initial: summary,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 11, 16, 12),
         child: Row(
           children: [
             category == null
-                ? const UnknownCategoryAvatar()
-                : CategoryAvatar(category: category),
-            const SizedBox(width: 12),
+                ? const UnknownCategoryAvatar(radius: 19)
+                : CategoryAvatar(category: category, radius: 19),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,52 +70,36 @@ class CategoryBudgetTile extends StatelessWidget {
                           category == null
                               ? l10n.reportsUnknownCategory
                               : categoryLabel(l10n, category),
-                          style: theme.textTheme.titleSmall,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (limit != null)
-                        Text(
-                          l10n.budgetOfLimit(format(limit)),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          format(progress.spent),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+                      const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          BudgetStatusPalette.labelFor(context, progress),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          amountLine,
                           textAlign: TextAlign.end,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: color,
-                            fontWeight: FontWeight.w600,
+                            color: palette.muted,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: progress.usage.clamp(0.0, 1.0).toDouble(),
-                    minHeight: 5,
-                    borderRadius: BorderRadius.circular(3),
-                    color: color,
-                    backgroundColor: scheme.surfaceContainerHighest,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: progress.usage.clamp(0.0, 1.0).toDouble(),
+                      minHeight: 6,
+                      color: color,
+                      backgroundColor: palette.line,
+                    ),
                   ),
                 ],
               ),

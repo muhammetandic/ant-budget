@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/features/settings/domain/repositories/backup_repository.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
 
@@ -19,12 +20,35 @@ class BackupFileList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (failed) return Text(l10n.settingsBackupListFailed);
+    final palette = context.designPalette;
+    if (failed) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: palette.raised,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          l10n.settingsBackupListFailed,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: palette.negative,
+              ),
+        ),
+      );
+    }
     if (backups.isEmpty) {
-      return Text(
-        l10n.settingsBackupNoBackups,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: palette.raised,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          l10n.settingsBackupNoBackups,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: palette.muted,
+              ),
+        ),
       );
     }
 
@@ -67,13 +91,26 @@ class _BackupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.designPalette;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
-        leading: const Icon(Icons.backup_table),
-        title: Text(backup.name),
+        leading: CircleAvatar(
+          backgroundColor: palette.raised,
+          child: Icon(Icons.backup_table, color: palette.info, size: 20),
+        ),
+        title: Text(
+          backup.name,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+        ),
         subtitle: Text(
           '${_formatDate(backup.createdAt?.toLocal())}  •  ${_formatSize(backup.sizeBytes)}',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: palette.muted,
+              ),
         ),
         trailing: PopupMenuButton<String>(
           onSelected: (value) {
@@ -85,7 +122,7 @@ class _BackupTile extends StatelessWidget {
               value: 'restore',
               child: Row(
                 children: [
-                  const Icon(Icons.restore),
+                  Icon(Icons.restore, color: palette.muted),
                   const SizedBox(width: 8),
                   Text(l10n.settingsBackupRestore),
                 ],
@@ -95,11 +132,11 @@ class _BackupTile extends StatelessWidget {
               value: 'delete',
               child: Row(
                 children: [
-                  const Icon(Icons.delete, color: Colors.red),
+                  Icon(Icons.delete, color: palette.negative),
                   const SizedBox(width: 8),
                   Text(
                     l10n.actionDelete,
-                    style: const TextStyle(color: Colors.red),
+                    style: TextStyle(color: palette.negative),
                   ),
                 ],
               ),

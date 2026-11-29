@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
+import 'package:ant_budget/core/presentation/choice_switch.dart';
+import 'package:ant_budget/core/presentation/secondary_app_bar.dart';
 import 'package:ant_budget/core/widgets/empty_state.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
 import 'package:ant_budget/features/debts/presentation/providers/debt_providers.dart';
@@ -22,91 +24,69 @@ class DebtsScreen extends ConsumerWidget {
     final filtered = ref.watch(filteredDebtsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.debtsTitle),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.dashboard);
-            }
-          },
-        ),
+      appBar: SecondaryAppBar(
+        title: l10n.debtsTitle,
+        onBack: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.dashboard);
+          }
+        },
       ),
       body: debtsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => FailureView(
-          error: err,
+        error: (error, _) => FailureView(
+          error: error,
           onRetry: () => ref.invalidate(debtsListProvider),
         ),
-        data: (allDebts) {
-          return CustomScrollView(
-            slivers: [
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: DebtSummaryCard(),
+        data: (_) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
+          children: [
+            const DebtSummaryCard(),
+            const SizedBox(height: 12),
+            ChoiceSwitch<DebtFilter>(
+              options: [
+                ChoiceOption(
+                  value: DebtFilter.all,
+                  icon: Icons.list_alt_outlined,
+                  label: l10n.debtsAll,
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: SegmentedButton<DebtFilter>(
-                    segments: [
-                      ButtonSegment(
-                        value: DebtFilter.all,
-                        label: Text(l10n.debtsAll),
-                      ),
-                      ButtonSegment(
-                        value: DebtFilter.claims,
-                        label: Text(l10n.debtsClaims),
-                      ),
-                      ButtonSegment(
-                        value: DebtFilter.debts,
-                        label: Text(l10n.debtsDebts),
-                      ),
-                    ],
-                    selected: {activeFilter},
-                    onSelectionChanged: (selected) {
-                      ref
-                          .read(activeDebtFilterProvider.notifier)
-                          .select(selected.first);
-                    },
-                  ),
+                ChoiceOption(
+                  value: DebtFilter.claims,
+                  icon: Icons.call_received,
+                  label: l10n.debtsClaims,
                 ),
-              ),
-              if (filtered.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: EmptyState(
-                    icon: Icons.handshake_outlined,
-                    message: l10n.debtsEmpty,
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 96),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final entry = filtered[index];
-                      return DebtListTile(
-                        key: ValueKey(entry.id ?? index),
-                        entry: entry,
-                      );
-                    }, childCount: filtered.length),
-                  ),
+                ChoiceOption(
+                  value: DebtFilter.debts,
+                  icon: Icons.call_made,
+                  label: l10n.debtsDebts,
                 ),
-            ],
-          );
-        },
+              ],
+              selected: activeFilter,
+              onChanged: (filter) =>
+                  ref.read(activeDebtFilterProvider.notifier).select(filter),
+            ),
+            const SizedBox(height: 20),
+            if (filtered.isEmpty)
+              SizedBox(
+                height: 220,
+                child: EmptyState(
+                  icon: Icons.handshake_outlined,
+                  message: l10n.debtsEmpty,
+                ),
+              )
+            else
+              for (final entry in filtered) ...[
+                DebtListTile(key: ValueKey(entry.id), entry: entry),
+                const SizedBox(height: 8),
+              ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => DebtFormSheet.show(context),
+        tooltip: l10n.debtsAddTooltip,
         icon: const Icon(Icons.add),
         label: Text(l10n.actionAdd),
       ),

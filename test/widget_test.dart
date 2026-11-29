@@ -53,7 +53,7 @@ void main() {
     final database = await boot(tester);
 
     expect(find.text('Ant Budget'), findsOneWidget);
-    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Overview'), findsNWidgets(2));
     expect(find.text('₺0.00'), findsWidgets);
 
     await shutDown(tester, database);
@@ -65,8 +65,8 @@ void main() {
 
     final database = await boot(tester);
 
-    expect(find.text('Genel Bakış'), findsOneWidget);
-    expect(find.text('Gider'), findsOneWidget);
+    expect(find.text('Genel Bakış'), findsNWidgets(2));
+    expect(find.text('Gider'), findsWidgets);
     // Amounts and month headers follow the language, not just the labels.
     expect(find.text('₺0,00'), findsWidgets);
     expect(
@@ -90,8 +90,8 @@ void main() {
     await tester.tap(find.text('Kategoriler'));
     await tester.pumpAndSettle();
 
-    // The seeded categories are translated. The list no longer prints a usage
-    // line; only the categories and their delete affordance are shown.
+    // The seeded categories are translated and stay in one scrollable list
+    // with a delete affordance on every row.
     expect(find.text('Market'), findsOneWidget);
     expect(find.byTooltip('Sil'), findsWidgets);
 
@@ -102,6 +102,7 @@ void main() {
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Kira'), 200);
     expect(find.text('Kira'), findsOneWidget);
     expect(find.text('Kategori kaydedildi.'), findsOneWidget);
 
@@ -148,7 +149,7 @@ void main() {
 
     final database = await boot(tester);
 
-    expect(find.text('Genel Bakış'), findsOneWidget);
+    expect(find.text('Genel Bakış'), findsNWidgets(2));
 
     await shutDown(tester, database);
   });

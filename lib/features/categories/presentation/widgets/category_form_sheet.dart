@@ -22,13 +22,5 @@ class CategoryFormSheet extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      16,
-      16,
-      16,
-      MediaQuery.viewInsetsOf(context).bottom + 16,
-    ),
-    child: CategoryForm(category: category),
-  );
+  Widget build(BuildContext context) => CategoryForm(category: category);
 }

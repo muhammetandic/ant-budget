@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ant_budget/app/router/app_routes.dart';
+import 'package:ant_budget/core/presentation/secondary_app_bar.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
 import 'package:ant_budget/features/receipt_scan/presentation/providers/receipt_scan_controller.dart';
 import 'package:ant_budget/features/receipt_scan/presentation/widgets/receipt_review_form.dart';
@@ -20,7 +23,16 @@ class ReceiptReviewScreen extends ConsumerWidget {
     final state = ref.watch(scanReceiptControllerProvider(imagePath));
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.scanReviewTitle)),
+      appBar: SecondaryAppBar(
+        title: context.l10n.scanReviewTitle,
+        onBack: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.dashboard);
+          }
+        },
+      ),
       body: state.when(
         loading: () => const _ReadingIndicator(),
         error: (error, _) => FailureView(

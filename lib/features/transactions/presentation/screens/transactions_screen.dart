@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:ant_budget/app/router/app_routes.dart';
+import 'package:ant_budget/core/config/app_config.dart';
+import 'package:ant_budget/core/presentation/panel_card.dart';
+import 'package:ant_budget/core/presentation/screen_header.dart';
+import 'package:ant_budget/features/dashboard/presentation/widgets/dashboard_add_menu.dart';
 import 'package:ant_budget/features/transactions/presentation/providers/transaction_providers.dart';
 import 'package:ant_budget/features/transactions/presentation/widgets/month_switcher.dart';
 import 'package:ant_budget/features/transactions/presentation/widgets/transaction_list.dart';
+import 'package:ant_budget/features/transactions/presentation/widgets/transaction_summary_card.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
-/// Full history of the selected month with swipe-to-delete.
+/// Full history of the selected month with day headings and swipe-to-delete.
 class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({super.key});
 
@@ -17,22 +20,27 @@ class TransactionsScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.transactionsTitle)),
-      body: Column(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
-            child: MonthSwitcher(),
+          ScreenHeader(
+            eyebrow: AppConfig.appName,
+            title: l10n.transactionsTitle,
+            actions: const [MonthSwitcher()],
           ),
-          const Divider(height: 1),
-          Expanded(child: TransactionList(period: month)),
+          TransactionSummaryCard(period: month),
+          const SizedBox(height: 12),
+          PanelCard(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+            child: TransactionList(
+              period: month,
+              groupByDay: true,
+              shrinkWrap: true,
+            ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AppRoutes.addTransaction),
-        tooltip: l10n.transactionsAddTooltip,
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: const DashboardAddMenu(),
     );
   }
 }

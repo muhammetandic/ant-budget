@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 
 /// A spending category transactions can be assigned to.
 @immutable
@@ -11,6 +12,7 @@ final class Category extends Equatable {
     required this.icon,
     required this.colorValue,
     this.isDefault = false,
+    this.kind = TransactionKind.expense,
   });
 
   /// Database identity; `null` for a category that was not saved yet.
@@ -27,6 +29,9 @@ final class Category extends Equatable {
   /// Whether the category ships with the app.
   final bool isDefault;
 
+  /// Direction this category is meant for.
+  final TransactionKind kind;
+
   @override
-  List<Object?> get props => [id, name, icon, colorValue, isDefault];
+  List<Object?> get props => [id, name, icon, colorValue, isDefault, kind];
 }

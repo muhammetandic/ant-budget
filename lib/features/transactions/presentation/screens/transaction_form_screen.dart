@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ant_budget/app/router/app_routes.dart';
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/presentation/primary_action_button.dart';
+import 'package:ant_budget/core/presentation/secondary_app_bar.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
 import 'package:ant_budget/core/values/money.dart';
@@ -145,12 +150,17 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     final categories = ref.watch(categoriesProvider);
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.initial == null
-              ? l10n.addTransactionTitle
-              : l10n.editTransactionTitle,
-        ),
+      appBar: SecondaryAppBar(
+        title: widget.initial == null
+            ? l10n.addTransactionTitle
+            : l10n.editTransactionTitle,
+        onBack: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.dashboard);
+          }
+        },
       ),
       body: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -161,6 +171,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   }
 
   Widget _form(BuildContext context, List<Category> items) {
+    final palette = context.designPalette;
     final merchantHistory =
         ref.watch(allTransactionsProvider).asData?.value ?? [];
     final merchants =
@@ -173,7 +184,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           TransactionFormFields(
             amountController: _amountController,
@@ -195,18 +206,16 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: palette.negative),
               ),
             ),
-          FilledButton(
-            onPressed: _submitting ? null : _submit,
-            child: _submitting
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(context.l10n.actionSave),
+          SizedBox(
+            width: double.infinity,
+            child: PrimaryActionButton(
+              label: context.l10n.actionSave,
+              onPressed: _submit,
+              loading: _submitting,
+            ),
           ),
         ],
       ),

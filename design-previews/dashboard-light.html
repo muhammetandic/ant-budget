@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101512">
+  <title>Ant Budget — Açık Tema</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101512;
+      --panel: #191f1b;
+      --panel-2: #202722;
+      --line: #2b342e;
+      --text: #f0f3ed;
+      --muted: #b0bbb2;
+      --lime: #d5fa73;
+      --mint: #9bd8b2;
+      --coral: #ff977c;
+      --blue: #8aaaff;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    button { color: inherit; font: inherit; }
+    .layout { min-height: 100vh; display: grid; grid-template-columns: 238px minmax(0,1fr); }
+    aside { height: 100vh; position: sticky; top: 0; display: flex; flex-direction: column; padding: 28px 17px 20px; border-right: 1px solid var(--line); background: #141a16; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 11px 38px; font-size: 16px; font-weight: 760; letter-spacing: -.4px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; color: #141a16; background: var(--lime); font-size: 17px; font-weight: 900; }
+    .section-label { padding: 0 12px 10px; color: #a1ada3; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 12px; color: #c0c9c1; background: transparent; text-align: left; cursor: pointer; font-size: 13px; }
+    .nav button.active { color: var(--lime); background: #283126; }
+    .nav button:hover { background: var(--panel-2); }
+    .nav-icon { width: 20px; color: inherit; text-align: center; font-size: 17px; }
+    .side-spacer { flex: 1; }
+    .goal { padding: 15px; border: 1px solid #394234; border-radius: 17px; background: linear-gradient(145deg, #252e22, #202821); }
+    .goal-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .goal-value { margin-top: 8px; font-size: 17px; font-weight: 760; }
+    .goal-meter { height: 5px; margin: 11px 0 7px; border-radius: 9px; background: #404a3b; overflow: hidden; }
+    .goal-meter span { display: block; width: 72%; height: 100%; border-radius: inherit; background: var(--lime); }
+    .goal-note { color: var(--muted); font-size: 11px; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 17px 7px 0; margin-top: 17px; border-top: 1px solid var(--line); }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #493c2e; background: #ebc49f; font-size: 11px; font-weight: 800; }
+    .profile strong, .profile small { display: block; }
+    .profile strong { font-size: 11px; }
+    .profile small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    main { min-width: 0; padding: 32px clamp(22px, 4vw, 60px) 60px; }
+    .content { width: min(1120px, 100%); margin: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 26px; }
+    .date { color: var(--muted); font-size: 12px; letter-spacing: .2px; }
+    .date-day { display: block; margin-top: 3px; color: #e1e7df; font-size: 14px; font-weight: 650; letter-spacing: 0; }
+    h1 { margin: 5px 0 0; font-size: clamp(24px,3vw,32px); line-height: 1.12; letter-spacing: -1.1px; }
+    .header-actions { display: flex; align-items: center; gap: 9px; }
+    .period { border: 1px solid var(--line); background: var(--panel); }
+    .period { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 3px 6px; border-radius: 15px; font-size: 12px; font-weight: 680; }
+    .period button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #39433b; border-radius: 11px; color: var(--text); background: #252d27; cursor: pointer; font-size: 21px; line-height: 1; transition: background .15s,border-color .15s; }
+    .period button:hover { border-color: #596650; background: #303a31; }
+    .period button { padding: 2px; border: 0; color: var(--muted); background: none; }
+    .main-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(280px,.85fr); gap: 17px; align-items: start; }
+    .column { display: grid; gap: 17px; min-width: 0; }
+    .left-column { gap: 14px; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .hero { position: relative; overflow: hidden; min-height: 160px; padding: 15px 20px 13px; border: 0; color: #152017; background: var(--lime); }
+    .hero:after { content: ""; position: absolute; width: 270px; height: 270px; right: -88px; top: -115px; border: 1px solid rgba(23,40,22,.12); border-radius: 50%; box-shadow: 0 0 0 25px rgba(23,40,22,.04), 0 0 0 55px rgba(23,40,22,.035), 0 0 0 85px rgba(23,40,22,.025); }
+    .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; color: rgba(21,32,23,.72); font-size: 11px; }
+    .visibility { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 99px; background: rgba(21,32,23,.09); font-size: 10px; }
+    .hero-amount { position: relative; z-index: 1; margin: 9px 0 13px; font-size: clamp(32px,4.1vw,44px); font-weight: 780; letter-spacing: -2.2px; line-height: 1; }
+    .hero-amount small { font-size: 19px; letter-spacing: -.4px; }
+    .hero-bottom { position: relative; z-index: 1; display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+    .hero-bottom span, .hero-bottom strong { display: block; }
+    .hero-bottom span { color: rgba(21,32,23,.78); font-size: 11px; }
+    .hero-bottom strong { margin-top: 3px; font-size: 13px; }
+    .hero-action { padding: 9px 12px; border: 0; border-radius: 11px; color: #eff4e9; background: #18231a; font-size: 10px; font-weight: 680; cursor: pointer; }
+    .hero-metrics { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 13px; padding-top: 10px; border-top: 1px solid rgba(21,32,23,.17); }
+    .metric { text-align: center; }
+    .metric-label { display: flex; align-items: center; justify-content: center; gap: 7px; color: rgba(21,32,23,.72); font-size: 10px; }
+    .metric-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+    .metric:nth-child(2) .metric-dot { background: var(--coral); }
+    .metric:nth-child(3) .metric-dot { background: var(--blue); }
+    .hero-metrics .metric:nth-child(2) .metric-dot { background: #cc664e; }
+    .hero-metrics .metric:nth-child(3) .metric-dot { background: #536fbd; }
+    .metric-value { margin-top: 5px; color: #17221d; font-size: clamp(13px,1.55vw,17px); font-weight: 760; letter-spacing: -.35px; white-space: nowrap; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 19px 14px; }
+    .panel-head h2 { margin: 0; font-size: 13px; letter-spacing: -.2px; }
+    .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .more { border: 0; color: var(--lime); background: none; font-size: 10px; font-weight: 650; cursor: pointer; }
+    .chart-wrap { padding: 3px 18px 15px; }
+    .chart { height: 154px; display: flex; align-items: end; justify-content: space-between; gap: 9px; padding: 0 5px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, #2a312c 38px); }
+    .bar-group { position: relative; display: flex; align-items: end; justify-content: center; gap: 4px; height: 100%; flex: 1; padding-bottom: 20px; }
+    .bar { width: min(13px, 30%); min-height: 5px; border-radius: 5px 5px 1px 1px; background: #677d68; }
+    .bar.spent { background: var(--lime); }
+    .bar-group small { position: absolute; bottom: 0; color: var(--muted); font-size: 10px; }
+    .legend { display: flex; justify-content: flex-end; gap: 14px; padding: 11px 2px 0; color: var(--muted); font-size: 10px; }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .legend i { width: 7px; height: 7px; border-radius: 50%; background: #677d68; }
+    .legend span:last-child i { background: var(--lime); }
+    .category-list { display: grid; gap: 14px; padding: 0 19px 16px; }
+    .category { display: grid; grid-template-columns: 33px minmax(0,1fr) auto; align-items: center; gap: 9px; }
+    .category-icon { width: 33px; height: 33px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: #202822; font-size: 14px; }
+    .category-name { font-size: 10px; font-weight: 650; }
+    .category-note { margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .meter { height: 4px; margin-top: 7px; border-radius: 8px; background: #2b342e; overflow: hidden; }
+    .meter span { display: block; height: 100%; border-radius: inherit; background: var(--mint); }
+    .category:nth-child(2) .meter span { background: var(--coral); }
+    .category:nth-child(3) .meter span { background: var(--blue); }
+    .category-amount { align-self: start; font-size: 10px; font-weight: 680; }
+    .actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 0 16px 16px; }
+    .action { min-height: 75px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #202722; text-align: center; cursor: pointer; transition: transform .15s,border-color .15s; }
+    .action:hover { transform: translateY(-2px); border-color: #55644f; }
+    .action-icon { width: 29px; height: 29px; display: grid; place-items: center; margin: 0 auto 6px; border-radius: 10px; color: #162018; background: var(--lime); font-size: 17px; }
+    .action:nth-child(2) .action-icon { background: var(--mint); }
+    .action:nth-child(3) .action-icon { background: #bdd0ff; }
+    .action strong { font-size: 10px; }
+    .transactions { padding: 0 17px 8px; }
+    .transaction { display: flex; align-items: center; gap: 10px; min-height: 55px; border-top: 1px solid #29302b; }
+    .tx-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: #252d27; font-size: 15px; }
+    .tx-meta { flex: 1; min-width: 0; }
+    .tx-meta strong, .tx-meta small { display: block; }
+    .tx-meta strong { font-size: 10px; }
+    .tx-meta small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .tx-amount { font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .tx-amount.out { color: var(--coral); }
+    .tx-amount.in { color: var(--mint); }
+    .toast { position: fixed; z-index: 10; left: 50%; bottom: 25px; transform: translate(-50%,16px); opacity: 0; padding: 10px 14px; border: 1px solid #424c44; border-radius: 12px; color: var(--text); background: #252d27; font-size: 11px; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+    .mobile-nav { display: none; }
+    @media(max-width: 900px) { .layout { grid-template-columns: 200px minmax(0,1fr); } main { padding: 25px 21px 45px; } .main-grid { grid-template-columns: 1fr; } .right { grid-template-columns: 1fr 1fr; align-items: start; } }
+    @media(max-width: 650px) {
+      .layout { display: block; }
+      aside { display: none; }
+      main { padding: 21px 15px 95px; }
+      .header { align-items: flex-start; margin-bottom: 18px; }
+      .date { font-size: 10px; }
+      h1 { font-size: 23px; }
+      .header-actions { gap: 5px; }
+      .period { gap: 5px; min-height: 46px; padding: 2px 5px; font-size: 10px; }
+      .period button { width: 36px; height: 36px; border-radius: 10px; }
+      .main-grid, .column { gap: 12px; }
+      .hero { min-height: 150px; padding: 14px 16px 12px; border-radius: 20px; }
+      .hero-amount { margin: 10px 0 14px; font-size: 36px; }
+      .hero-amount small { font-size: 16px; }
+      .hero-metrics { gap: 7px; margin-top: 13px; padding-top: 10px; }
+      .metric-label { gap: 5px; font-size: 9px; }
+      .metric-value { margin-top: 5px; font-size: 12px; }
+      .right { grid-template-columns: 1fr; }
+      .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5,1fr); padding: 8px 6px max(9px,env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(20,26,22,.96); backdrop-filter: blur(16px); }
+      .mobile-nav button { display: grid; justify-items: center; gap: 3px; padding: 2px; border: 0; color: #b0bbb2; background: none; font-size: 9px; }
+      .mobile-nav button.active { color: var(--lime); }
+      .mobile-nav .nav-icon { font-size: 16px; }
+    }
+    @media(prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; } }
+    :root {
+      color-scheme: light;
+      --bg: #f3f5ef;
+      --panel: #ffffff;
+      --panel-2: #f3f6f1;
+      --line: #e1e7de;
+      --text: #1b2820;
+      --muted: #647267;
+      --lime: #d5ee9a;
+      --mint: #78b18b;
+      --coral: #c96b54;
+      --blue: #657fc1;
+    }
+    body { background: var(--bg); color: var(--text); }
+    aside { background: #fbfcf9; }
+    .section-label { color: #768379; }
+    .nav button { color: #59675d; }
+    .nav button.active { color: #385f40; background: #edf4e5; }
+    .nav button:hover { background: #edf1eb; }
+    .goal { border-color: #e2e8d9; background: linear-gradient(145deg,#f6f8ef,#edf3e8); }
+    .period button { border-color: #e1e7de; color: #344239; background: #f6f8f4; }
+    .period button:hover { border-color: #b5c4ac; background: #edf2e9; }
+    .date-day { color: #29372e; }
+    .panel { box-shadow: 0 7px 24px rgba(39,57,42,.045); }
+    .hero { background: #d8ef9e; }
+    .hero-action { color: #eff4e9; background: #26372b; }
+    .metric-label { color: #46564a; }
+    .metric-value { color: #1b2820; }
+    .hero-metrics { border-color: rgba(21,32,23,.18); }
+    .chart { background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, #edf0eb 38px); }
+    .bar { background: #a6c5aa; }
+    .bar.spent { background: #5a8b61; }
+    .legend i { background: #a6c5aa; }
+    .legend span:last-child i { background: #5a8b61; }
+    .category-icon, .tx-icon { border-color: #e4e9e2; background: #f3f6f1; }
+    .meter { background: #e9eee8; }
+    .meter span { background: #78a982; }
+    .category:nth-child(2) .meter span { background: #d28a67; }
+    .category:nth-child(3) .meter span { background: #8298cb; }
+    .action { border-color: #e2e8e1; background: #f7f9f6; }
+    .action:hover { border-color: #bdcbb8; }
+    .action-icon { color: #26372b; }
+    .transaction { border-color: #edf0ec; }
+    .tx-amount.out { color: #ae5844; }
+    .tx-amount.in { color: #39734e; }
+    .toast { border-color: #dce4da; color: #1b2820; background: #ffffff; box-shadow: 0 8px 28px rgba(32,47,34,.12); }
+    @media(max-width: 650px) {
+      .mobile-nav { border-color: var(--line); background: rgba(251,252,249,.96); box-shadow: 0 -8px 24px rgba(36,50,38,.07); }
+      .mobile-nav button { color: #647267; }
+      .mobile-nav button.active { color: #426d48; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand"><span class="brand-mark">a</span> Ant Budget</div>
+      <div class="section-label">ÇALIŞMA ALANI</div>
+      <nav class="nav" aria-label="Ana menü">
+        <button class="active"><span class="nav-icon">⌂</span>Genel bakış</button>
+        <button onclick="toast('İşlemler açılıyor')"><span class="nav-icon">↕</span>İşlemler</button>
+        <button onclick="toast('Bütçeler açılıyor')"><span class="nav-icon">◉</span>Bütçeler</button>
+        <button onclick="toast('Raporlar açılıyor')"><span class="nav-icon">▥</span>Raporlar</button>
+        <button onclick="toast('Borçlar açılıyor')"><span class="nav-icon">⇄</span>Borçlar</button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="goal">
+        <div class="goal-top"><span>BU AYKİ HEDEFİN</span><span>↗</span></div>
+        <div class="goal-value">₺8.640 <small style="font-size:10px;color:var(--muted);font-weight:500">/ ₺12.000</small></div>
+        <div class="goal-meter"><span></span></div>
+        <div class="goal-note">Hedefinin %72'sine ulaştın</div>
+      </div>
+      <div class="profile"><div class="avatar">MA</div><div><strong>Merhaba, Mert</strong><small>Kişisel hesap</small></div></div>
+    </aside>
+
+    <main>
+      <div class="content">
+        <header class="header">
+          <div><div class="date">Ant Budget</div><h1>Genel Bakış</h1></div>
+          <div class="header-actions">
+            <div class="period"><button id="prev" aria-label="Önceki ay">‹</button><span id="periodLabel">Kasım 2026</span><button id="next" aria-label="Sonraki ay">›</button></div>
+          </div>
+        </header>
+
+        <div class="main-grid">
+          <section class="column left-column">
+            <article class="hero">
+              <div class="hero-top"><span>Toplam kullanılabilir bakiye</span><span class="visibility">● <span>GÜNCEL</span></span></div>
+              <div class="hero-amount">₺24.860<small>,50</small></div>
+              <div class="hero-bottom">
+                <div><span>Aylık harcama limiti</span><strong>₺32.000,00</strong></div>
+                <button class="hero-action" onclick="toast('Bakiye detayları')">Bakiye detayları&nbsp; ↗</button>
+              </div>
+              <div class="hero-metrics">
+                <div class="metric"><div class="metric-label"><i class="metric-dot"></i>Gelir</div><div class="metric-value">₺42.800</div></div>
+                <div class="metric"><div class="metric-label"><i class="metric-dot"></i>Gider</div><div class="metric-value">₺20.480</div></div>
+                <div class="metric"><div class="metric-label"><i class="metric-dot"></i>Biriken</div><div class="metric-value">₺22.320</div></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head"><div><h2>Harcamaların</h2><p>Kategorilere göre bu ay</p></div><button class="more" onclick="toast('Tüm kategoriler')">Tümünü gör&nbsp; ↗</button></div>
+              <div class="category-list">
+                <div class="category"><div class="category-icon">🛒</div><div><div class="category-name">Market</div><div class="category-note">₺4.280 / ₺6.000 bütçe</div><div class="meter"><span style="width:71%"></span></div></div><div class="category-amount">₺4.280</div></div>
+                <div class="category"><div class="category-icon">🍜</div><div><div class="category-name">Yeme içme</div><div class="category-note">₺3.640 / ₺4.000 bütçe · Sınıra yakın</div><div class="meter"><span style="width:91%"></span></div></div><div class="category-amount">₺3.640</div></div>
+                <div class="category"><div class="category-icon">🚇</div><div><div class="category-name">Ulaşım</div><div class="category-note">₺1.850 / ₺3.500 bütçe</div><div class="meter"><span style="width:53%"></span></div></div><div class="category-amount">₺1.850</div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="column right">
+            <article class="panel">
+              <div class="panel-head"><div><h2>Son hareketler</h2><p>Hesabındaki yeni işlemler</p></div><button class="more" onclick="toast('İşlemler açılıyor')">Tümü ↗</button></div>
+              <div class="transactions">
+                <div class="transaction"><div class="tx-icon">☕</div><div class="tx-meta"><strong>Kahve Dünyası</strong><small>Bugün, 10:42 · Yeme içme</small></div><div class="tx-amount out">− ₺145,00</div></div>
+                <div class="transaction"><div class="tx-icon">🛍️</div><div class="tx-meta"><strong>Macrocenter</strong><small>Dün, 18:16 · Market</small></div><div class="tx-amount out">− ₺864,50</div></div>
+                <div class="transaction"><div class="tx-icon">↙</div><div class="tx-meta"><strong>Maaş ödemesi</strong><small>27 Kas · Gelir</small></div><div class="tx-amount in">+ ₺38.000</div></div>
+                <div class="transaction"><div class="tx-icon">🚕</div><div class="tx-meta"><strong>BiTaksi</strong><small>26 Kas · Ulaşım</small></div><div class="tx-amount out">− ₺238,00</div></div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h2>Küçük not</h2><p>Ay sonu hatırlatması</p></div><span style="color:var(--lime);font-size:18px">✳</span></div>
+              <div style="padding:0 19px 18px;color:var(--muted);font-size:10px;line-height:1.7">Yeme içme bütçenin %91'ini kullandın. Kalan <strong style="color:var(--text);font-weight:650">₺360</strong> ile ay sonunu rahatça tamamlayabilirsin.</div>
+            </article>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobil menü">
+    <button class="active"><span class="nav-icon">⌂</span>Ana sayfa</button>
+    <button onclick="toast('İşlemler açılıyor')"><span class="nav-icon">↕</span>İşlemler</button>
+    <button onclick="toast('Gider ekleme ekranı')"><span class="nav-icon">＋</span>Ekle</button>
+    <button onclick="toast('Bütçeler açılıyor')"><span class="nav-icon">◉</span>Bütçe</button>
+    <button onclick="toast('Diğer menüsü')"><span class="nav-icon">•••</span>Diğer</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    let month = 10, year = 2026;
+    const label = document.getElementById('periodLabel');
+    function updatePeriod() { label.textContent = `${months[month]} ${year}`; }
+    document.getElementById('prev').addEventListener('click', () => { month--; if (month < 0) { month = 11; year--; } updatePeriod(); });
+    document.getElementById('next').addEventListener('click', () => { month++; if (month > 11) { month = 0; year++; } updatePeriod(); });
+    let toastTimer;
+    function toast(message) {
+      const node = document.getElementById('toast');
+      node.textContent = message;
+      node.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>

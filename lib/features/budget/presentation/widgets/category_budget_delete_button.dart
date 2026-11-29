@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/budget/presentation/providers/budget_providers.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
@@ -32,7 +33,7 @@ class CategoryBudgetDeleteButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => TextButton(
     onPressed: () => _delete(context, ref),
     style: TextButton.styleFrom(
-      foregroundColor: Theme.of(context).colorScheme.error,
+      foregroundColor: context.designPalette.negative,
     ),
     child: Text(context.l10n.actionDelete),
   );

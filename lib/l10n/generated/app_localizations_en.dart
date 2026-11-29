@@ -67,6 +67,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardRecentTransactions => 'Recent transactions';
 
   @override
+  String get dashboardRemainingBudget => 'Remaining budget';
+
+  @override
+  String get dashboardTotalSpending => 'Total spending';
+
+  @override
+  String get dashboardBalanceDetails => 'Balance details';
+
+  @override
+  String get dashboardSpendingByCategory => 'My spending';
+
+  @override
+  String get dashboardByCategoryThisMonth => 'By category this month';
+
+  @override
+  String get dashboardNote => 'Quick note';
+
+  @override
+  String get dashboardNoteSubtitle => 'End-of-month reminder';
+
+  @override
+  String get dashboardRecentSubtitle => 'Your latest movements';
+
+  @override
   String get summaryIncome => 'Income';
 
   @override
@@ -83,6 +107,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionsEmpty => 'No transactions for this month yet.';
+
+  @override
+  String transactionsMonthActivities(String month) {
+    return '$month activity';
+  }
+
+  @override
+  String get dateToday => 'Today';
+
+  @override
+  String get dateYesterday => 'Yesterday';
 
   @override
   String get monthPrevious => 'Previous month';
@@ -169,6 +204,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String budgetUsedPercent(int value) {
+    return '$value% of budget used';
+  }
+
+  @override
   String budgetOverBudget(String amount) {
     return 'Over budget by $amount';
   }
@@ -185,6 +225,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetByCategory => 'Budget by category';
+
+  @override
+  String get budgetCategorySubtitle => 'Category limits and spending';
 
   @override
   String get budgetCategoryAdd => 'Add category budget';
@@ -240,6 +283,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesAddTooltip => 'Add category';
 
   @override
+  String get categoriesTotal => 'Total categories';
+
+  @override
+  String get categoriesExpenseCount => 'Expense categories';
+
+  @override
+  String get categoriesIncomeCount => 'Income categories';
+
+  @override
   String get categoryNewTitle => 'New category';
 
   @override
@@ -255,22 +307,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldCategoryName => 'Name';
 
   @override
+  String get fieldCategoryKind => 'Type';
+
+  @override
   String get fieldCategoryIcon => 'Icon';
 
   @override
   String get fieldCategoryColor => 'Colour';
-
-  @override
-  String categoryUsage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count transactions',
-      one: '1 transaction',
-      zero: 'No transactions',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get categoryDeleteTitle => 'Delete category?';
@@ -309,9 +352,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsTitle => 'Reports';
-
-  @override
-  String get reportsTotalExpenses => 'Total expenses';
 
   @override
   String get reportsByCategory => 'Expenses by category';

@@ -11,6 +11,7 @@ abstract final class CategoryMapper {
     icon: dto.icon,
     colorValue: dto.colorValue,
     isDefault: dto.isDefault,
+    kind: dto.kind,
   );
 
   /// Builds an insert companion from a domain entity.
@@ -20,6 +21,7 @@ abstract final class CategoryMapper {
         icon: category.icon,
         colorValue: category.colorValue,
         isDefault: Value(category.isDefault),
+        kind: Value(category.kind),
       );
 
   /// Builds a companion for insert *or* update.
@@ -32,5 +34,6 @@ abstract final class CategoryMapper {
         icon: Value(category.icon),
         colorValue: Value(category.colorValue),
         isDefault: Value(category.isDefault),
+        kind: Value(category.kind),
       );
 }

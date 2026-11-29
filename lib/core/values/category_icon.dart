@@ -30,5 +30,10 @@ enum CategoryIcon {
   investments,
   donations,
   cash,
+  fuel,
+  internet,
+  furniture,
+  music,
+  tools,
   other,
 }

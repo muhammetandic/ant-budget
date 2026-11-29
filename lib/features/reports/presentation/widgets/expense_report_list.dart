@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ant_budget/core/utils/money_formatter.dart';
+import 'package:ant_budget/core/presentation/panel_card.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/presentation/category_label.dart';
 import 'package:ant_budget/features/reports/domain/values/expense_breakdown.dart';
@@ -29,64 +30,62 @@ class ExpenseReportList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final palette = context.designPalette;
     final l10n = context.l10n;
     final unknown = l10n.reportsUnknownCategory;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.reportsTotalExpenses,
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            Text(
-              MoneyFormatter.format(
-                report.total,
-                languageCode: l10n.localeName,
-              ),
-              style: theme.textTheme.titleLarge,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         if (type == ExpenseReportType.category) ...[
-          _ReportHeading(title: l10n.reportsByCategory),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: CategoryBreakdownChart(
-                slices: report.byCategory,
-                categories: categories,
-                total: report.total,
-              ),
+          PanelCard(
+            title: l10n.reportsByCategory,
+            subtitle: l10n.dashboardByCategoryThisMonth,
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+            child: CategoryBreakdownChart(
+              slices: report.byCategory,
+              categories: categories,
+              total: report.total,
             ),
           ),
-          const SizedBox(height: 8),
-          for (final slice in report.byCategory)
-            BreakdownSliceTile(
-              label: categories[slice.categoryId] == null
-                  ? unknown
-                  : categoryLabel(l10n, categories[slice.categoryId]!),
-              slice: slice,
-              color: categories[slice.categoryId] == null
-                  ? scheme.outline
-                  : Color(categories[slice.categoryId]!.colorValue),
+          const SizedBox(height: 12),
+          PanelCard(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+            child: Column(
+              children: [
+                for (
+                  var index = 0;
+                  index < report.byCategory.length;
+                  index++
+                ) ...[
+                  BreakdownSliceTile(
+                    label:
+                        categories[report.byCategory[index].categoryId] == null
+                        ? unknown
+                        : categoryLabel(
+                            l10n,
+                            categories[report.byCategory[index].categoryId]!,
+                          ),
+                    slice: report.byCategory[index],
+                    color:
+                        categories[report.byCategory[index].categoryId] == null
+                        ? palette.line
+                        : Color(
+                            categories[report.byCategory[index].categoryId]!
+                                .colorValue,
+                          ),
+                  ),
+                  if (index < report.byCategory.length - 1)
+                    Divider(height: 1, color: palette.line),
+                ],
+              ],
             ),
+          ),
         ] else ...[
-          _ReportHeading(title: l10n.reportsByMerchant),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: MerchantBreakdownList(slices: report.byMerchant),
-            ),
+          PanelCard(
+            title: l10n.reportsByMerchant,
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+            child: MerchantBreakdownList(slices: report.byMerchant),
           ),
         ],
       ],
@@ -95,13 +94,3 @@ class ExpenseReportList extends StatelessWidget {
 }
 
 enum ExpenseReportType { category, merchant }
-
-class _ReportHeading extends StatelessWidget {
-  const _ReportHeading({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) =>
-      Text(title, style: Theme.of(context).textTheme.titleMedium);
-}

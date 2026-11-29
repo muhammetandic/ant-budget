@@ -22,6 +22,14 @@
 
   "dashboardScanTooltip": "Fiş tara",
   "dashboardRecentTransactions": "Son işlemler",
+  "dashboardRemainingBudget": "Kalan bütçe",
+  "dashboardTotalSpending": "Toplam harcama",
+  "dashboardBalanceDetails": "Bakiye detayları",
+  "dashboardSpendingByCategory": "Harcamalarım",
+  "dashboardByCategoryThisMonth": "Kategorilere göre bu ay",
+  "dashboardNote": "Küçük not",
+  "dashboardNoteSubtitle": "Ay sonu hatırlatması",
+  "dashboardRecentSubtitle": "Son hareketlerin",
 
   "summaryIncome": "Gelir",
   "summaryExpenses": "Gider",
@@ -30,6 +38,15 @@
   "transactionsTitle": "İşlemler",
   "transactionsAddTooltip": "İşlem ekle",
   "transactionsEmpty": "Bu ay için henüz işlem yok.",
+  "transactionsMonthActivities": "{month} hareketleri",
+  "@transactionsMonthActivities": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+
+  "dateToday": "Bugün",
+  "dateYesterday": "Dün",
 
   "monthPrevious": "Önceki ay",
   "monthNext": "Sonraki ay",
@@ -58,10 +75,17 @@
   "budgetUpdated": "Bütçe güncellendi.",
   "budgetLimitWithSymbol": "Limit ({symbol})",
   "budgetOfLimit": "{amount} limit",
+  "budgetUsedPercent": "Bütçenin %{value}'i kullanıldı",
+  "@budgetUsedPercent": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "budgetOverBudget": "Bütçe {amount} aşıldı",
   "budgetLeftNearLimit": "{amount} kaldı — limite yakın",
   "budgetLeft": "{amount} kaldı",
   "budgetByCategory": "Kategoriye göre bütçe",
+  "budgetCategorySubtitle": "Kategori limitlerin ve harcamaların",
   "budgetCategoryAdd": "Kategori bütçesi ekle",
   "budgetCategoryNoneSet": "Bu ay için kategori bütçesi belirlenmedi.",
   "budgetCategoryDeleteTitle": "Bütçe silinsin mi?",
@@ -81,14 +105,17 @@
   "categoriesTitle": "Kategoriler",
   "categoriesEmpty": "Henüz kategori yok.",
   "categoriesAddTooltip": "Kategori ekle",
+  "categoriesTotal": "Toplam kategori",
+  "categoriesExpenseCount": "Gider kategorisi",
+  "categoriesIncomeCount": "Gelir kategorisi",
   "categoryNewTitle": "Yeni kategori",
   "categoryEditTitle": "Kategoriyi düzenle",
-  "categoryUsage": "{count, plural, =0{İşlem yok} other{{count} işlem}}",
   "categoryDeleteTitle": "Kategori silinsin mi?",
   "categoryDeleteConfirm": "{name} silinsin mi? Bu işlem geri alınamaz.",
   "categorySaved": "Kategori kaydedildi.",
   "categoryDeleted": "Kategori silindi.",
   "fieldCategoryName": "Ad",
+  "fieldCategoryKind": "Tür",
   "fieldCategoryIcon": "Simge",
   "fieldCategoryColor": "Renk",
 
@@ -103,7 +130,6 @@
   "categoryOther": "Diğer",
 
   "reportsTitle": "Raporlar",
-  "reportsTotalExpenses": "Toplam gider",
   "reportsByCategory": "Kategoriye göre giderler",
   "reportsByMerchant": "İşyerine göre giderler",
   "reportsNoExpenses": "Bu ay için gider kaydı yok.",

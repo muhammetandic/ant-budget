@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ant Budget — Ana Sayfa Tasarımı</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17221d;
+      --muted: #7c8981;
+      --line: #e8ebe5;
+      --paper: #f5f6f1;
+      --surface: #fff;
+      --green: #2e7657;
+      --green-dark: #214f3c;
+      --green-soft: #e8f2e9;
+      --lime: #d5f27b;
+      --orange: #e59056;
+      --orange-soft: #fff1e6;
+      --blue: #628ac8;
+      --purple: #9b7cc5;
+      --shadow: 0 18px 54px rgba(30, 63, 53, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 80% -15%, #e8eee2 0, transparent 34%), var(--paper);
+      color: var(--ink);
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 242px minmax(0, 1fr); }
+    .rail {
+      position: sticky; top: 0; height: 100vh; padding: 30px 18px 22px;
+      background: #fbfcf9; border-right: 1px solid var(--line); display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 36px; font-size: 18px; font-weight: 760; letter-spacing: -.5px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #477d5e, #214f3c); font-size: 18px; box-shadow: 0 5px 12px rgba(33,79,60,.2); }
+    .nav-label { padding: 0 12px 10px; color: #a0aaa6; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { width: 100%; border: 0; background: transparent; color: #71807a; padding: 11px 13px; border-radius: 12px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-weight: 620; }
+    .nav button:hover { background: #f5f8f6; }
+    .nav button.active { color: var(--green-dark); background: var(--green-soft); box-shadow: inset 3px 0 0 var(--green); }
+    .nav-icon { width: 20px; text-align: center; font-size: 17px; }
+    .rail-spacer { flex: 1; }
+    .tip { padding: 16px; border: 1px solid #deeee3; border-radius: 16px; background: linear-gradient(145deg, #f2f8e8, #e8f6ed); }
+    .tip-icon { font-size: 20px; }
+    .tip strong { display: block; margin: 8px 0 4px; font-size: 13px; }
+    .tip p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .profile { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding: 10px 8px 0; border-top: 1px solid var(--line); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #f5dfcf; color: #82563a; font-weight: 750; font-size: 12px; }
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-note { color: var(--muted); font-size: 10px; }
+    main { min-width: 0; padding: 28px clamp(22px, 4vw, 60px) 58px; }
+    .page { width: min(1120px, 100%); margin: auto; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .eyebrow { color: var(--muted); font-size: 12px; }
+    h1 { margin: 3px 0 0; font-size: clamp(24px, 3vw, 31px); line-height: 1.15; letter-spacing: -1.1px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .month { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 11px; background: #fff; font-size: 12px; font-weight: 680; }
+    .month button { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 1px 4px; }
+    .icon-button { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; color: #53645e; background: #fff; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .9fr); gap: 18px; align-items: start; }
+    .left, .right { display: grid; gap: 18px; min-width: 0; }
+    .card { background: var(--surface); border: 1px solid #e9ece6; border-radius: 21px; box-shadow: 0 8px 24px rgba(35, 48, 39, .035); }
+    .balance-card { padding: 23px 25px 19px; color: #fff; border: 0; overflow: hidden; position: relative; background: radial-gradient(circle at 92% 4%, rgba(213,242,123,.28), transparent 27%), linear-gradient(125deg, #1b3027 0%, #284f3c 58%, #427b57 100%); box-shadow: 0 18px 35px rgba(33,79,60,.17); }
+    .balance-card:after { content: ""; position: absolute; width: 230px; height: 230px; right: -80px; bottom: -155px; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 50px rgba(255,255,255,.025); }
+    .balance-head { display: flex; align-items: center; justify-content: space-between; color: rgba(255,255,255,.75); font-size: 12px; }
+    .live { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+    .live:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+    .balance { margin: 9px 0 13px; font-size: clamp(31px, 4vw, 39px); font-weight: 760; letter-spacing: -1.7px; }
+    .balance small { margin-left: 3px; font-size: 16px; font-weight: 620; letter-spacing: -.5px; }
+    .budget-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 11px; color: rgba(255,255,255,.8); }
+    .budget-line strong { color: #fff; font-size: 12px; }
+    .progress { height: 7px; margin: 7px 0 6px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+    .progress span { display: block; width: 64%; height: 100%; border-radius: inherit; background: var(--lime); }
+    .budget-foot { display: flex; justify-content: space-between; gap: 10px; color: rgba(255,255,255,.7); font-size: 10px; }
+    .insight { display: flex; align-items: center; gap: 9px; margin-top: 15px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 13px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.84); font-size: 10px; }
+    .insight b { color: var(--lime); font-weight: 750; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .stat { padding: 16px 16px 15px; }
+    .stat-top { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+    .stat-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: var(--green-soft); color: var(--green); }
+    .stat:nth-child(2) .stat-icon { background: var(--orange-soft); color: var(--orange); }
+    .stat:nth-child(3) .stat-icon { background: #edf1fa; color: var(--blue); }
+    .stat-value { margin-top: 10px; font-size: clamp(15px, 2vw, 20px); font-weight: 740; letter-spacing: -.55px; white-space: nowrap; }
+    .stat-hint { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .chart-card { padding-bottom: 13px; }
+    .chart { height: 120px; display: flex; align-items: end; justify-content: space-around; gap: 12px; padding: 0 22px 0; border-bottom: 1px solid #eff1ed; background: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, #f1f3ef 30px); }
+    .chart-day { height: 100%; display: flex; align-items: end; gap: 4px; position: relative; padding-bottom: 19px; flex: 1; justify-content: center; }
+    .chart-day i { display: block; width: 11px; border-radius: 5px 5px 2px 2px; background: #a7c2ae; }
+    .chart-day i:last-of-type { background: #365f48; }
+    .chart-day small { position: absolute; bottom: 2px; color: var(--muted); font-size: 9px; }
+    .chart-legend { display: flex; justify-content: center; gap: 17px; padding-top: 10px; color: var(--muted); font-size: 9px; }
+    .chart-legend span { display: flex; align-items: center; gap: 6px; }
+    .chart-legend i { width: 7px; height: 7px; border-radius: 50%; background: #a7c2ae; }
+    .chart-legend span:last-child i { background: #365f48; }
+    .card-head { padding: 18px 19px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .card-head h2 { margin: 0; font-size: 14px; letter-spacing: -.25px; }
+    .subhead { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .text-link { padding: 5px 0; border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .category-list { padding: 0 19px 17px; display: grid; gap: 15px; }
+    .category-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+    .cat-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 11px; background: #f2f5ed; font-size: 15px; }
+    .category-name { font-size: 11px; font-weight: 680; }
+    .category-meta { margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .cat-meter { height: 4px; margin-top: 7px; background: #eef1ef; border-radius: 9px; overflow: hidden; }
+    .cat-meter span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+    .category-amount { align-self: start; padding-top: 1px; font-size: 11px; font-weight: 700; }
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 0 17px 17px; }
+    .quick { min-height: 71px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); text-align: center; cursor: pointer; transition: transform .15s, border-color .15s; }
+    .quick:hover { transform: translateY(-2px); border-color: #a8d5c3; }
+    .quick span { display: block; margin-bottom: 5px; color: var(--green); font-size: 18px; }
+    .quick strong { font-size: 10px; }
+    .transaction-list { padding: 0 17px 7px; }
+    .transaction { min-height: 54px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #f0f2f1; }
+    .merchant-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: #f2f5ed; font-size: 15px; }
+    .merchant { min-width: 0; flex: 1; }
+    .merchant strong { display: block; font-size: 10px; }
+    .merchant span { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .amount { font-size: 11px; font-weight: 720; white-space: nowrap; }
+    .amount.expense { color: #b56543; }
+    .amount.income { color: var(--green); }
+    .see-all { margin: 1px 17px 14px; padding: 9px; border: 0; border-radius: 10px; background: #f4f8f5; color: var(--green); font-size: 10px; font-weight: 720; cursor: pointer; }
+    .mobile-nav { display: none; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 15px; border-radius: 12px; background: #203b33; color: #fff; font-size: 12px; box-shadow: var(--shadow); transition: .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 205px minmax(0,1fr); }
+      main { padding: 24px 22px 42px; }
+      .grid { grid-template-columns: minmax(0,1fr); }
+      .right { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    @media (max-width: 650px) {
+      body { background: #f8faf8; }
+      .app { display: block; }
+      .rail { display: none; }
+      main { padding: 21px 16px 100px; }
+      .topline { margin-bottom: 19px; }
+      .eyebrow { font-size: 10px; }
+      h1 { font-size: 23px; }
+      .top-actions { gap: 6px; }
+      .month { gap: 3px; padding: 7px 6px; font-size: 10px; }
+      .icon-button { width: 34px; height: 34px; }
+      .grid { gap: 13px; }
+      .left, .right { gap: 13px; }
+      .right { grid-template-columns: 1fr; }
+      .balance-card { padding: 15px 18px 13px; border-radius: 17px; }
+      .balance { margin: 6px 0 10px; font-size: 34px; }
+      .balance small { font-size: 14px; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px 10px; border-radius: 14px; }
+      .stat-top { gap: 5px; font-size: 9px; }
+      .stat-icon { width: 21px; height: 21px; border-radius: 7px; font-size: 12px; }
+      .stat-value { margin-top: 8px; font-size: 14px; }
+      .stat-hint { font-size: 8px; }
+      .mobile-nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 7px max(9px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(16px); box-shadow: 0 -8px 28px rgba(22,66,49,.045); }
+      .mobile-nav button { border: 0; background: transparent; color: #899590; display: grid; justify-items: center; gap: 3px; font-size: 8px; cursor: pointer; }
+      .mobile-nav .selected { color: var(--green); font-weight: 760; }
+      .mobile-nav .nav-icon { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand"><span class="brand-mark">a</span> Ant Budget</div>
+      <div class="nav-label">MENÜ</div>
+      <nav class="nav" aria-label="Ana menü">
+        <button class="active"><span class="nav-icon">⌂</span>Genel Bakış</button>
+        <button><span class="nav-icon">▤</span>İşlemler</button>
+        <button><span class="nav-icon">◉</span>Bütçeler</button>
+        <button><span class="nav-icon">◔</span>Raporlar</button>
+        <button><span class="nav-icon">•••</span>Diğer</button>
+      </nav>
+      <div class="rail-spacer"></div>
+      <div class="tip"><span class="tip-icon">✦</span><strong>Güzel gidiyorsun!</strong><p>Harcamaların geçen aya göre %4 daha düşük. Böyle devam et.</p></div>
+      <div class="profile"><div class="avatar">MA</div><div><div class="profile-name">Hesabım</div><div class="profile-note">Kişisel bütçe</div></div></div>
+    </aside>
+
+    <main>
+      <div class="page">
+        <header class="topline">
+          <div><div class="eyebrow">Paranın özeti</div><h1>Merhaba 👋</h1></div>
+          <div class="top-actions">
+            <div class="month"><button id="previous" aria-label="Önceki ay">‹</button><span id="monthLabel">Kasım 2026</span><button id="next" aria-label="Sonraki ay">›</button></div>
+            <button class="icon-button" title="Bildirimler" aria-label="Bildirimler" onclick="notify('Yeni bildirimin yok')">♧</button>
+          </div>
+        </header>
+
+        <div class="grid">
+          <section class="left">
+            <article class="card balance-card">
+              <div class="balance-head"><span>Harcanabilir tutar</span><span class="live">Kasım özeti</span></div>
+              <div class="balance">₺11.520<small>,00</small></div>
+              <div class="budget-line"><span>Aylık harcama bütçesi</span><strong>₺32.000</strong></div>
+              <div class="progress"><span></span></div>
+              <div class="budget-foot"><span>₺20.480 harcandı · bütçenin %64'ü</span></div>
+              <div class="insight"><span>✦</span><span>Geçen aya göre <b>₺1.240 daha az</b> harcadın.</span></div>
+            </article>
+
+            <div class="stats">
+              <article class="card stat"><div class="stat-top"><span class="stat-icon">↘</span>Gelir</div><div class="stat-value">₺42.800</div><div class="stat-hint">↑ Ekim'e göre %8</div></article>
+              <article class="card stat"><div class="stat-top"><span class="stat-icon">↗</span>Gider</div><div class="stat-value">₺20.480</div><div class="stat-hint">↓ Ekim'e göre %4</div></article>
+              <article class="card stat"><div class="stat-top"><span class="stat-icon">＝</span>Net bakiye</div><div class="stat-value">₺22.320</div><div class="stat-hint">Bu ay</div></article>
+            </div>
+
+            <article class="card chart-card">
+              <div class="card-head"><div><h2>Gelir ve gider</h2><div class="subhead">Son 6 haftanın özeti</div></div><button class="text-link" onclick="notify('Dönem seçici')">Haftalık⌄</button></div>
+              <div class="chart" aria-label="Haftalık gelir ve gider grafiği">
+                <div class="chart-day"><i style="height:36%"></i><i style="height:24%"></i><small>1. hf</small></div>
+                <div class="chart-day"><i style="height:51%"></i><i style="height:35%"></i><small>2. hf</small></div>
+                <div class="chart-day"><i style="height:42%"></i><i style="height:31%"></i><small>3. hf</small></div>
+                <div class="chart-day"><i style="height:68%"></i><i style="height:44%"></i><small>4. hf</small></div>
+                <div class="chart-day"><i style="height:53%"></i><i style="height:38%"></i><small>5. hf</small></div>
+                <div class="chart-day"><i style="height:82%"></i><i style="height:57%"></i><small>6. hf</small></div>
+              </div>
+              <div class="chart-legend"><span><i></i>Gelir</span><span><i></i>Gider</span></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><h2>Kategoriye göre harcama</h2><div class="subhead">Bu ay paran nereye gitti?</div></div><button class="text-link" onclick="notify('Raporlar açılıyor')">Raporu gör ↗</button></div>
+              <div class="category-list">
+                <div class="category-row"><div class="cat-icon">🛒</div><div><div class="category-name">Market</div><div class="category-meta">₺4.280 / ₺6.000</div><div class="cat-meter"><span style="width:71%;background:#17836c"></span></div></div><div class="category-amount">₺4.280</div></div>
+                <div class="category-row"><div class="cat-icon">🍽️</div><div><div class="category-name">Yeme içme</div><div class="category-meta">₺3.640 / ₺4.000 · Sınıra yakın</div><div class="cat-meter"><span style="width:91%;background:#e59056"></span></div></div><div class="category-amount">₺3.640</div></div>
+                <div class="category-row"><div class="cat-icon">🚗</div><div><div class="category-name">Ulaşım</div><div class="category-meta">₺1.850 / ₺3.500</div><div class="cat-meter"><span style="width:53%;background:#628ac8"></span></div></div><div class="category-amount">₺1.850</div></div>
+                <div class="category-row"><div class="cat-icon">🏠</div><div><div class="category-name">Ev ve faturalar</div><div class="category-meta">₺7.200 · Kategori limiti yok</div><div class="cat-meter"><span style="width:62%;background:#9b7cc5"></span></div></div><div class="category-amount">₺7.200</div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="right">
+            <article class="card">
+              <div class="card-head"><div><h2>Hızlı işlemler</h2><div class="subhead">Tek dokunuşla kayıt ekle</div></div></div>
+              <div class="quick-actions">
+                <button class="quick" onclick="notify('Gider ekleme ekranı')"><span>＋</span><strong>Gider ekle</strong></button>
+                <button class="quick" onclick="notify('Gelir ekleme ekranı')"><span>↙</span><strong>Gelir ekle</strong></button>
+                <button class="quick" onclick="notify('Fiş tarayıcı açılıyor')"><span>▣</span><strong>Fiş tara</strong></button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><h2>Son işlemler</h2><div class="subhead">En son hareketlerin</div></div><button class="text-link" onclick="notify('İşlemler açılıyor')">Tümünü gör</button></div>
+              <div class="transaction-list">
+                <div class="transaction"><div class="merchant-icon">☕</div><div class="merchant"><strong>Espresso Lab</strong><span>Bugün · Yeme içme</span></div><div class="amount expense">− ₺185,00</div></div>
+                <div class="transaction"><div class="merchant-icon">🛒</div><div class="merchant"><strong>Migros</strong><span>Dün · Market</span></div><div class="amount expense">− ₺1.240,50</div></div>
+                <div class="transaction"><div class="merchant-icon">↙</div><div class="merchant"><strong>Aylık maaş</strong><span>15 Kas · Gelir</span></div><div class="amount income">+ ₺38.000</div></div>
+                <div class="transaction"><div class="merchant-icon">🚇</div><div class="merchant"><strong>İstanbulkart</strong><span>14 Kas · Ulaşım</span></div><div class="amount expense">− ₺300,00</div></div>
+              </div>
+              <button class="see-all" onclick="notify('İşlemler açılıyor')">Tüm işlemleri gör</button>
+            </article>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobil menü">
+    <button class="selected"><span class="nav-icon">⌂</span>Ana sayfa</button>
+    <button onclick="notify('İşlemler')"><span class="nav-icon">▤</span>İşlemler</button>
+    <button onclick="notify('Gider ekleme ekranı')"><span class="nav-icon">＋</span>Ekle</button>
+    <button onclick="notify('Bütçe')"><span class="nav-icon">◉</span>Bütçe</button>
+    <button onclick="notify('Diğer')"><span class="nav-icon">•••</span>Diğer</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    let month = 10;
+    let year = 2026;
+    function updateMonth() { document.getElementById('monthLabel').textContent = `${months[month]} ${year}`; }
+    document.getElementById('previous').addEventListener('click', () => { month--; if (month < 0) { month = 11; year--; } updateMonth(); });
+    document.getElementById('next').addEventListener('click', () => { month++; if (month > 11) { month = 0; year++; } updateMonth(); });
+    let toastTimer;
+    function notify(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>

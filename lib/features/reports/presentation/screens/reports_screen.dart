@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/config/app_config.dart';
+import 'package:ant_budget/core/presentation/choice_switch.dart';
+import 'package:ant_budget/core/presentation/screen_header.dart';
 import 'package:ant_budget/core/widgets/empty_state.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
 import 'package:ant_budget/features/categories/presentation/providers/category_providers.dart';
@@ -32,49 +35,52 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final categories = ref.watch(categoryIndexProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.reportsTitle)),
-      body: Column(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
-            child: MonthSwitcher(),
+          ScreenHeader(
+            eyebrow: AppConfig.appName,
+            title: l10n.reportsTitle,
+            actions: const [MonthSwitcher()],
           ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: SegmentedButton<ExpenseReportType>(
-              segments: [
-                ButtonSegment(
-                  value: ExpenseReportType.category,
-                  icon: const Icon(Icons.category_outlined),
-                  label: Text(l10n.reportsByCategory),
-                ),
-                ButtonSegment(
-                  value: ExpenseReportType.merchant,
-                  icon: const Icon(Icons.storefront_outlined),
-                  label: Text(l10n.reportsByMerchant),
-                ),
-              ],
-              selected: {_selectedType},
-              onSelectionChanged: (selection) =>
-                  setState(() => _selectedType = selection.first),
+          ChoiceSwitch<ExpenseReportType>(
+            options: [
+              ChoiceOption(
+                value: ExpenseReportType.category,
+                icon: Icons.category_outlined,
+                label: l10n.reportsByCategory,
+              ),
+              ChoiceOption(
+                value: ExpenseReportType.merchant,
+                icon: Icons.storefront_outlined,
+                label: l10n.reportsByMerchant,
+              ),
+            ],
+            selected: _selectedType,
+            onChanged: (type) => setState(() => _selectedType = type),
+          ),
+          const SizedBox(height: 12),
+          report.when(
+            loading: () => const Card(
+              child: SizedBox(
+                height: 180,
+                child: Center(child: CircularProgressIndicator()),
+              ),
             ),
-          ),
-          Expanded(
-            child: report.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => FailureView(error: error),
-              data: (breakdown) => breakdown.isEmpty
-                  ? EmptyState(
+            error: (error, _) => Card(child: FailureView(error: error)),
+            data: (breakdown) => breakdown.isEmpty
+                ? SizedBox(
+                    height: 220,
+                    child: EmptyState(
                       icon: Icons.pie_chart_outline,
                       message: l10n.reportsNoExpenses,
-                    )
-                  : ExpenseReportList(
-                      report: breakdown,
-                      categories: categories,
-                      type: _selectedType,
                     ),
-            ),
+                  )
+                : ExpenseReportList(
+                    report: breakdown,
+                    categories: categories,
+                    type: _selectedType,
+                  ),
           ),
         ],
       ),

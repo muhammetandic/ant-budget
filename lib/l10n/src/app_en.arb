@@ -22,6 +22,14 @@
 
   "dashboardScanTooltip": "Scan a receipt",
   "dashboardRecentTransactions": "Recent transactions",
+  "dashboardRemainingBudget": "Remaining budget",
+  "dashboardTotalSpending": "Total spending",
+  "dashboardBalanceDetails": "Balance details",
+  "dashboardSpendingByCategory": "My spending",
+  "dashboardByCategoryThisMonth": "By category this month",
+  "dashboardNote": "Quick note",
+  "dashboardNoteSubtitle": "End-of-month reminder",
+  "dashboardRecentSubtitle": "Your latest movements",
 
   "summaryIncome": "Income",
   "summaryExpenses": "Expenses",
@@ -30,6 +38,15 @@
   "transactionsTitle": "Transactions",
   "transactionsAddTooltip": "Add transaction",
   "transactionsEmpty": "No transactions for this month yet.",
+  "transactionsMonthActivities": "{month} activity",
+  "@transactionsMonthActivities": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+
+  "dateToday": "Today",
+  "dateYesterday": "Yesterday",
 
   "monthPrevious": "Previous month",
   "monthNext": "Next month",
@@ -78,6 +95,12 @@
       "amount": { "type": "String" }
     }
   },
+  "budgetUsedPercent": "{value}% of budget used",
+  "@budgetUsedPercent": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "budgetOverBudget": "Over budget by {amount}",
   "@budgetOverBudget": {
     "placeholders": {
@@ -97,6 +120,7 @@
     }
   },
   "budgetByCategory": "Budget by category",
+  "budgetCategorySubtitle": "Category limits and spending",
   "budgetCategoryAdd": "Add category budget",
   "budgetCategoryNoneSet": "No category budget set for this month.",
   "budgetCategoryDeleteTitle": "Delete budget?",
@@ -126,19 +150,17 @@
   "categoriesTitle": "Categories",
   "categoriesEmpty": "No categories yet.",
   "categoriesAddTooltip": "Add category",
+  "categoriesTotal": "Total categories",
+  "categoriesExpenseCount": "Expense categories",
+  "categoriesIncomeCount": "Income categories",
   "categoryNewTitle": "New category",
   "categoryEditTitle": "Edit category",
   "categorySaved": "Category saved.",
   "categoryDeleted": "Category deleted.",
   "fieldCategoryName": "Name",
+  "fieldCategoryKind": "Type",
   "fieldCategoryIcon": "Icon",
   "fieldCategoryColor": "Colour",
-  "categoryUsage": "{count, plural, =0{No transactions} =1{1 transaction} other{{count} transactions}}",
-  "@categoryUsage": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "categoryDeleteTitle": "Delete category?",
   "categoryDeleteConfirm": "Delete {name}? This cannot be undone.",
   "@categoryDeleteConfirm": {
@@ -158,7 +180,6 @@
   "categoryOther": "Other",
 
   "reportsTitle": "Reports",
-  "reportsTotalExpenses": "Total expenses",
   "reportsByCategory": "Expenses by category",
   "reportsByMerchant": "Expenses by shop",
   "reportsNoExpenses": "No expenses recorded for this month.",

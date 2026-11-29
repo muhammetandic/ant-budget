@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/presentation/primary_action_button.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -154,20 +156,28 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
 
   Widget _form(BuildContext context, List<Category> items, int? suggestion) {
     final l10n = context.l10n;
+    final palette = context.designPalette;
     final language = l10n.localeName;
     final currency = AppConfig.reportingCurrency;
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.file(
-              File(widget.imagePath),
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
               height: 160,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              decoration: BoxDecoration(
+                color: palette.raised,
+                border: Border.all(color: palette.line),
+              ),
+              child: Image.file(
+                File(widget.imagePath),
+                height: 160,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -223,18 +233,16 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: palette.negative),
               ),
             ),
-          FilledButton(
-            onPressed: _saving ? null : () => _save(suggestion),
-            child: _saving
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.actionSaveTransaction),
+          SizedBox(
+            width: double.infinity,
+            child: PrimaryActionButton(
+              label: l10n.actionSaveTransaction,
+              onPressed: () => _save(suggestion),
+              loading: _saving,
+            ),
           ),
         ],
       ),

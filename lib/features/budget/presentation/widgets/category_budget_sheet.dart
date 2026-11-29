@@ -28,13 +28,6 @@ class CategoryBudgetSheet extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      16,
-      16,
-      16,
-      MediaQuery.viewInsetsOf(context).bottom + 16,
-    ),
-    child: CategoryBudgetForm(period: period, initial: initial),
-  );
+  Widget build(BuildContext context) =>
+      CategoryBudgetForm(period: period, initial: initial);
 }

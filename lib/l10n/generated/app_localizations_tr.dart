@@ -67,6 +67,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboardRecentTransactions => 'Son işlemler';
 
   @override
+  String get dashboardRemainingBudget => 'Kalan bütçe';
+
+  @override
+  String get dashboardTotalSpending => 'Toplam harcama';
+
+  @override
+  String get dashboardBalanceDetails => 'Bakiye detayları';
+
+  @override
+  String get dashboardSpendingByCategory => 'Harcamalarım';
+
+  @override
+  String get dashboardByCategoryThisMonth => 'Kategorilere göre bu ay';
+
+  @override
+  String get dashboardNote => 'Küçük not';
+
+  @override
+  String get dashboardNoteSubtitle => 'Ay sonu hatırlatması';
+
+  @override
+  String get dashboardRecentSubtitle => 'Son hareketlerin';
+
+  @override
   String get summaryIncome => 'Gelir';
 
   @override
@@ -83,6 +107,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get transactionsEmpty => 'Bu ay için henüz işlem yok.';
+
+  @override
+  String transactionsMonthActivities(String month) {
+    return '$month hareketleri';
+  }
+
+  @override
+  String get dateToday => 'Bugün';
+
+  @override
+  String get dateYesterday => 'Dün';
 
   @override
   String get monthPrevious => 'Önceki ay';
@@ -169,6 +204,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String budgetUsedPercent(int value) {
+    return 'Bütçenin %$value\'i kullanıldı';
+  }
+
+  @override
   String budgetOverBudget(String amount) {
     return 'Bütçe $amount aşıldı';
   }
@@ -185,6 +225,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get budgetByCategory => 'Kategoriye göre bütçe';
+
+  @override
+  String get budgetCategorySubtitle => 'Kategori limitlerin ve harcamaların';
 
   @override
   String get budgetCategoryAdd => 'Kategori bütçesi ekle';
@@ -241,6 +284,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get categoriesAddTooltip => 'Kategori ekle';
 
   @override
+  String get categoriesTotal => 'Toplam kategori';
+
+  @override
+  String get categoriesExpenseCount => 'Gider kategorisi';
+
+  @override
+  String get categoriesIncomeCount => 'Gelir kategorisi';
+
+  @override
   String get categoryNewTitle => 'Yeni kategori';
 
   @override
@@ -256,21 +308,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fieldCategoryName => 'Ad';
 
   @override
+  String get fieldCategoryKind => 'Tür';
+
+  @override
   String get fieldCategoryIcon => 'Simge';
 
   @override
   String get fieldCategoryColor => 'Renk';
-
-  @override
-  String categoryUsage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count işlem',
-      zero: 'İşlem yok',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get categoryDeleteTitle => 'Kategori silinsin mi?';
@@ -309,9 +353,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportsTitle => 'Raporlar';
-
-  @override
-  String get reportsTotalExpenses => 'Toplam gider';
 
   @override
   String get reportsByCategory => 'Kategoriye göre giderler';

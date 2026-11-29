@@ -434,7 +434,24 @@ class $CategoriesTable extends Categories
     defaultValue: const Constant(false),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, icon, colorValue, isDefault];
+  late final GeneratedColumnWithTypeConverter<TransactionKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('expense'),
+      ).withConverter<TransactionKind>($CategoriesTable.$converterkind);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    icon,
+    colorValue,
+    isDefault,
+    kind,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -503,6 +520,12 @@ class $CategoriesTable extends Categories
         DriftSqlType.bool,
         data['${effectivePrefix}is_default'],
       )!,
+      kind: $CategoriesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
     );
   }
 
@@ -513,6 +536,8 @@ class $CategoriesTable extends Categories
 
   static JsonTypeConverter2<CategoryIcon, String, String> $convertericon =
       const EnumNameConverter<CategoryIcon>(CategoryIcon.values);
+  static JsonTypeConverter2<TransactionKind, String, String> $converterkind =
+      const EnumNameConverter<TransactionKind>(TransactionKind.values);
 }
 
 class CategoryDto extends DataClass implements Insertable<CategoryDto> {
@@ -527,12 +552,16 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
 
   /// Whether the category was created by [DatabaseSeeder] rather than the user.
   final bool isDefault;
+
+  /// Direction this category is meant for: expense or income.
+  final TransactionKind kind;
   const CategoryDto({
     required this.id,
     required this.name,
     required this.icon,
     required this.colorValue,
     required this.isDefault,
+    required this.kind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -546,6 +575,11 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
     }
     map['color_value'] = Variable<int>(colorValue);
     map['is_default'] = Variable<bool>(isDefault);
+    {
+      map['kind'] = Variable<String>(
+        $CategoriesTable.$converterkind.toSql(kind),
+      );
+    }
     return map;
   }
 
@@ -556,6 +590,7 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
       icon: Value(icon),
       colorValue: Value(colorValue),
       isDefault: Value(isDefault),
+      kind: Value(kind),
     );
   }
 
@@ -572,6 +607,9 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
       ),
       colorValue: serializer.fromJson<int>(json['colorValue']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
+      kind: $CategoriesTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
     );
   }
   @override
@@ -585,6 +623,9 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
       ),
       'colorValue': serializer.toJson<int>(colorValue),
       'isDefault': serializer.toJson<bool>(isDefault),
+      'kind': serializer.toJson<String>(
+        $CategoriesTable.$converterkind.toJson(kind),
+      ),
     };
   }
 
@@ -594,12 +635,14 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
     CategoryIcon? icon,
     int? colorValue,
     bool? isDefault,
+    TransactionKind? kind,
   }) => CategoryDto(
     id: id ?? this.id,
     name: name ?? this.name,
     icon: icon ?? this.icon,
     colorValue: colorValue ?? this.colorValue,
     isDefault: isDefault ?? this.isDefault,
+    kind: kind ?? this.kind,
   );
   CategoryDto copyWithCompanion(CategoriesCompanion data) {
     return CategoryDto(
@@ -610,6 +653,7 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
           ? data.colorValue.value
           : this.colorValue,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      kind: data.kind.present ? data.kind.value : this.kind,
     );
   }
 
@@ -620,13 +664,14 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
           ..write('name: $name, ')
           ..write('icon: $icon, ')
           ..write('colorValue: $colorValue, ')
-          ..write('isDefault: $isDefault')
+          ..write('isDefault: $isDefault, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, icon, colorValue, isDefault);
+  int get hashCode => Object.hash(id, name, icon, colorValue, isDefault, kind);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -635,7 +680,8 @@ class CategoryDto extends DataClass implements Insertable<CategoryDto> {
           other.name == this.name &&
           other.icon == this.icon &&
           other.colorValue == this.colorValue &&
-          other.isDefault == this.isDefault);
+          other.isDefault == this.isDefault &&
+          other.kind == this.kind);
 }
 
 class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
@@ -644,12 +690,14 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
   final Value<CategoryIcon> icon;
   final Value<int> colorValue;
   final Value<bool> isDefault;
+  final Value<TransactionKind> kind;
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.icon = const Value.absent(),
     this.colorValue = const Value.absent(),
     this.isDefault = const Value.absent(),
+    this.kind = const Value.absent(),
   });
   CategoriesCompanion.insert({
     this.id = const Value.absent(),
@@ -657,6 +705,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
     required CategoryIcon icon,
     required int colorValue,
     this.isDefault = const Value.absent(),
+    this.kind = const Value.absent(),
   }) : name = Value(name),
        icon = Value(icon),
        colorValue = Value(colorValue);
@@ -666,6 +715,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
     Expression<String>? icon,
     Expression<int>? colorValue,
     Expression<bool>? isDefault,
+    Expression<String>? kind,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -673,6 +723,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
       if (icon != null) 'icon': icon,
       if (colorValue != null) 'color_value': colorValue,
       if (isDefault != null) 'is_default': isDefault,
+      if (kind != null) 'kind': kind,
     });
   }
 
@@ -682,6 +733,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
     Value<CategoryIcon>? icon,
     Value<int>? colorValue,
     Value<bool>? isDefault,
+    Value<TransactionKind>? kind,
   }) {
     return CategoriesCompanion(
       id: id ?? this.id,
@@ -689,6 +741,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
       icon: icon ?? this.icon,
       colorValue: colorValue ?? this.colorValue,
       isDefault: isDefault ?? this.isDefault,
+      kind: kind ?? this.kind,
     );
   }
 
@@ -712,6 +765,11 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
     if (isDefault.present) {
       map['is_default'] = Variable<bool>(isDefault.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $CategoriesTable.$converterkind.toSql(kind.value),
+      );
+    }
     return map;
   }
 
@@ -722,7 +780,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryDto> {
           ..write('name: $name, ')
           ..write('icon: $icon, ')
           ..write('colorValue: $colorValue, ')
-          ..write('isDefault: $isDefault')
+          ..write('isDefault: $isDefault, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
@@ -2365,22 +2424,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$BudgetsTableCreateCompanionBuilder =
-    BudgetsCompanion Function({
-      Value<int> id,
-      required int year,
-      required int month,
-      required int limitMinorUnits,
-      required Currency currency,
-    });
-typedef $$BudgetsTableUpdateCompanionBuilder =
-    BudgetsCompanion Function({
-      Value<int> id,
-      Value<int> year,
-      Value<int> month,
-      Value<int> limitMinorUnits,
-      Value<Currency> currency,
-    });
+typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
+  Value<int> id,
+  required int year,
+  required int month,
+  required int limitMinorUnits,
+  required Currency currency,
+});
+typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
+  Value<int> id,
+  Value<int> year,
+  Value<int> month,
+  Value<int> limitMinorUnits,
+  Value<Currency> currency,
+});
 
 class $$BudgetsTableFilterComposer
     extends Composer<_$AppDatabase, $BudgetsTable> {
@@ -2565,22 +2622,22 @@ typedef $$BudgetsTableProcessedTableManager =
       BudgetDto,
       PrefetchHooks Function()
     >;
-typedef $$CategoriesTableCreateCompanionBuilder =
-    CategoriesCompanion Function({
-      Value<int> id,
-      required String name,
-      required CategoryIcon icon,
-      required int colorValue,
-      Value<bool> isDefault,
-    });
-typedef $$CategoriesTableUpdateCompanionBuilder =
-    CategoriesCompanion Function({
-      Value<int> id,
-      Value<String> name,
-      Value<CategoryIcon> icon,
-      Value<int> colorValue,
-      Value<bool> isDefault,
-    });
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  Value<int> id,
+  required String name,
+  required CategoryIcon icon,
+  required int colorValue,
+  Value<bool> isDefault,
+  Value<TransactionKind> kind,
+});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<CategoryIcon> icon,
+  Value<int> colorValue,
+  Value<bool> isDefault,
+  Value<TransactionKind> kind,
+});
 
 final class $$CategoriesTableReferences
     extends BaseReferences<_$AppDatabase, $CategoriesTable, CategoryDto> {
@@ -2658,6 +2715,12 @@ class $$CategoriesTableFilterComposer
   ColumnFilters<bool> get isDefault => $composableBuilder(
     column: $table.isDefault,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TransactionKind, TransactionKind, String>
+  get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   Expression<bool> categoryBudgetsRefs(
@@ -2744,6 +2807,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.isDefault,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -2771,6 +2839,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get isDefault =>
       $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TransactionKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 
   Expression<T> categoryBudgetsRefs<T extends Object>(
     Expression<T> Function($$CategoryBudgetsTableAnnotationComposer a) f,
@@ -2859,12 +2930,14 @@ class $$CategoriesTableTableManager
                 Value<CategoryIcon> icon = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
+                Value<TransactionKind> kind = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
                 name: name,
                 icon: icon,
                 colorValue: colorValue,
                 isDefault: isDefault,
+                kind: kind,
               ),
           createCompanionCallback:
               ({
@@ -2873,12 +2946,14 @@ class $$CategoriesTableTableManager
                 required CategoryIcon icon,
                 required int colorValue,
                 Value<bool> isDefault = const Value.absent(),
+                Value<TransactionKind> kind = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
                 name: name,
                 icon: icon,
                 colorValue: colorValue,
                 isDefault: isDefault,
+                kind: kind,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2900,10 +2975,11 @@ class $$CategoriesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (categoryBudgetsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           CategoryDto,
                           $CategoriesTable,
-                          CategoryBudgetDto
+                          CategoryBudgetDto,
+                          $CategoryBudgetsTable
                         >(
                           currentTable: table,
                           referencedTable: $$CategoriesTableReferences
@@ -2914,17 +2990,16 @@ class $$CategoriesTableTableManager
                                 table,
                                 p0,
                               ).categoryBudgetsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.categoryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'category_id',
                           typedResults: items,
                         ),
                       if (transactionsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           CategoryDto,
                           $CategoriesTable,
-                          TransactionDto
+                          TransactionDto,
+                          $TransactionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$CategoriesTableReferences
@@ -2935,10 +3010,8 @@ class $$CategoriesTableTableManager
                                 table,
                                 p0,
                               ).transactionsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.categoryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'category_id',
                           typedResults: items,
                         ),
                     ];
@@ -3269,19 +3342,15 @@ class $$CategoryBudgetsTableTableManager
                     >
                   >(state) {
                     if (categoryId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.categoryId,
-                                referencedTable:
-                                    $$CategoryBudgetsTableReferences
-                                        ._categoryIdTable(db),
-                                referencedColumn:
-                                    $$CategoryBudgetsTableReferences
-                                        ._categoryIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$CategoryBudgetsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$CategoryBudgetsTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -3690,17 +3759,15 @@ class $$TransactionsTableTableManager
                     >
                   >(state) {
                     if (categoryId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.categoryId,
-                                referencedTable: $$TransactionsTableReferences
-                                    ._categoryIdTable(db),
-                                referencedColumn: $$TransactionsTableReferences
-                                    ._categoryIdTable(db)
-                                    .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$TransactionsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$TransactionsTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -3728,28 +3795,26 @@ typedef $$TransactionsTableProcessedTableManager =
       TransactionDto,
       PrefetchHooks Function({bool categoryId})
     >;
-typedef $$DebtsTableCreateCompanionBuilder =
-    DebtsCompanion Function({
-      Value<int> id,
-      required String person,
-      required int amountMinorUnits,
-      required Currency currency,
-      required DebtType type,
-      required DateTime dueDate,
-      Value<bool> isSettled,
-      Value<DateTime> createdAt,
-    });
-typedef $$DebtsTableUpdateCompanionBuilder =
-    DebtsCompanion Function({
-      Value<int> id,
-      Value<String> person,
-      Value<int> amountMinorUnits,
-      Value<Currency> currency,
-      Value<DebtType> type,
-      Value<DateTime> dueDate,
-      Value<bool> isSettled,
-      Value<DateTime> createdAt,
-    });
+typedef $$DebtsTableCreateCompanionBuilder = DebtsCompanion Function({
+  Value<int> id,
+  required String person,
+  required int amountMinorUnits,
+  required Currency currency,
+  required DebtType type,
+  required DateTime dueDate,
+  Value<bool> isSettled,
+  Value<DateTime> createdAt,
+});
+typedef $$DebtsTableUpdateCompanionBuilder = DebtsCompanion Function({
+  Value<int> id,
+  Value<String> person,
+  Value<int> amountMinorUnits,
+  Value<Currency> currency,
+  Value<DebtType> type,
+  Value<DateTime> dueDate,
+  Value<bool> isSettled,
+  Value<DateTime> createdAt,
+});
 
 class $$DebtsTableFilterComposer extends Composer<_$AppDatabase, $DebtsTable> {
   $$DebtsTableFilterComposer({

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
 import 'package:ant_budget/features/reports/domain/values/expense_slice.dart';
 import 'package:ant_budget/l10n/l10n.dart';
@@ -17,13 +18,13 @@ class MerchantBreakdownList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (slices.isEmpty) {
+      final palette = context.designPalette;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
           l10n.reportsNoMerchants,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: palette.muted),
         ),
       );
     }
@@ -52,19 +53,19 @@ class _MerchantBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.designPalette;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final amount = MoneyFormatter.format(
       slice.amount,
       languageCode: l10n.localeName,
     );
     final detailStyle = theme.textTheme.bodySmall?.copyWith(
-      color: scheme.onSurfaceVariant,
+      color: palette.muted,
     );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -75,19 +76,26 @@ class _MerchantBar extends StatelessWidget {
                   slice.merchant ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
-              Text(amount, style: theme.textTheme.titleSmall),
+              Text(
+                amount,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Container(
-            height: 8,
+            height: 7,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
+              color: palette.line,
               borderRadius: BorderRadius.circular(4),
             ),
             child: LayoutBuilder(
@@ -99,12 +107,12 @@ class _MerchantBar extends StatelessWidget {
                     constraints.maxWidth,
                   ),
                   height: constraints.maxHeight,
-                  child: ColoredBox(color: scheme.primary),
+                  child: ColoredBox(color: palette.accent),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Row(
             children: [
               Text(

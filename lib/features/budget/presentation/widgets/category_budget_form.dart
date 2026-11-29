@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/presentation/form_sheet_scaffold.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
 import 'package:ant_budget/core/values/money.dart';
@@ -114,33 +115,39 @@ class _CategoryBudgetFormState extends ConsumerState<CategoryBudgetForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.budgetCategoryAdd,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 16),
-          CategoryBudgetField(
-            value: _categoryId,
-            onChanged: _selectCategory,
-            enabled: !_submitting,
-          ),
-          const SizedBox(height: 16),
-          CategoryBudgetAmountField(controller: _amount, enabled: !_submitting),
-          const SizedBox(height: 8),
-          CategoryBudgetActions(
-            period: widget.period,
-            categoryId: _categoryId,
-            submitting: _submitting,
-            onSave: _save,
-            onDeleted: () => Navigator.of(context).pop(),
-          ),
-        ],
+    return FormSheetScaffold(
+      title: l10n.budgetCategoryAdd,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l10n.actionCancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+      footer: CategoryBudgetActions(
+        period: widget.period,
+        categoryId: _categoryId,
+        submitting: _submitting,
+        onSave: _save,
+        onDeleted: () => Navigator.of(context).pop(),
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CategoryBudgetField(
+              value: _categoryId,
+              onChanged: _selectCategory,
+              enabled: !_submitting,
+            ),
+            const SizedBox(height: 16),
+            CategoryBudgetAmountField(
+              controller: _amount,
+              enabled: !_submitting,
+            ),
+          ],
+        ),
       ),
     );
   }

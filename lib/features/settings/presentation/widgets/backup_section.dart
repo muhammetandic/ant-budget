@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:ant_budget/core/presentation/panel_card.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
 import 'package:ant_budget/features/settings/domain/repositories/backup_repository.dart';
@@ -220,95 +222,93 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.designPalette;
     final isSignedIn = ref.watch(googleSignInAccountProvider).value != null;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return PanelCard(
+      title: l10n.settingsBackupSection,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!isSignedIn) ...[
             Text(
-              l10n.settingsBackupSection,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              l10n.settingsBackupSignInRequired,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: palette.muted,
+                  ),
             ),
             const SizedBox(height: 12),
-            if (!isSignedIn) ...[
-              Text(l10n.settingsBackupSignInRequired),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  try {
-                    final success = await ref.read(
-                      signInToGoogleUseCaseProvider,
-                    )();
-                    if (!mounted) return;
-                    if (!success) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.settingsBackupSignInFailed),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  } catch (_) {
-                    if (mounted) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.settingsBackupSignInFailed),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(Icons.cloud_upload),
-                label: Text(l10n.settingsBackupSignInToBackup),
-              ),
-            ] else ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _backingUp ? null : _createBackup,
-                      icon: _backingUp
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.backup),
-                      label: Text(
-                        _backingUp
-                            ? l10n.settingsBackupCreating
-                            : l10n.settingsBackupCreate,
+            FilledButton.icon(
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  final success = await ref.read(
+                    signInToGoogleUseCaseProvider,
+                  )();
+                  if (!mounted) return;
+                  if (!success) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.settingsBackupSignInFailed),
+                        backgroundColor: palette.negative,
                       ),
+                    );
+                  }
+                } catch (_) {
+                  if (mounted) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.settingsBackupSignInFailed),
+                        backgroundColor: palette.negative,
+                      ),
+                    );
+                  }
+                }
+              },
+              icon: const Icon(Icons.cloud_upload),
+              label: Text(l10n.settingsBackupSignInToBackup),
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _backingUp ? null : _createBackup,
+                    icon: _backingUp
+                        ? SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: palette.accentInk,
+                            ),
+                          )
+                        : const Icon(Icons.backup),
+                    label: Text(
+                      _backingUp
+                          ? l10n.settingsBackupCreating
+                          : l10n.settingsBackupCreate,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  if (_loadingBackups)
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              BackupFileList(
-                backups: _backups,
-                failed: _backupListFailed,
-                onRestore: _restoreBackup,
-                onDelete: _deleteBackup,
-              ),
-            ],
+                ),
+                const SizedBox(width: 12),
+                if (_loadingBackups)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            BackupFileList(
+              backups: _backups,
+              failed: _backupListFailed,
+              onRestore: _restoreBackup,
+              onDelete: _deleteBackup,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

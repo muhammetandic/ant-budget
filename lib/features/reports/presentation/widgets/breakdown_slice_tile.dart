@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
 import 'package:ant_budget/features/reports/domain/values/expense_slice.dart';
 import 'package:ant_budget/l10n/l10n.dart';
@@ -26,8 +27,8 @@ class BreakdownSliceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.designPalette;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final amount = MoneyFormatter.format(
       slice.amount,
@@ -35,7 +36,7 @@ class BreakdownSliceTile extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -45,19 +46,36 @@ class BreakdownSliceTile extends StatelessWidget {
             margin: const EdgeInsets.only(top: 4),
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.reportsTransactions(slice.transactions),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                    color: palette.muted,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: slice.share.clamp(0.0, 1.0).toDouble(),
+                    minHeight: 5,
+                    color: color,
+                    backgroundColor: palette.line,
                   ),
                 ),
               ],
@@ -67,12 +85,17 @@ class BreakdownSliceTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(amount, style: theme.textTheme.titleSmall),
+              Text(
+                amount,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(
                 l10n.reportsShare(slice.sharePercent),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                  color: palette.muted,
                 ),
               ),
             ],

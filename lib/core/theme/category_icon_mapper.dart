@@ -33,6 +33,11 @@ abstract final class CategoryIconMapper {
     CategoryIcon.investments => Icons.trending_up_outlined,
     CategoryIcon.donations => Icons.volunteer_activism_outlined,
     CategoryIcon.cash => Icons.payments_outlined,
+    CategoryIcon.fuel => Icons.local_gas_station_outlined,
+    CategoryIcon.internet => Icons.wifi_outlined,
+    CategoryIcon.furniture => Icons.weekend_outlined,
+    CategoryIcon.music => Icons.music_note_outlined,
+    CategoryIcon.tools => Icons.build_outlined,
     CategoryIcon.other => Icons.category_outlined,
   };
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/presentation/primary_action_button.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/budget/presentation/providers/budget_providers.dart';
 import 'package:ant_budget/features/budget/presentation/widgets/category_budget_delete_button.dart';
@@ -52,15 +53,10 @@ class CategoryBudgetActions extends ConsumerWidget {
             onDeleted: onDeleted,
           ),
         const Spacer(),
-        FilledButton(
-          onPressed: submitting ? null : onSave,
-          child: submitting
-              ? const SizedBox(
-                  height: 18,
-                  width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(context.l10n.actionSave),
+        PrimaryActionButton(
+          label: context.l10n.actionSave,
+          onPressed: onSave,
+          loading: submitting,
         ),
       ],
     );

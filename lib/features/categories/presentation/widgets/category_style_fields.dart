@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/theme/category_icon_mapper.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
 import 'package:ant_budget/l10n/l10n.dart';
@@ -31,7 +32,14 @@ const List<int> _palette = [
   0xFFF4511E,
   0xFF6D4C41,
   0xFF757575,
+  0xFF283593,
+  0xFFFF7043,
+  0xFF8D6E63,
+  0xFF78909C,
 ];
+
+/// Number of choices shown before each picker's "more" button.
+const int _previewCount = 6;
 
 /// Picks the icon of a category.
 class CategoryIconField extends StatefulWidget {
@@ -43,7 +51,7 @@ class CategoryIconField extends StatefulWidget {
   });
 
   /// Icon a brand new category starts with.
-  static const CategoryIcon initialIcon = CategoryIcon.other;
+  static const CategoryIcon initialIcon = CategoryIcon.groceries;
 
   /// Currently picked icon.
   final CategoryIcon icon;
@@ -63,10 +71,10 @@ class _CategoryIconFieldState extends State<CategoryIconField> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.designPalette;
     final candidates = _showAll
         ? CategoryIcon.values
-        : _visibleChoices(CategoryIcon.values, widget.icon);
+        : _visibleChoices(CategoryIcon.values);
     return Column(
       children: [
         GridView.count(
@@ -79,6 +87,7 @@ class _CategoryIconFieldState extends State<CategoryIconField> {
           children: [
             for (final candidate in candidates)
               _Choice(
+                key: ValueKey('iconChoice_${candidate.name}'),
                 selected: candidate == widget.icon,
                 accent: widget.color,
                 onTap: () => widget.onChanged(candidate),
@@ -86,12 +95,13 @@ class _CategoryIconFieldState extends State<CategoryIconField> {
                   CategoryIconMapper.resolve(candidate),
                   color: candidate == widget.icon
                       ? Color(widget.color)
-                      : scheme.onSurfaceVariant,
+                      : palette.muted,
                 ),
               ),
           ],
         ),
         _MoreLessButton(
+          key: const ValueKey('iconMore'),
           showAll: _showAll,
           onPressed: () => setState(() => _showAll = !_showAll),
         ),
@@ -126,9 +136,7 @@ class _CategoryColorFieldState extends State<CategoryColorField> {
 
   @override
   Widget build(BuildContext context) {
-    final candidates = _showAll
-        ? _palette
-        : _visibleChoices(_palette, widget.color);
+    final candidates = _showAll ? _palette : _visibleChoices(_palette);
     return Column(
       children: [
         GridView.count(
@@ -141,6 +149,7 @@ class _CategoryColorFieldState extends State<CategoryColorField> {
           children: [
             for (final candidate in candidates)
               _Choice(
+                key: ValueKey('colorChoice_${candidate.toRadixString(16)}'),
                 selected: candidate == widget.color,
                 accent: candidate,
                 onTap: () => widget.onChanged(candidate),
@@ -157,6 +166,7 @@ class _CategoryColorFieldState extends State<CategoryColorField> {
           ],
         ),
         _MoreLessButton(
+          key: const ValueKey('colorMore'),
           showAll: _showAll,
           onPressed: () => setState(() => _showAll = !_showAll),
         ),
@@ -165,32 +175,38 @@ class _CategoryColorFieldState extends State<CategoryColorField> {
   }
 }
 
-List<T> _visibleChoices<T>(List<T> choices, T selected) {
-  final visible = choices.take(8).toList();
-  if (!visible.contains(selected)) visible.add(selected);
-  return visible;
-}
+/// First six choices stay visible; "more" reveals the rest of [choices].
+List<T> _visibleChoices<T>(List<T> choices) => choices.take(_previewCount).toList();
 
 class _MoreLessButton extends StatelessWidget {
-  const _MoreLessButton({required this.showAll, required this.onPressed});
+  const _MoreLessButton({
+    super.key,
+    required this.showAll,
+    required this.onPressed,
+  });
 
   final bool showAll;
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: TextButton.icon(
-      onPressed: onPressed,
-      icon: Icon(showAll ? Icons.expand_less : Icons.expand_more),
-      label: Text(showAll ? context.l10n.actionLess : context.l10n.actionMore),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final palette = context.designPalette;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: palette.muted),
+        onPressed: onPressed,
+        icon: Icon(showAll ? Icons.expand_less : Icons.expand_more),
+        label: Text(showAll ? context.l10n.actionLess : context.l10n.actionMore),
+      ),
+    );
+  }
 }
 
 /// Circular tap target of both pickers; only the ring highlights [selected].
 class _Choice extends StatelessWidget {
   const _Choice({
+    super.key,
     required this.selected,
     required this.accent,
     required this.onTap,
@@ -204,7 +220,7 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.designPalette;
     return InkWell(
       onTap: onTap,
       customBorder: const CircleBorder(),
@@ -213,9 +229,11 @@ class _Choice extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: selected ? Color(accent).withValues(alpha: 0.16) : null,
+          color: selected
+              ? Color(accent).withValues(alpha: 0.14)
+              : palette.surface,
           border: Border.all(
-            color: selected ? Color(accent) : scheme.outlineVariant,
+            color: selected ? Color(accent) : palette.line,
             width: selected ? 2 : 1,
           ),
         ),

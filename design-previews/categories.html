@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101512">
+  <title>Ant Budget — Kategoriler</title>
+  <style>
+    :root { color-scheme:dark; --bg:#101512; --sidebar:#141a16; --panel:#191f1b; --raised:#202722; --line:#2b342e; --text:#f0f3ed; --muted:#b0bbb2; --lime:#d5fa73; --green:#9bd8b2; --coral:#ff977c; --blue:#8aaaff; --purple:#c0a3f2; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+    button,input,select { color:inherit; font:inherit; }
+    button { cursor:pointer; }
+    .layout { min-height:100vh; display:grid; grid-template-columns:238px minmax(0,1fr); }
+    aside { height:100vh; position:sticky; top:0; display:flex; flex-direction:column; padding:28px 17px 20px; border-right:1px solid var(--line); background:var(--sidebar); }
+    .brand { display:flex; align-items:center; gap:11px; padding:0 11px 38px; font-size:16px; font-weight:760; }
+    .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:12px; color:#141a16; background:var(--lime); font-weight:900; }
+    .label { padding:0 12px 10px; color:#a1ada3; font-size:10px; font-weight:750; letter-spacing:1.2px; }
+    .nav { display:grid; gap:5px; }
+    .nav button { display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:0; border-radius:12px; color:#c0c9c1; background:transparent; text-align:left; font-size:13px; }
+    .nav button.active { color:var(--lime); background:#283126; }
+    .nav button:hover { background:var(--raised); }
+    .nav-icon { width:20px; text-align:center; font-size:17px; }
+    .grow { flex:1; }
+    .profile { display:flex; align-items:center; gap:10px; padding:17px 7px 0; border-top:1px solid var(--line); }
+    .avatar { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; color:#493c2e; background:#ebc49f; font-size:11px; font-weight:800; }
+    .profile strong,.profile small { display:block; }
+    .profile strong { font-size:11px; }
+    .profile small { margin-top:2px; color:var(--muted); font-size:10px; }
+    main { min-width:0; padding:32px clamp(22px,4vw,60px) 60px; }
+    .content { width:min(1080px,100%); margin:auto; }
+    .header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:23px; }
+    .eyebrow { color:var(--muted); font-size:12px; }
+    h1 { margin:5px 0 0; font-size:clamp(26px,3vw,33px); line-height:1.1; letter-spacing:-1px; }
+    .summary { margin-bottom:17px; }
+    .summary-wrap { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:hidden; border:1px solid var(--line); border-radius:17px; background:var(--panel); }
+    .summary-card { display:grid; justify-items:center; gap:9px; min-width:0; padding:14px 16px; text-align:center; }
+    .summary-card + .summary-card { border-left:1px solid var(--line); }
+    .summary-icon { width:35px; height:35px; display:grid; place-items:center; border-radius:12px; color:var(--lime); background:#2c3528; font-size:16px; }
+    .summary-card:nth-child(2) .summary-icon { color:var(--coral); background:#382b25; }
+    .summary-card:nth-child(3) .summary-icon { color:var(--green); background:#26352b; }
+    .summary-name { color:var(--muted); font-size:10px; }
+    .summary-bottom { display:flex; align-items:center; justify-content:center; gap:10px; }
+    .summary-bottom strong { font-size:18px; }
+    .category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .category { position:relative; display:flex; align-items:center; gap:12px; min-width:0; min-height:82px; padding:14px; border:1px solid var(--line); border-radius:17px; background:var(--panel); transition:transform .15s,border-color .15s; }
+    .category:hover { transform:translateY(-2px); border-color:#4b584c; }
+    .category[hidden] { display:none; }
+    .category[data-type="expense"] { border-left:3px solid var(--coral); }
+    .category[data-type="income"] { border:1px solid #344a39; border-left:3px solid var(--green); background:#18221c; }
+    .category-icon { width:43px; height:43px; flex:0 0 43px; display:grid; place-items:center; border-radius:14px; background:#2a342b; font-size:19px; }
+    .category[data-type="expense"] .category-icon { color:#ffc0ad; background:#382b25; }
+    .category[data-type="income"] { border-color:#344a39; background:#18221c; }
+    .category[data-type="income"] .category-icon { color:#bde9c8; background:#26392d; }
+    .category-copy { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:680; }
+    .delete { display:grid; place-items:center; width:32px; height:32px; flex:0 0 32px; border:1px solid #49332f; border-radius:10px; color:var(--coral); background:#302522; font-size:15px; }
+    .delete:hover { border-color:var(--coral); background:#3a2924; }
+    .category[data-type="income"] .delete { border-color:#334b39; color:var(--green); background:#243329; }
+    .category[data-type="income"] .delete:hover { border-color:var(--green); background:#2a3b30; }
+    .toast { position:fixed; z-index:10; left:50%; bottom:24px; transform:translate(-50%,16px); opacity:0; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--raised); font-size:11px; pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .mobile-nav { display:none; }
+    @media(max-width:900px) { .layout { grid-template-columns:200px minmax(0,1fr); } main { padding:25px 20px 45px; } .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:620px) {
+      .layout { display:block; }
+      aside { display:none; }
+      main { padding:22px 14px 92px; }
+      .header { margin-bottom:17px; }
+      .eyebrow { font-size:10px; }
+      h1 { font-size:25px; }
+      .summary { margin-bottom:12px; }
+      .summary-wrap { border-radius:14px; }
+      .summary-card { gap:7px; padding:10px 8px; }
+      .summary-icon { width:28px; height:28px; flex-basis:28px; border-radius:9px; font-size:13px; }
+      .summary-name { font-size:8px; }
+      .summary-bottom { gap:7px; }
+      .summary-bottom strong { font-size:15px; }
+      .category-grid { grid-template-columns:1fr; gap:8px; }
+      .category { min-height:64px; padding:10px 12px; border-radius:15px; }
+      .category-icon { width:39px; height:39px; flex-basis:39px; border-radius:12px; }
+      .mobile-nav { position:fixed; z-index:5; right:0; bottom:0; left:0; display:grid; grid-template-columns:repeat(5,1fr); padding:8px 6px max(9px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:rgba(20,26,22,.96); backdrop-filter:blur(16px); }
+      .mobile-nav button { display:grid; justify-items:center; gap:3px; padding:2px; border:0; color:#b0bbb2; background:transparent; font-size:9px; }
+      .mobile-nav button.active { color:var(--lime); }
+      .mobile-nav .nav-icon { font-size:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand"><span class="brand-mark">a</span> Ant Budget</div>
+      <div class="label">ÇALIŞMA ALANI</div>
+      <nav class="nav" aria-label="Ana menü">
+        <button onclick="toast('Genel bakış')"><span class="nav-icon">⌂</span>Genel bakış</button>
+        <button onclick="toast('İşlemler')"><span class="nav-icon">↕</span>İşlemler</button>
+        <button onclick="toast('Bütçeler')"><span class="nav-icon">◉</span>Bütçeler</button>
+        <button class="active"><span class="nav-icon">◈</span>Kategoriler</button>
+        <button onclick="toast('Raporlar')"><span class="nav-icon">▥</span>Raporlar</button>
+      </nav>
+      <div class="grow"></div>
+      <div class="profile"><div class="avatar">MA</div><div><strong>Merhaba, Mert</strong><small>Kişisel hesap</small></div></div>
+    </aside>
+    <main>
+      <div class="content">
+        <header class="header">
+          <div><div class="eyebrow">Ant Budget</div><h1>Kategoriler</h1></div>
+        </header>
+        <section class="summary" aria-label="Kategori özeti">
+          <div class="summary-wrap">
+            <article class="summary-card"><span class="summary-name">Toplam kategori</span><span class="summary-bottom"><span class="summary-icon">◈</span><strong>12</strong></span></article>
+            <article class="summary-card"><span class="summary-name">Gider kategorisi</span><span class="summary-bottom"><span class="summary-icon">↗</span><strong>9</strong></span></article>
+            <article class="summary-card"><span class="summary-name">Gelir kategorisi</span><span class="summary-bottom"><span class="summary-icon">↙</span><strong>3</strong></span></article>
+          </div>
+        </section>
+        <section class="category-grid" id="categoryGrid" aria-label="Kategori listesi">
+          <article class="category" data-type="expense"><span class="category-icon">🛒</span><span class="category-copy">Market</span><button class="delete" aria-label="Market kategorisini sil" onclick="toast('Market kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">🍜</span><span class="category-copy">Yeme içme</span><button class="delete" aria-label="Yeme içme kategorisini sil" onclick="toast('Yeme içme kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">🚇</span><span class="category-copy">Ulaşım</span><button class="delete" aria-label="Ulaşım kategorisini sil" onclick="toast('Ulaşım kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">🏠</span><span class="category-copy">Ev ve faturalar</span><button class="delete" aria-label="Ev ve faturalar kategorisini sil" onclick="toast('Ev ve faturalar kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">🩺</span><span class="category-copy">Sağlık</span><button class="delete" aria-label="Sağlık kategorisini sil" onclick="toast('Sağlık kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">🎬</span><span class="category-copy">Eğlence</span><button class="delete" aria-label="Eğlence kategorisini sil" onclick="toast('Eğlence kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">🧴</span><span class="category-copy">Kişisel bakım</span><button class="delete" aria-label="Kişisel bakım kategorisini sil" onclick="toast('Kişisel bakım kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">👕</span><span class="category-copy">Giyim</span><button class="delete" aria-label="Giyim kategorisini sil" onclick="toast('Giyim kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="expense"><span class="category-icon">✳</span><span class="category-copy">Diğer gider</span><button class="delete" aria-label="Diğer gider kategorisini sil" onclick="toast('Diğer gider kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="income"><span class="category-icon">💼</span><span class="category-copy">Maaş</span><button class="delete" aria-label="Maaş kategorisini sil" onclick="toast('Maaş kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="income"><span class="category-icon">↙</span><span class="category-copy">Serbest gelir</span><button class="delete" aria-label="Serbest gelir kategorisini sil" onclick="toast('Serbest gelir kategorisi sil')">🗑</button></article>
+          <article class="category" data-type="income"><span class="category-icon">💰</span><span class="category-copy">Diğer gelir</span><button class="delete" aria-label="Diğer gelir kategorisini sil" onclick="toast('Diğer gelir kategorisi sil')">🗑</button></article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobil menü">
+    <button onclick="toast('Genel bakış')"><span class="nav-icon">⌂</span>Ana sayfa</button>
+    <button onclick="toast('İşlemler')"><span class="nav-icon">↕</span>İşlemler</button>
+    <button onclick="toast('Yeni işlem')"><span class="nav-icon">＋</span>Ekle</button>
+    <button onclick="toast('Bütçeler')"><span class="nav-icon">◉</span>Bütçe</button>
+    <button class="active"><span class="nav-icon">◈</span>Kategoriler</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    let toastTimer;
+    function toast(message) {
+      const node = document.getElementById('toast'); node.textContent = message; node.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('show'), 1800);
+    }
+  </script>
+</body>
+</html>

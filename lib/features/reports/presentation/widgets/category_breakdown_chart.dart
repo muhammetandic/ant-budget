@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
@@ -38,6 +39,7 @@ class CategoryBreakdownChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = context.designPalette;
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final values = <double>[];
@@ -103,7 +105,10 @@ class CategoryBreakdownChart extends StatelessWidget {
                         total,
                         languageCode: l10n.localeName,
                       ),
-                      style: theme.textTheme.titleMedium,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: palette.text,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),

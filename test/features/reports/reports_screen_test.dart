@@ -105,9 +105,8 @@ void main() {
       ],
     );
 
-    expect(find.text('Toplam gider'), findsOneWidget);
-    // Total of the summary row and of the donut's hole.
-    expect(find.text('₺200,00'), findsWidgets);
+    // The donut's hole is the only place the month total is printed.
+    expect(find.text('₺200,00'), findsOneWidget);
     // The category segment carries the heading copy, so it appears twice:
     // once in the segmented button and once above the chart.
     expect(find.text('Kategoriye göre giderler'), findsNWidgets(2));
@@ -158,8 +157,6 @@ void main() {
       tester,
       rows: [expense(minorUnits: 4000, categoryId: 2)],
     );
-
-    expect(find.text('Toplam gider'), findsOneWidget);
 
     // The shop dimension has its own segment; there is nothing to list.
     await tester.tap(find.text('İşyerine göre giderler'));

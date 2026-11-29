@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/presentation/panel_card.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
 import 'package:ant_budget/features/settings/presentation/providers/settings_providers.dart';
 
@@ -10,66 +12,75 @@ class AccountSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final palette = context.designPalette;
+    final theme = Theme.of(context);
     final account = ref.watch(googleSignInAccountProvider).value;
     final isSignedIn = account != null;
+    final statusColor = isSignedIn ? palette.positive : palette.muted;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.settingsAccountSection,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+    return PanelCard(
+      title: l10n.settingsAccountSection,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            decoration: BoxDecoration(
+              color: palette.raised,
+              borderRadius: BorderRadius.circular(14),
             ),
-            const SizedBox(height: 12),
-            Row(
+            child: Row(
               children: [
                 Icon(
-                  isSignedIn ? Icons.check_circle : Icons.cancel,
-                  color: isSignedIn ? Colors.green : Colors.red,
+                  isSignedIn ? Icons.check_circle : Icons.account_circle_outlined,
+                  color: statusColor,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    account != null
+                    isSignedIn
                         ? l10n.settingsAccountSignedIn(account.email)
                         : l10n.settingsAccountNotSignedIn,
+                    style: theme.textTheme.bodyMedium,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            if (isSignedIn)
-              OutlinedButton.icon(
-                onPressed: () async {
-                  await ref.read(signOutFromGoogleUseCaseProvider)();
-                },
-                icon: const Icon(Icons.logout),
-                label: Text(l10n.settingsAccountSignOut),
-              )
-            else
-              FilledButton.icon(
-                onPressed: () async {
-                  final success = await ref.read(signInToGoogleUseCaseProvider)();
-                  if (success && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.settingsAccountSignedInSuccess)),
-                    );
-                  } else if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.settingsAccountSignInFailed)),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.login),
-                label: Text(l10n.settingsAccountSignIn),
-              ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: isSignedIn
+                ? OutlinedButton.icon(
+                    onPressed: () async {
+                      await ref.read(signOutFromGoogleUseCaseProvider)();
+                    },
+                    icon: const Icon(Icons.logout),
+                    label: Text(l10n.settingsAccountSignOut),
+                  )
+                : FilledButton.icon(
+                    onPressed: () async {
+                      final success =
+                          await ref.read(signInToGoogleUseCaseProvider)();
+                      if (success && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.settingsAccountSignedInSuccess),
+                          ),
+                        );
+                      } else if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.settingsAccountSignInFailed),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.login),
+                    label: Text(l10n.settingsAccountSignIn),
+                  ),
+          ),
+        ],
       ),
     );
   }

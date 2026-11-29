@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> close() => _closeFuture ??= super.close();
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +46,18 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await m.createTable(categoryBudgets);
       // v3 added debts and claims tracking.
       if (from < 3) await m.createTable(debts);
+      // v4 added a category kind. Additive only: existing rows keep their data
+      // and default to expenses; known income categories are classified below.
+      // Older app versions simply ignore the new column.
+      if (from < 4) {
+        await m.addColumn(categories, categories.kind);
+        await customStatement(
+          "UPDATE categories SET kind = 'income' "
+          "WHERE lower(name) IN "
+          "('salary', 'freelance', 'other income', "
+          "'maaş', 'serbest gelir', 'diğer gelir')",
+        );
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       // SQLite ignores foreign keys unless asked to; the cascade of

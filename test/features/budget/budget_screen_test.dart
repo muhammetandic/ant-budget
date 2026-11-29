@@ -114,21 +114,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The sheet closed and the tile reports the month's spending: the seeded
-    // category 1 is Groceries, 120,50 spent of a 500,00 limit. The month card
-    // repeats the totals, so the assertions are scoped to the tile.
+    // The sheet closed and the tile reports the month's spending in one line:
+    // the seeded category 1 is Groceries, 120,50 spent of a 500,00 limit.
     expect(find.byType(CategoryBudgetForm), findsNothing);
     final tile = find.byType(CategoryBudgetTile);
     expect(
-      find.descendant(of: tile, matching: find.text('₺120,50')),
+      find.descendant(
+        of: tile,
+        matching: find.text('₺120,50 / ₺500,00'),
+      ),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: tile, matching: find.text('₺500,00 limit')),
-      findsOneWidget,
+    final amountText = tester.widget<Text>(
+      find.descendant(
+        of: tile,
+        matching: find.text('₺120,50 / ₺500,00'),
+      ),
     );
+    expect(amountText.textAlign, TextAlign.end);
     expect(
-      find.descendant(of: tile, matching: find.text('₺379,50 kaldı')),
+      find.descendant(of: tile, matching: find.byType(LinearProgressIndicator)),
       findsOneWidget,
     );
 
@@ -149,15 +154,13 @@ void main() {
       budgets: [(categoryId: 1, limitMinorUnits: 50000)],
     );
 
-    // The tile is there with its health line. The month card repeats the same
-    // totals, so these are scoped to the tile.
+    // The tile keeps one compact amount line instead of repeating the totals.
     final tile = find.byType(CategoryBudgetTile);
     expect(
-      find.descendant(of: tile, matching: find.text('₺120,50')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: tile, matching: find.text('₺500,00 limit')),
+      find.descendant(
+        of: tile,
+        matching: find.text('₺120,50 / ₺500,00'),
+      ),
       findsOneWidget,
     );
 

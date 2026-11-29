@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/presentation/category_label.dart';
 import 'package:ant_budget/features/categories/presentation/providers/category_providers.dart';
@@ -8,7 +10,7 @@ import 'package:ant_budget/features/categories/presentation/widgets/category_ava
 import 'package:ant_budget/features/categories/presentation/widgets/category_form_sheet.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
-/// One row of the category list: tap to edit, trailing button to delete.
+/// Compact category row: tap to edit, trailing button to delete.
 ///
 /// Deletion is offered only while nothing is filed under the category; the rule
 /// itself still lives in `DeleteCategoryUseCase`.
@@ -20,25 +22,69 @@ class CategoryListTile extends ConsumerWidget {
   });
 
   final Category category;
-
-  /// Transactions currently filed under [category].
   final int usageCount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final palette = context.designPalette;
+    final theme = Theme.of(context);
     final canDelete = usageCount == 0;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      minVerticalPadding: 0,
-      visualDensity: const VisualDensity(vertical: -2),
-      leading: CategoryAvatar(category: category),
-      title: Text(categoryLabel(l10n, category)),
-      onTap: () => CategoryFormSheet.show(context, category: category),
-      trailing: IconButton(
-        onPressed: canDelete ? () => _confirmDelete(context, ref) : null,
-        tooltip: canDelete ? l10n.actionDelete : l10n.errorCategoryInUse,
-        icon: const Icon(Icons.delete_outline),
+    final isIncome = category.kind == TransactionKind.income;
+    final kindColor = isIncome ? palette.positive : palette.negative;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isIncome ? palette.raised : null,
+          borderRadius: BorderRadius.circular(20),
+          border: Border(left: BorderSide(color: kindColor, width: 3)),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => CategoryFormSheet.show(context, category: category),
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 7, 8, 7),
+              child: Row(
+                children: [
+                  CategoryAvatar(category: category, radius: 17),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      categoryLabel(l10n, category),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: canDelete
+                        ? () => _confirmDelete(context, ref)
+                        : null,
+                    tooltip: canDelete
+                        ? l10n.actionDelete
+                        : l10n.errorCategoryInUse,
+                    icon: Icon(Icons.delete_outline, size: 18, color: kindColor),
+                    style: IconButton.styleFrom(
+                      backgroundColor: palette.raised,
+                      minimumSize: const Size(32, 32),
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

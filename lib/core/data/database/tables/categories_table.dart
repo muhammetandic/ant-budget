@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 
 /// Drift table storing expense/income categories.
 ///
@@ -20,4 +21,8 @@ class Categories extends Table {
 
   /// Whether the category was created by [DatabaseSeeder] rather than the user.
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+
+  /// Direction this category is meant for: expense or income.
+  TextColumn get kind => textEnum<TransactionKind>()
+      .withDefault(const Constant('expense'))();
 }

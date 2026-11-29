@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/presentation/choice_switch.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/presentation/form_sheet_scaffold.dart';
+import 'package:ant_budget/core/presentation/primary_action_button.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/domain/usecases/save_category_usecase.dart';
 import 'package:ant_budget/features/categories/presentation/category_label.dart';
@@ -27,6 +32,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
   late final TextEditingController _name;
   late CategoryIcon _icon;
   late int _color;
+  late TransactionKind _kind;
   bool _prefilled = false;
   String? _error;
   bool _saving = false;
@@ -38,6 +44,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
     _name = TextEditingController();
     _icon = category?.icon ?? CategoryIconField.initialIcon;
     _color = category?.colorValue ?? CategoryColorField.initialColor;
+    _kind = category?.kind ?? TransactionKind.expense;
   }
 
   @override
@@ -74,6 +81,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
         icon: _icon,
         colorValue: _color,
         isDefault: existing?.isDefault ?? false,
+        kind: _kind,
       ),
     );
     if (!mounted) return;
@@ -95,63 +103,110 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final labelStyle = Theme.of(context).textTheme.titleSmall;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.category == null
-                      ? l10n.categoryNewTitle
-                      : l10n.categoryEditTitle,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _name,
-                  autofocus: widget.category == null,
-                  maxLength: SaveCategoryUseCase.maxNameLength,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _save(),
-                  decoration: InputDecoration(
-                    labelText: l10n.fieldCategoryName,
-                    errorText: _error,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(l10n.fieldCategoryIcon, style: labelStyle),
-                const SizedBox(height: 8),
-                CategoryIconField(
-                  icon: _icon,
-                  color: _color,
-                  onChanged: (icon) => setState(() => _icon = icon),
-                ),
-                const SizedBox(height: 20),
-                Text(l10n.fieldCategoryColor, style: labelStyle),
-                const SizedBox(height: 8),
-                CategoryColorField(
-                  color: _color,
-                  onChanged: (color) => setState(() => _color = color),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(l10n.actionSave),
-          ),
+    final theme = Theme.of(context);
+    final labelStyle = theme.textTheme.titleSmall;
+
+    return FormSheetScaffold(
+      title: widget.category == null
+          ? l10n.categoryNewTitle
+          : l10n.categoryEditTitle,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l10n.actionCancel,
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
+      footer: PrimaryActionButton(
+        label: l10n.actionSave,
+        onPressed: _save,
+        loading: _saving,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: widget.category == null,
+            maxLength: SaveCategoryUseCase.maxNameLength,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+            decoration: InputDecoration(
+              labelText: l10n.fieldCategoryName,
+              errorText: _error,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.fieldCategoryKind, style: labelStyle),
+          const SizedBox(height: 8),
+          ChoiceSwitch<TransactionKind>(
+            options: [
+              ChoiceOption(
+                value: TransactionKind.expense,
+                icon: Icons.arrow_upward,
+                label: l10n.transactionKindExpense,
+              ),
+              ChoiceOption(
+                value: TransactionKind.income,
+                icon: Icons.arrow_downward,
+                label: l10n.transactionKindIncome,
+              ),
+            ],
+            selected: _kind,
+            onChanged: (kind) => setState(() => _kind = kind),
+          ),
+          const SizedBox(height: 16),
+          _StylePanel(
+            label: l10n.fieldCategoryIcon,
+            child: CategoryIconField(
+              icon: _icon,
+              color: _color,
+              onChanged: (icon) => setState(() => _icon = icon),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _StylePanel(
+            label: l10n.fieldCategoryColor,
+            child: CategoryColorField(
+              color: _color,
+              onChanged: (color) => setState(() => _color = color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StylePanel extends StatelessWidget {
+  const _StylePanel({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.designPalette;
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      decoration: BoxDecoration(
+        color: palette.raised,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.titleSmall?.copyWith(color: palette.muted),
+          ),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
     );
   }
 }

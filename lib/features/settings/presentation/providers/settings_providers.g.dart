@@ -8,17 +8,17 @@ part of 'settings_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// GoogleSignIn instance - configured for Drive app folder access.
+/// GoogleSignIn singleton - initialized lazily on first use.
 
 @ProviderFor(googleSignIn)
 final googleSignInProvider = GoogleSignInProvider._();
 
-/// GoogleSignIn instance - configured for Drive app folder access.
+/// GoogleSignIn singleton - initialized lazily on first use.
 
 final class GoogleSignInProvider
     extends $FunctionalProvider<GoogleSignIn, GoogleSignIn, GoogleSignIn>
     with $Provider<GoogleSignIn> {
-  /// GoogleSignIn instance - configured for Drive app folder access.
+  /// GoogleSignIn singleton - initialized lazily on first use.
   GoogleSignInProvider._()
     : super(
         from: null,
@@ -52,7 +52,7 @@ final class GoogleSignInProvider
   }
 }
 
-String _$googleSignInHash() => r'dec7ae91741a59692386d6c4c70cbb3cdc23cfe0';
+String _$googleSignInHash() => r'16cf38da6ba66b02462d5ad518f809a45382089f';
 
 /// Google Drive backup service.
 

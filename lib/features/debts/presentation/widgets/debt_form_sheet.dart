@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/config/app_config.dart';
+import 'package:ant_budget/core/presentation/choice_switch.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
+import 'package:ant_budget/core/presentation/form_sheet_scaffold.dart';
+import 'package:ant_budget/core/presentation/primary_action_button.dart';
+import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -133,126 +137,100 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = context.designPalette;
     final l10n = context.l10n;
     final isEditing = widget.entry != null;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        16,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 20,
+    return FormSheetScaffold(
+      title: isEditing ? l10n.debtsEditTitle : l10n.debtsAddTitle,
+      actions: [
+        if (isEditing)
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: l10n.actionDelete,
+            onPressed: _saving ? null : _delete,
+          ),
+        IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l10n.actionCancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+      footer: PrimaryActionButton(
+        label: l10n.actionSave,
+        onPressed: _save,
+        loading: _saving,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Text(
-                  isEditing ? l10n.debtsEditTitle : l10n.debtsAddTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Spacer(),
-                if (isEditing)
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    tooltip: l10n.actionDelete,
-                    onPressed: _saving ? null : _delete,
-                  ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SegmentedButton<DebtType>(
-              segments: [
-                ButtonSegment(
-                  value: DebtType.claim,
-                  label: Text(l10n.debtTypeClaim),
-                  icon: const Icon(Icons.call_received),
-                ),
-                ButtonSegment(
-                  value: DebtType.debt,
-                  label: Text(l10n.debtTypeDebt),
-                  icon: const Icon(Icons.call_made),
-                ),
-              ],
-              selected: {_type},
-              onSelectionChanged: (selected) {
-                setState(() => _type = selected.first);
-              },
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _personController,
-              decoration: InputDecoration(
-                labelText: l10n.fieldPerson,
-                prefixIcon: const Icon(Icons.person_outline),
-                border: const OutlineInputBorder(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChoiceSwitch<DebtType>(
+            options: [
+              ChoiceOption(
+                value: DebtType.claim,
+                icon: Icons.call_received,
+                label: l10n.debtTypeClaim,
               ),
-              textCapitalization: TextCapitalization.words,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _amountController,
-              decoration: InputDecoration(
-                labelText: l10n.fieldAmountWithSymbol(
-                  AppConfig.reportingCurrency.symbol,
-                ),
-                prefixIcon: const Icon(Icons.attach_money),
-                border: const OutlineInputBorder(),
+              ChoiceOption(
+                value: DebtType.debt,
+                icon: Icons.call_made,
+                label: l10n.debtTypeDebt,
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
+            ],
+            selected: _type,
+            onChanged: (type) => setState(() => _type = type),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _personController,
+            decoration: InputDecoration(
+              labelText: l10n.fieldPerson,
+              prefixIcon: const Icon(Icons.person_outline),
             ),
-            const SizedBox(height: 16),
-            ListTile(
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _amountController,
+            decoration: InputDecoration(
+              labelText: l10n.fieldAmountWithSymbol(
+                AppConfig.reportingCurrency.symbol,
+              ),
+              prefixIcon: const Icon(Icons.attach_money),
+            ),
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.calendar_today_outlined, color: palette.muted),
+            title: Text(l10n.fieldDate),
+            subtitle: Text(
+              DateFormatter.short(_date, languageCode: l10n.localeName),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _pickDate,
+          ),
+          if (isEditing) ...[
+            SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_today_outlined),
-              title: Text(l10n.fieldDate),
-              subtitle: Text(
-                DateFormatter.short(_date, languageCode: l10n.localeName),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _pickDate,
-            ),
-            if (isEditing) ...[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.debtSettled),
-                value: _isSettled,
-                onChanged: (val) => setState(() => _isSettled = val),
-              ),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.actionSave),
+              title: Text(l10n.debtSettled),
+              value: _isSettled,
+              onChanged: (val) => setState(() => _isSettled = val),
             ),
           ],
-        ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: palette.negative,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

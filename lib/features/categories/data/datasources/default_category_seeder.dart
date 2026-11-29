@@ -1,6 +1,7 @@
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/data/database/database_seeder.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/data/mappers/category_mapper.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 
@@ -72,6 +73,7 @@ const List<Category> defaultCategories = [
     icon: CategoryIcon.salary,
     colorValue: 0xFF00796B,
     isDefault: true,
+    kind: TransactionKind.income,
   ),
   Category(
     name: 'Other',

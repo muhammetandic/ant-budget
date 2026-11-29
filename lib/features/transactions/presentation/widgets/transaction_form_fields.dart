@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ant_budget/core/config/app_config.dart';
+import 'package:ant_budget/core/presentation/choice_switch.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
@@ -43,21 +44,21 @@ class TransactionFormFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<TransactionKind>(
-          segments: [
-            ButtonSegment(
+        ChoiceSwitch<TransactionKind>(
+          options: [
+            ChoiceOption(
               value: TransactionKind.expense,
-              label: Text(l10n.transactionKindExpense),
-              icon: const Icon(Icons.arrow_downward),
+              icon: Icons.arrow_upward,
+              label: l10n.transactionKindExpense,
             ),
-            ButtonSegment(
+            ChoiceOption(
               value: TransactionKind.income,
-              label: Text(l10n.transactionKindIncome),
-              icon: const Icon(Icons.arrow_upward),
+              icon: Icons.arrow_downward,
+              label: l10n.transactionKindIncome,
             ),
           ],
-          selected: {kind},
-          onSelectionChanged: (selection) => onKindChanged(selection.first),
+          selected: kind,
+          onChanged: onKindChanged,
         ),
         const SizedBox(height: 16),
         TextFormField(

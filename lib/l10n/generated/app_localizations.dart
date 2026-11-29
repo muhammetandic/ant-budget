@@ -212,6 +212,54 @@ abstract class AppLocalizations {
   /// **'Recent transactions'**
   String get dashboardRecentTransactions;
 
+  /// No description provided for @dashboardRemainingBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining budget'**
+  String get dashboardRemainingBudget;
+
+  /// No description provided for @dashboardTotalSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spending'**
+  String get dashboardTotalSpending;
+
+  /// No description provided for @dashboardBalanceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance details'**
+  String get dashboardBalanceDetails;
+
+  /// No description provided for @dashboardSpendingByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'My spending'**
+  String get dashboardSpendingByCategory;
+
+  /// No description provided for @dashboardByCategoryThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'By category this month'**
+  String get dashboardByCategoryThisMonth;
+
+  /// No description provided for @dashboardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick note'**
+  String get dashboardNote;
+
+  /// No description provided for @dashboardNoteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End-of-month reminder'**
+  String get dashboardNoteSubtitle;
+
+  /// No description provided for @dashboardRecentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest movements'**
+  String get dashboardRecentSubtitle;
+
   /// No description provided for @summaryIncome.
   ///
   /// In en, this message translates to:
@@ -247,6 +295,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions for this month yet.'**
   String get transactionsEmpty;
+
+  /// No description provided for @transactionsMonthActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} activity'**
+  String transactionsMonthActivities(String month);
+
+  /// No description provided for @dateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateToday;
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dateYesterday;
 
   /// No description provided for @monthPrevious.
   ///
@@ -398,6 +464,12 @@ abstract class AppLocalizations {
   /// **'of {amount}'**
   String budgetOfLimit(String amount);
 
+  /// No description provided for @budgetUsedPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% of budget used'**
+  String budgetUsedPercent(int value);
+
   /// No description provided for @budgetOverBudget.
   ///
   /// In en, this message translates to:
@@ -421,6 +493,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget by category'**
   String get budgetByCategory;
+
+  /// No description provided for @budgetCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category limits and spending'**
+  String get budgetCategorySubtitle;
 
   /// No description provided for @budgetCategoryAdd.
   ///
@@ -518,6 +596,24 @@ abstract class AppLocalizations {
   /// **'Add category'**
   String get categoriesAddTooltip;
 
+  /// No description provided for @categoriesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total categories'**
+  String get categoriesTotal;
+
+  /// No description provided for @categoriesExpenseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense categories'**
+  String get categoriesExpenseCount;
+
+  /// No description provided for @categoriesIncomeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Income categories'**
+  String get categoriesIncomeCount;
+
   /// No description provided for @categoryNewTitle.
   ///
   /// In en, this message translates to:
@@ -548,6 +644,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get fieldCategoryName;
 
+  /// No description provided for @fieldCategoryKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fieldCategoryKind;
+
   /// No description provided for @fieldCategoryIcon.
   ///
   /// In en, this message translates to:
@@ -559,12 +661,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Colour'**
   String get fieldCategoryColor;
-
-  /// No description provided for @categoryUsage.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No transactions} =1{1 transaction} other{{count} transactions}}'**
-  String categoryUsage(int count);
 
   /// No description provided for @categoryDeleteTitle.
   ///
@@ -637,12 +733,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reports'**
   String get reportsTitle;
-
-  /// No description provided for @reportsTotalExpenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Total expenses'**
-  String get reportsTotalExpenses;
 
   /// No description provided for @reportsByCategory.
   ///

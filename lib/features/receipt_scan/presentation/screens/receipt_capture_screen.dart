@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
 import 'package:ant_budget/core/error/failure.dart';
+import 'package:ant_budget/core/presentation/secondary_app_bar.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/values/unit.dart';
@@ -103,7 +104,16 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.scanTitle)),
+      appBar: SecondaryAppBar(
+        title: context.l10n.scanTitle,
+        onBack: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.dashboard);
+          }
+        },
+      ),
       body: FutureBuilder<Result<Unit, Failure>>(
         future: _initialisation,
         builder: (context, snapshot) {
@@ -157,10 +167,17 @@ class _Preview extends StatelessWidget {
           top: 16,
           left: 24,
           right: 24,
-          child: Text(
-            context.l10n.scanInstruction,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.black54,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              context.l10n.scanInstruction,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ),
         Positioned(
