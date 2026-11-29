@@ -5,8 +5,16 @@ import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
 
 /// About section showing app version and info.
-class AboutSection extends StatelessWidget {
+class AboutSection extends StatefulWidget {
   const AboutSection({super.key});
+
+  @override
+  State<AboutSection> createState() => _AboutSectionState();
+}
+
+class _AboutSectionState extends State<AboutSection> {
+  /// One platform channel call per mounted section, not one per rebuild.
+  late final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +28,7 @@ class AboutSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FutureBuilder<PackageInfo>(
-            future: PackageInfo.fromPlatform(),
+            future: _packageInfo,
             builder: (context, snapshot) {
               if (!snapshot.hasData) {
                 return const SizedBox(
@@ -91,9 +99,7 @@ class _InfoRow extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: palette.muted),
             ),
           ),
-          Expanded(
-            child: Text(value, style: theme.textTheme.bodyMedium),
-          ),
+          Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
         ],
       ),
     );

@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Add category budget'**
   String get budgetCategoryAdd;
 
+  /// No description provided for @budgetCategoryEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category budget'**
+  String get budgetCategoryEdit;
+
   /// No description provided for @budgetCategoryNoneSet.
   ///
   /// In en, this message translates to:
@@ -727,6 +733,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get categoryOther;
+
+  /// No description provided for @categoryIconGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get categoryIconGroceries;
+
+  /// No description provided for @categoryIconTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get categoryIconTransport;
+
+  /// No description provided for @categoryIconDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining'**
+  String get categoryIconDining;
+
+  /// No description provided for @categoryIconShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get categoryIconShopping;
+
+  /// No description provided for @categoryIconBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get categoryIconBills;
+
+  /// No description provided for @categoryIconHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get categoryIconHealth;
+
+  /// No description provided for @categoryIconEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get categoryIconEntertainment;
+
+  /// No description provided for @categoryIconSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get categoryIconSalary;
+
+  /// No description provided for @categoryIconHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get categoryIconHome;
+
+  /// No description provided for @categoryIconEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get categoryIconEducation;
+
+  /// No description provided for @categoryIconTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get categoryIconTravel;
+
+  /// No description provided for @categoryIconPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get categoryIconPets;
+
+  /// No description provided for @categoryIconGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get categoryIconGifts;
+
+  /// No description provided for @categoryIconSports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get categoryIconSports;
+
+  /// No description provided for @categoryIconCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get categoryIconCoffee;
+
+  /// No description provided for @categoryIconCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get categoryIconCar;
+
+  /// No description provided for @categoryIconPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get categoryIconPhone;
+
+  /// No description provided for @categoryIconClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothes'**
+  String get categoryIconClothes;
+
+  /// No description provided for @categoryIconBeauty.
+  ///
+  /// In en, this message translates to:
+  /// **'Beauty'**
+  String get categoryIconBeauty;
+
+  /// No description provided for @categoryIconChildcare.
+  ///
+  /// In en, this message translates to:
+  /// **'Childcare'**
+  String get categoryIconChildcare;
+
+  /// No description provided for @categoryIconInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get categoryIconInsurance;
+
+  /// No description provided for @categoryIconInvestments.
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get categoryIconInvestments;
+
+  /// No description provided for @categoryIconDonations.
+  ///
+  /// In en, this message translates to:
+  /// **'Donations'**
+  String get categoryIconDonations;
+
+  /// No description provided for @categoryIconCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get categoryIconCash;
+
+  /// No description provided for @categoryIconFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get categoryIconFuel;
+
+  /// No description provided for @categoryIconInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get categoryIconInternet;
+
+  /// No description provided for @categoryIconFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'Furniture'**
+  String get categoryIconFurniture;
+
+  /// No description provided for @categoryIconMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get categoryIconMusic;
+
+  /// No description provided for @categoryIconTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get categoryIconTools;
+
+  /// No description provided for @categoryIconOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryIconOther;
+
+  /// No description provided for @categoryColorOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {index}'**
+  String categoryColorOption(int index);
 
   /// No description provided for @reportsTitle.
   ///

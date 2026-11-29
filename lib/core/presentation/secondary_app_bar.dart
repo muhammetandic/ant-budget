@@ -7,11 +7,7 @@ import 'package:ant_budget/core/theme/app_palette.dart';
 /// The back button stays first; the app name and page title sit to its right,
 /// right-aligned like the redesigned page headers.
 class SecondaryAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const SecondaryAppBar({
-    super.key,
-    required this.title,
-    required this.onBack,
-  });
+  const SecondaryAppBar({super.key, required this.title, required this.onBack});
 
   final String title;
   final VoidCallback onBack;
@@ -26,6 +22,7 @@ class SecondaryAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onPressed: onBack,
       ),
       title: SizedBox(
@@ -37,9 +34,7 @@ class SecondaryAppBar extends StatelessWidget implements PreferredSizeWidget {
             Text(
               AppConfig.appName,
               textAlign: TextAlign.end,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: palette.muted,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: palette.muted),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 3),

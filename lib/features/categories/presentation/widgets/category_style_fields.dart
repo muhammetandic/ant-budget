@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/theme/category_icon_mapper.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/features/categories/presentation/category_icon_label.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
 /// Colours a category can be given, matching the palette of the seeded ones.
@@ -90,6 +91,7 @@ class _CategoryIconFieldState extends State<CategoryIconField> {
                 key: ValueKey('iconChoice_${candidate.name}'),
                 selected: candidate == widget.icon,
                 accent: widget.color,
+                label: categoryIconLabel(context.l10n, candidate),
                 onTap: () => widget.onChanged(candidate),
                 child: Icon(
                   CategoryIconMapper.resolve(candidate),
@@ -152,6 +154,9 @@ class _CategoryColorFieldState extends State<CategoryColorField> {
                 key: ValueKey('colorChoice_${candidate.toRadixString(16)}'),
                 selected: candidate == widget.color,
                 accent: candidate,
+                label: context.l10n.categoryColorOption(
+                  _palette.indexOf(candidate) + 1,
+                ),
                 onTap: () => widget.onChanged(candidate),
                 child: SizedBox.square(
                   dimension: 26,
@@ -176,7 +181,8 @@ class _CategoryColorFieldState extends State<CategoryColorField> {
 }
 
 /// First six choices stay visible; "more" reveals the rest of [choices].
-List<T> _visibleChoices<T>(List<T> choices) => choices.take(_previewCount).toList();
+List<T> _visibleChoices<T>(List<T> choices) =>
+    choices.take(_previewCount).toList();
 
 class _MoreLessButton extends StatelessWidget {
   const _MoreLessButton({
@@ -197,7 +203,9 @@ class _MoreLessButton extends StatelessWidget {
         style: TextButton.styleFrom(foregroundColor: palette.muted),
         onPressed: onPressed,
         icon: Icon(showAll ? Icons.expand_less : Icons.expand_more),
-        label: Text(showAll ? context.l10n.actionLess : context.l10n.actionMore),
+        label: Text(
+          showAll ? context.l10n.actionLess : context.l10n.actionMore,
+        ),
       ),
     );
   }
@@ -209,35 +217,43 @@ class _Choice extends StatelessWidget {
     super.key,
     required this.selected,
     required this.accent,
+    required this.label,
     required this.onTap,
     required this.child,
   });
 
   final bool selected;
   final int accent;
+  final String label;
   final VoidCallback onTap;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.designPalette;
-    return InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: selected
-              ? Color(accent).withValues(alpha: 0.14)
-              : palette.surface,
-          border: Border.all(
-            color: selected ? Color(accent) : palette.line,
-            width: selected ? 2 : 1,
+    return MergeSemantics(
+      child: Semantics(
+        label: label,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected
+                  ? Color(accent).withValues(alpha: 0.14)
+                  : palette.surface,
+              border: Border.all(
+                color: selected ? Color(accent) : palette.line,
+                width: selected ? 2 : 1,
+              ),
+            ),
+            child: Center(child: child),
           ),
         ),
-        child: Center(child: child),
       ),
     );
   }

@@ -107,16 +107,23 @@ class _CategoryBudgetFormState extends ConsumerState<CategoryBudgetForm> {
     );
   }
 
-  void _notify(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _notify(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final hasStoredBudget =
+        ref
+            .watch(categoryBudgetsProvider(widget.period))
+            .value
+            ?.any((summary) => summary.categoryId == _categoryId) ??
+        false;
+    final editing = widget.initial != null || hasStoredBudget;
 
     return FormSheetScaffold(
-      title: l10n.budgetCategoryAdd,
+      title: editing ? l10n.budgetCategoryEdit : l10n.budgetCategoryAdd,
       actions: [
         IconButton(
           icon: const Icon(Icons.close),

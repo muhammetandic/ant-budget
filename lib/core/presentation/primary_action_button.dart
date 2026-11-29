@@ -15,18 +15,26 @@ class PrimaryActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(88, 48),
+    // The spinner keeps the button's accessible name: a loading form must not
+    // turn its submit control into an unlabelled animation.
+    return MergeSemantics(
+      child: Semantics(
+        enabled: !loading && onPressed != null,
+        child: FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(88, 48)),
+          onPressed: loading ? null : onPressed,
+          child: loading
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: label,
+                  ),
+                )
+              : Text(label),
+        ),
       ),
-      onPressed: loading ? null : onPressed,
-      child: loading
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Text(label),
     );
   }
 }

@@ -165,8 +165,31 @@ void main() {
       ),
     );
     expect(amountField.controller?.text, '500,00');
+    expect(find.text('Kategori bütçesini düzenle'), findsOneWidget);
 
     // The delete affordance is offered for a stored budget.
     expect(find.byType(CategoryBudgetDeleteButton), findsOneWidget);
+  });
+
+  testWidgets('removes a stored budget after confirmation', (tester) async {
+    final database = await pumpBudget(
+      tester,
+      budgets: [(categoryId: 1, limitMinorUnits: 50000)],
+    );
+
+    await tester.tap(find.byType(CategoryBudgetTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CategoryBudgetDeleteButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bütçe silinsin mi?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text('Sil')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(await database.select(database.categoryBudgets).get(), isEmpty);
+    expect(find.byType(CategoryBudgetTile), findsNothing);
+    expect(find.text('Kategori bütçesi silindi.'), findsOneWidget);
   });
 }

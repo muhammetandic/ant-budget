@@ -233,6 +233,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get budgetCategoryAdd => 'Kategori bütçesi ekle';
 
   @override
+  String get budgetCategoryEdit => 'Kategori bütçesini düzenle';
+
+  @override
   String get budgetCategoryNoneSet =>
       'Bu ay için kategori bütçesi belirlenmedi.';
 
@@ -350,6 +353,101 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get categoryOther => 'Diğer';
+
+  @override
+  String get categoryIconGroceries => 'Market';
+
+  @override
+  String get categoryIconTransport => 'Ulaşım';
+
+  @override
+  String get categoryIconDining => 'Yemek';
+
+  @override
+  String get categoryIconShopping => 'Alışveriş';
+
+  @override
+  String get categoryIconBills => 'Faturalar';
+
+  @override
+  String get categoryIconHealth => 'Sağlık';
+
+  @override
+  String get categoryIconEntertainment => 'Eğlence';
+
+  @override
+  String get categoryIconSalary => 'Maaş';
+
+  @override
+  String get categoryIconHome => 'Ev';
+
+  @override
+  String get categoryIconEducation => 'Eğitim';
+
+  @override
+  String get categoryIconTravel => 'Seyahat';
+
+  @override
+  String get categoryIconPets => 'Evcil hayvan';
+
+  @override
+  String get categoryIconGifts => 'Hediye';
+
+  @override
+  String get categoryIconSports => 'Spor';
+
+  @override
+  String get categoryIconCoffee => 'Kahve';
+
+  @override
+  String get categoryIconCar => 'Araba';
+
+  @override
+  String get categoryIconPhone => 'Telefon';
+
+  @override
+  String get categoryIconClothes => 'Giyim';
+
+  @override
+  String get categoryIconBeauty => 'Güzellik';
+
+  @override
+  String get categoryIconChildcare => 'Çocuk bakımı';
+
+  @override
+  String get categoryIconInsurance => 'Sigorta';
+
+  @override
+  String get categoryIconInvestments => 'Yatırım';
+
+  @override
+  String get categoryIconDonations => 'Bağış';
+
+  @override
+  String get categoryIconCash => 'Nakit';
+
+  @override
+  String get categoryIconFuel => 'Yakıt';
+
+  @override
+  String get categoryIconInternet => 'İnternet';
+
+  @override
+  String get categoryIconFurniture => 'Mobilya';
+
+  @override
+  String get categoryIconMusic => 'Müzik';
+
+  @override
+  String get categoryIconTools => 'Araçlar';
+
+  @override
+  String get categoryIconOther => 'Diğer';
+
+  @override
+  String categoryColorOption(int index) {
+    return 'Renk $index';
+  }
 
   @override
   String get reportsTitle => 'Raporlar';

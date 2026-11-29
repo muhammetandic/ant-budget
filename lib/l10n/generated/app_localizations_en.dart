@@ -233,6 +233,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetCategoryAdd => 'Add category budget';
 
   @override
+  String get budgetCategoryEdit => 'Edit category budget';
+
+  @override
   String get budgetCategoryNoneSet => 'No category budget set for this month.';
 
   @override
@@ -349,6 +352,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryOther => 'Other';
+
+  @override
+  String get categoryIconGroceries => 'Groceries';
+
+  @override
+  String get categoryIconTransport => 'Transport';
+
+  @override
+  String get categoryIconDining => 'Dining';
+
+  @override
+  String get categoryIconShopping => 'Shopping';
+
+  @override
+  String get categoryIconBills => 'Bills';
+
+  @override
+  String get categoryIconHealth => 'Health';
+
+  @override
+  String get categoryIconEntertainment => 'Entertainment';
+
+  @override
+  String get categoryIconSalary => 'Salary';
+
+  @override
+  String get categoryIconHome => 'Home';
+
+  @override
+  String get categoryIconEducation => 'Education';
+
+  @override
+  String get categoryIconTravel => 'Travel';
+
+  @override
+  String get categoryIconPets => 'Pets';
+
+  @override
+  String get categoryIconGifts => 'Gifts';
+
+  @override
+  String get categoryIconSports => 'Sports';
+
+  @override
+  String get categoryIconCoffee => 'Coffee';
+
+  @override
+  String get categoryIconCar => 'Car';
+
+  @override
+  String get categoryIconPhone => 'Phone';
+
+  @override
+  String get categoryIconClothes => 'Clothes';
+
+  @override
+  String get categoryIconBeauty => 'Beauty';
+
+  @override
+  String get categoryIconChildcare => 'Childcare';
+
+  @override
+  String get categoryIconInsurance => 'Insurance';
+
+  @override
+  String get categoryIconInvestments => 'Investments';
+
+  @override
+  String get categoryIconDonations => 'Donations';
+
+  @override
+  String get categoryIconCash => 'Cash';
+
+  @override
+  String get categoryIconFuel => 'Fuel';
+
+  @override
+  String get categoryIconInternet => 'Internet';
+
+  @override
+  String get categoryIconFurniture => 'Furniture';
+
+  @override
+  String get categoryIconMusic => 'Music';
+
+  @override
+  String get categoryIconTools => 'Tools';
+
+  @override
+  String get categoryIconOther => 'Other';
+
+  @override
+  String categoryColorOption(int index) {
+    return 'Colour $index';
+  }
 
   @override
   String get reportsTitle => 'Reports';

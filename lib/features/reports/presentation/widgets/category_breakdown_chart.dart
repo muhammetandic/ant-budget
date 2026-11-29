@@ -79,7 +79,10 @@ class CategoryBreakdownChart extends StatelessWidget {
     return Semantics(
       // The chart paints its story; this sentence is the same story for a
       // screen reader, and the legend below repeats it row by row.
-      label: '${l10n.reportsByCategory}: ${spoken.join(', ')}',
+      label:
+          '${l10n.reportsByCategory} '
+          '(${MoneyFormatter.format(total, languageCode: l10n.localeName)}): '
+          '${spoken.join(', ')}',
       excludeSemantics: true,
       child: SizedBox(
         height: 200,

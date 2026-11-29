@@ -28,12 +28,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          budgetSummaryProvider(period).overrideWith(
-            (ref) => Stream.value(budget),
-          ),
-          monthlyTotalsProvider(period).overrideWith(
-            (ref) => Stream.value(totals),
-          ),
+          budgetSummaryProvider(period)
+              .overrideWith((ref) => Stream.value(budget)),
+          monthlyTotalsProvider(period)
+              .overrideWith((ref) => Stream.value(totals)),
         ],
         child: MaterialApp(
           theme: AppTheme.dark(),
@@ -77,6 +75,25 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, closeTo(budget.usage, 0.0001));
+  });
+
+  testWidgets('fills the bar when spending passes the limit', (tester) async {
+    final budget = BudgetSummary(
+      period: period,
+      spent: Money(400000, currency),
+      income: Money(428000, currency),
+      limit: Money(320000, currency),
+    );
+    await pumpHero(tester, budget);
+
+    expect(budget.usage, greaterThan(1));
+    expect(find.textContaining('Bütçenin %125'), findsOneWidget);
+    expect(find.textContaining('₺4.000,00 / ₺3.200,00'), findsOneWidget);
+
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, 1.0);
   });
 
   testWidgets('reports a missing budget instead of an empty bar', (

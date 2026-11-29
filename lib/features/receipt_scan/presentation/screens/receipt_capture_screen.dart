@@ -36,6 +36,20 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _attachCamera(ref.read(cameraServiceProvider), notify: false);
+  }
+
+  void _attachCamera(CameraService camera, {bool notify = true}) {
+    if (identical(_camera, camera)) return;
+    if (notify) {
+      setState(() {
+        _camera = camera;
+        _initialisation = camera.initialize();
+      });
+      return;
+    }
+    _camera = camera;
+    _initialisation = camera.initialize();
   }
 
   @override
@@ -107,12 +121,12 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
 
   @override
   Widget build(BuildContext context) {
-    final camera = ref.watch(cameraServiceProvider);
-    // `watch` above keeps the auto-disposed provider alive for the whole screen;
-    // the future is (re)created only when the service instance changes.
-    if (!identical(_camera, camera)) {
-      _camera = camera;
-      _initialisation = camera.initialize();
+    // Listening keeps the auto-disposed service alive without reinitialising
+    // the camera from `build` on every rebuild.
+    ref.listen(cameraServiceProvider, (_, camera) => _attachCamera(camera));
+    final camera = _camera;
+    if (camera == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(

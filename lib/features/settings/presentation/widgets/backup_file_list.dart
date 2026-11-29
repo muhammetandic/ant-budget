@@ -79,9 +79,12 @@ class _BackupTile extends StatelessWidget {
   final VoidCallback onRestore;
   final VoidCallback onDelete;
 
-  String _formatDate(DateTime? date) {
+  String _formatDate(BuildContext context, DateTime? date) {
     if (date == null) return '';
-    return '${date.day}/${date.month}/${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    final localizations = MaterialLocalizations.of(context);
+    final local = date.toLocal();
+    return '${localizations.formatCompactDate(local)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
   }
 
   String _formatSize(int? size) {
@@ -109,10 +112,12 @@ class _BackupTile extends StatelessWidget {
               ?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${_formatDate(backup.createdAt?.toLocal())}  •  ${_formatSize(backup.sizeBytes)}',
+          '${_formatDate(context, backup.createdAt)}  •  ${_formatSize(backup.sizeBytes)}',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: palette.muted),
         ),
+        // Restoring replaces every row. It stays behind the explicit menu item
+        // so a tap on the tile can never trigger a destructive action.
         trailing: PopupMenuButton<String>(
           enabled: enabled,
           onSelected: (value) {
@@ -145,7 +150,6 @@ class _BackupTile extends StatelessWidget {
             ),
           ],
         ),
-        onTap: enabled ? onRestore : null,
       ),
     );
   }

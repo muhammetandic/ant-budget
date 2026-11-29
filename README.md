@@ -48,8 +48,10 @@ lib/
     ├── dashboard/                # Read-only monthly overview
     ├── transactions/             # domain/ · data/ · presentation/
     ├── categories/               # seeded + user managed, CRUD use cases
-    ├── budget/
-    ├── reports/                   # expense breakdowns + the donut painter
+    ├── budget/                   # monthly + category limits
+    ├── debts/                    # debts and claims tracking
+    ├── reports/                  # expense breakdowns + the donut painter
+    ├── settings/                 # account, backup/restore, preferences
     └── receipt_scan/             # domain/parsing strategies + ML Kit/camera adapters
 ```
 
@@ -95,7 +97,7 @@ The same `appProviderOverrides` list is reused in tests.
 
 ### Prerequisites
 
-- Flutter stable (with Dart `^3.11.0`), e.g. Flutter 3.3x+.
+- Flutter stable 3.50.1 (Dart `^3.14.0`).
 - An Android emulator/device or iOS simulator/device for the OCR + camera paths.
 
 ```bash
@@ -118,6 +120,10 @@ flutter analyze
 flutter test
 ```
 
+`.github/workflows/quality.yml` runs the same gates on pushes and pull requests,
+after regenerating code, checking that generated files are committed, and
+treating info-level lints as non-fatal.
+
 ### Regenerating code
 
 After changing an annotated provider, a route, or a Drift table, re-run:
@@ -135,11 +141,11 @@ flutter gen-l10n
 
 ## Localisation
 
-The app ships **Turkish** and **English** (`lib/l10n/app_tr.arb`,
-`lib/l10n/app_en.arb`). `AppLocale.resolve` picks the device language, and any
+The app ships **Turkish** and **English** (`lib/l10n/src/app_tr.arb`,
+`lib/l10n/src/app_en.arb`). `AppLocale.resolve` picks the device language, and any
 language the app does not ship falls back to Turkish — the product's home market.
 
-- Add a string to `lib/l10n/app_en.arb` (the template) plus its translation in
+- Add a string to `lib/l10n/src/app_en.arb` (the template) plus its translation in
   `app_tr.arb`, then read it with `context.l10n.<key>` from any widget.
 - Months come from `MonthNames` (`DateFormatter.short/month`), number separators
   from `MoneyFormatter` (`format(..., languageCode:)`); both take the language

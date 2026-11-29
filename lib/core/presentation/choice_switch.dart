@@ -4,11 +4,7 @@ import 'package:ant_budget/core/theme/app_palette.dart';
 /// One option of a [ChoiceSwitch].
 @immutable
 class ChoiceOption<T> {
-  const ChoiceOption({
-    required this.value,
-    required this.label,
-    this.icon,
-  });
+  const ChoiceOption({required this.value, required this.label, this.icon});
 
   final T value;
   final String label;
@@ -73,34 +69,41 @@ class _ChoiceButton extends StatelessWidget {
     final palette = context.designPalette;
     final ink = selected ? palette.accentInk : palette.muted;
 
-    return Material(
-      color: selected ? palette.accent : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 17, color: ink),
-                const SizedBox(width: 6),
-              ],
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+    // Merge the tap semantics of InkWell with the selected state, so a screen
+    // reader announces both the option and whether it is active.
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: Material(
+          color: selected ? palette.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 17, color: ink),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

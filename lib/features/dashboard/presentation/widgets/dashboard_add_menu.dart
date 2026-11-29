@@ -32,32 +32,38 @@ class _DashboardAddMenuState extends State<DashboardAddMenu> {
           alignment: Alignment.bottomCenter,
           child: _open
               ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _Action(
-                    key: const ValueKey('dashboardScanAction'),
-                    icon: Icons.document_scanner_outlined,
-                    label: l10n.scanTitle,
-                    onPressed: () => _go(AppRoutes.scan),
-                  ),
-                  const SizedBox(height: 8),
-                  _Action(
-                    key: const ValueKey('dashboardAddTransactionAction'),
-                    icon: Icons.receipt_long_outlined,
-                    label: l10n.addTransactionTitle,
-                    onPressed: () => _go(AppRoutes.addTransaction),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-              )
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    _Action(
+                      key: const ValueKey('dashboardScanAction'),
+                      icon: Icons.document_scanner_outlined,
+                      label: l10n.scanTitle,
+                      onPressed: () => _go(AppRoutes.scan),
+                    ),
+                    const SizedBox(height: 8),
+                    _Action(
+                      key: const ValueKey('dashboardAddTransactionAction'),
+                      icon: Icons.receipt_long_outlined,
+                      label: l10n.addTransactionTitle,
+                      onPressed: () => _go(AppRoutes.addTransaction),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                )
               : const SizedBox.shrink(),
         ),
-        FloatingActionButton.extended(
-          heroTag: 'dashboardAddMenu',
-          onPressed: () => setState(() => _open = !_open),
-          icon: Icon(_open ? Icons.close : Icons.add),
-          label: Text(l10n.actionAdd),
+        // Screen readers announce both the control and whether its menu opened.
+        MergeSemantics(
+          child: Semantics(
+            expanded: _open,
+            child: FloatingActionButton.extended(
+              heroTag: 'dashboardAddMenu',
+              onPressed: () => setState(() => _open = !_open),
+              icon: Icon(_open ? Icons.close : Icons.add),
+              label: Text(l10n.actionAdd),
+            ),
+          ),
         ),
       ],
     );
@@ -94,25 +100,29 @@ class _Action extends StatelessWidget {
       elevation: 0,
       shadowColor: Colors.transparent,
       shape: border,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: palette.text),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: palette.text,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: palette.text),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: palette.text,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
