@@ -21,6 +21,10 @@ part 'app_database.g.dart';
   tables: [Budgets, CategoryBudgets, Categories, Transactions, Debts],
 )
 class AppDatabase extends _$AppDatabase {
+  static const categoryBudgetSchemaVersion = 2;
+  static const debtSchemaVersion = 3;
+  static const categoryKindSchemaVersion = 4;
+
   /// Creates the database on top of [executor].
   ///
   /// Production code passes the result of `driftDatabase(name: ...)`, tests pass
@@ -35,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> close() => _closeFuture ??= super.close();
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => categoryKindSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,13 +47,15 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 added per-category budgets. Devices already run v1 with real data,
       // so the migration is purely additive: one new table, nothing reindexed.
-      if (from < 2) await m.createTable(categoryBudgets);
+      if (from < categoryBudgetSchemaVersion) {
+        await m.createTable(categoryBudgets);
+      }
       // v3 added debts and claims tracking.
-      if (from < 3) await m.createTable(debts);
+      if (from < debtSchemaVersion) await m.createTable(debts);
       // v4 added a category kind. Additive only: existing rows keep their data
       // and default to expenses; known income categories are classified below.
       // Older app versions simply ignore the new column.
-      if (from < 4) {
+      if (from < categoryKindSchemaVersion) {
         await m.addColumn(categories, categories.kind);
         await customStatement(
           "UPDATE categories SET kind = 'income' "

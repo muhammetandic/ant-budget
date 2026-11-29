@@ -32,7 +32,6 @@ class GoogleDriveBackupService {
   static const _backupPrefix = 'ant_budget_backup_';
   static const _backupExtension = '.sqlite';
   static const _driveScopes = [drive.DriveApi.driveAppdataScope];
-  static const _schemaVersion = 3;
 
   final GoogleSignIn _googleSignIn;
   final AppDatabase _database;
@@ -113,7 +112,8 @@ class GoogleDriveBackupService {
       if (integrity != 'ok') {
         throw const FormatException('Backup database is corrupt.');
       }
-      if (candidate.userVersion < 1 || candidate.userVersion > _schemaVersion) {
+      if (candidate.userVersion < 1 ||
+          candidate.userVersion > _database.schemaVersion) {
         throw const FormatException('Backup database schema is unsupported.');
       }
       final tables = candidate
@@ -124,13 +124,25 @@ class GoogleDriveBackupService {
         'budgets',
         'categories',
         'transactions',
-        if (candidate.userVersion >= 2) 'category_budgets',
-        if (candidate.userVersion >= 3) 'debts',
+        if (candidate.userVersion >= AppDatabase.categoryBudgetSchemaVersion)
+          'category_budgets',
+        if (candidate.userVersion >= AppDatabase.debtSchemaVersion) 'debts',
       };
       if (!tables.containsAll(requiredTables)) {
         throw const FormatException(
           'Backup database is missing required tables.',
         );
+      }
+      if (candidate.userVersion >= AppDatabase.categoryKindSchemaVersion) {
+        final categoryColumns = candidate
+            .select('PRAGMA table_info(categories)')
+            .map((row) => row['name'] as String)
+            .toSet();
+        if (!categoryColumns.contains('kind')) {
+          throw const FormatException(
+            'Backup database is missing required category fields.',
+          );
+        }
       }
     } finally {
       candidate.close();

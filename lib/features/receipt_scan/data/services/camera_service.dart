@@ -1,40 +1,12 @@
 import 'dart:io';
 
 import 'package:camera/camera.dart';
-import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/values/unit.dart';
-
-/// Port for the embedded receipt camera.
-///
-/// The abstraction deliberately exposes a [buildPreview] `Widget`, which keeps
-/// the `camera` plugin out of the presentation layer: only the data-layer
-/// adapter knows which engine takes the photo. Swapping `camera` for
-/// `image_picker` or a native channel is therefore a change confined to one
-/// file (Open/Closed Principle applied to capture).
-abstract interface class CameraService {
-  /// Requests permission and opens the back camera. Idempotent and safe to
-  /// retry after a failure.
-  Future<Result<Unit, Failure>> initialize();
-
-  /// Releases the active camera session while keeping this service reusable.
-  Future<void> suspend();
-
-  /// Whether [buildPreview] can currently render a live image.
-  bool get isReady;
-
-  /// A live camera preview, ready to be embedded in a screen.
-  Widget buildPreview();
-
-  /// Captures a still image, stores it persistently, and returns its path.
-  Future<Result<String, Failure>> takePicture();
-
-  /// Releases the camera hardware. Safe to call more than once.
-  Future<void> dispose();
-}
+import 'package:ant_budget/features/receipt_scan/domain/services/camera_service.dart';
 
 /// [CameraService] backed by the `camera` plugin and `permission_handler`.
 final class DeviceCameraService implements CameraService {
@@ -129,13 +101,8 @@ final class DeviceCameraService implements CameraService {
   }
 
   @override
-  Widget buildPreview() {
-    final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) {
-      return const SizedBox.shrink();
-    }
-    return CameraPreview(controller);
-  }
+  Object? get previewHandle =>
+      _controller?.value.isInitialized == true ? _controller : null;
 
   @override
   Future<Result<String, Failure>> takePicture() {

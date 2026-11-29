@@ -66,47 +66,6 @@ final class OcrServiceProvider
 
 String _$ocrServiceHash() => r'e8f951fe9ef9460ec5a56cd791494e4594020ab9';
 
-@ProviderFor(cameraService)
-final cameraServiceProvider = CameraServiceProvider._();
-
-final class CameraServiceProvider
-    extends $FunctionalProvider<CameraService, CameraService, CameraService>
-    with $Provider<CameraService> {
-  CameraServiceProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'cameraServiceProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$cameraServiceHash();
-
-  @$internal
-  @override
-  $ProviderElement<CameraService> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  CameraService create(Ref ref) {
-    return cameraService(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(CameraService value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<CameraService>(value),
-    );
-  }
-}
-
-String _$cameraServiceHash() => r'e4b78a76612ad20f33d8e30b3726bef598ec7200';
-
 /// The extraction pipeline: a composition of swappable strategies.
 ///
 /// Naming the strategies in the composition root is the whole point of the

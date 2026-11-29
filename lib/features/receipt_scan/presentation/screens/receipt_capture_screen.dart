@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,14 +11,13 @@ import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
-import 'package:ant_budget/features/receipt_scan/data/providers/receipt_scan_providers.dart';
-import 'package:ant_budget/features/receipt_scan/data/services/camera_service.dart';
+import 'package:ant_budget/features/receipt_scan/domain/services/camera_service.dart';
+import 'package:ant_budget/features/receipt_scan/presentation/providers/camera_service_provider.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
 /// Embedded camera used to photograph a receipt.
 ///
-/// It talks to the [CameraService] abstraction only, so the presentation layer
-/// never imports the `camera` plugin; the service owns the controller lifecycle.
+/// The service owns the camera lifecycle; this screen renders its preview.
 class ReceiptCaptureScreen extends ConsumerStatefulWidget {
   const ReceiptCaptureScreen({super.key});
 
@@ -123,12 +123,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
           final result = snapshot.data;
           if (result == null) {
             return FailureView(
-              error:
-                  snapshot.error ??
-                  const CameraFailure(
-                    message: 'The camera could not be opened.',
-                    code: CameraFailureCode.unavailable,
-                  ),
+              error: snapshot.error ?? const UnexpectedFailure(),
               onRetry: _retry,
             );
           }
@@ -162,7 +157,12 @@ class _Preview extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(color: Colors.black, child: camera.buildPreview()),
+        ColoredBox(
+          color: Colors.black,
+          child: camera.previewHandle is CameraController
+              ? CameraPreview(camera.previewHandle! as CameraController)
+              : const SizedBox.shrink(),
+        ),
         Positioned(
           top: 16,
           left: 24,

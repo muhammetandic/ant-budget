@@ -1,5 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:ant_budget/features/receipt_scan/data/services/camera_service.dart';
 import 'package:ant_budget/features/receipt_scan/data/services/diagnostic_ocr_service.dart';
 import 'package:ant_budget/features/receipt_scan/data/services/mlkit_ocr_service.dart';
 import 'package:ant_budget/features/receipt_scan/domain/parsing/amount_parser_strategy.dart';
@@ -22,13 +21,6 @@ OcrService ocrService(Ref ref) {
   final OcrService service = DiagnosticOcrService.enabled
       ? DiagnosticOcrService(MlKitOcrService())
       : MlKitOcrService();
-  ref.onDispose(service.dispose);
-  return service;
-}
-
-@riverpod
-CameraService cameraService(Ref ref) {
-  final service = DeviceCameraService();
   ref.onDispose(service.dispose);
   return service;
 }
