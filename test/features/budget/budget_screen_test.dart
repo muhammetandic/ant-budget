@@ -22,6 +22,14 @@ import 'package:ant_budget/l10n/l10n.dart';
 /// tile with the month's spending against the limit, and can be removed again.
 void main() {
   /// Boots the budget screen in Turkish against a freshly seeded database.
+  /// Closes the tree inside the test so Riverpod cancels its drift streams
+  /// before the fake clock stops (see `widget_test.dart`).
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> pumpBudget(
     WidgetTester tester, {
     List<Transaction> rows = const [],
@@ -31,6 +39,7 @@ void main() {
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
+    addTearDown(() => shutDown(tester, database));
     final month = YearMonth.current();
     for (final row in rows) {
       await database
@@ -67,14 +76,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     return database;
-  }
-
-  /// Closes the tree inside the test so Riverpod cancels its drift streams
-  /// before the fake clock stops (see `widget_test.dart`).
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
   }
 
   Transaction expense({required int minorUnits, required int categoryId}) =>
@@ -119,17 +120,11 @@ void main() {
     expect(find.byType(CategoryBudgetForm), findsNothing);
     final tile = find.byType(CategoryBudgetTile);
     expect(
-      find.descendant(
-        of: tile,
-        matching: find.text('₺120,50 / ₺500,00'),
-      ),
+      find.descendant(of: tile, matching: find.text('₺120,50 / ₺500,00')),
       findsOneWidget,
     );
     final amountText = tester.widget<Text>(
-      find.descendant(
-        of: tile,
-        matching: find.text('₺120,50 / ₺500,00'),
-      ),
+      find.descendant(of: tile, matching: find.text('₺120,50 / ₺500,00')),
     );
     expect(amountText.textAlign, TextAlign.end);
     expect(
@@ -141,14 +136,12 @@ void main() {
     expect(stored, hasLength(1));
     expect(stored.single.categoryId, 1);
     expect(stored.single.limitMinorUnits, 50000);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('reopens a stored budget from its tile, prefilled', (
     tester,
   ) async {
-    final database = await pumpBudget(
+    await pumpBudget(
       tester,
       rows: [expense(minorUnits: 12050, categoryId: 1)],
       budgets: [(categoryId: 1, limitMinorUnits: 50000)],
@@ -157,10 +150,7 @@ void main() {
     // The tile keeps one compact amount line instead of repeating the totals.
     final tile = find.byType(CategoryBudgetTile);
     expect(
-      find.descendant(
-        of: tile,
-        matching: find.text('₺120,50 / ₺500,00'),
-      ),
+      find.descendant(of: tile, matching: find.text('₺120,50 / ₺500,00')),
       findsOneWidget,
     );
 
@@ -178,7 +168,5 @@ void main() {
 
     // The delete affordance is offered for a stored budget.
     expect(find.byType(CategoryBudgetDeleteButton), findsOneWidget);
-
-    await shutDown(tester, database);
   });
 }

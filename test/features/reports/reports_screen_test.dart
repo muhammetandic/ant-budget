@@ -19,6 +19,14 @@ import 'package:ant_budget/l10n/l10n.dart';
 /// by shop, with income and other months left out of the numbers.
 void main() {
   /// Boots the screen in Turkish against a freshly seeded, in-memory database.
+  /// Closes the tree inside the test so Riverpod cancels its drift streams
+  /// before the fake clock stops (see `widget_test.dart`).
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> pumpReport(
     WidgetTester tester, {
     List<Transaction> rows = const [],
@@ -27,6 +35,7 @@ void main() {
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
+    addTearDown(() => shutDown(tester, database));
     for (final row in rows) {
       await database
           .into(database.transactions)
@@ -51,14 +60,6 @@ void main() {
     return database;
   }
 
-  /// Closes the tree inside the test so Riverpod cancels its drift streams
-  /// before the fake clock stops (see `widget_test.dart`).
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
-  }
-
   Transaction expense({
     required int minorUnits,
     required int categoryId,
@@ -76,7 +77,7 @@ void main() {
   testWidgets('shows expenses by category and by shop for the current month', (
     tester,
   ) async {
-    final database = await pumpReport(
+    await pumpReport(
       tester,
       rows: [
         expense(minorUnits: 12000, categoryId: 1, merchant: 'ŞOK'),
@@ -129,12 +130,10 @@ void main() {
     expect(find.text('ACME'), findsNothing);
     expect(find.text('₺500,00'), findsNothing);
     expect(find.text('₺99,99'), findsNothing);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('reports a month without expenses as empty', (tester) async {
-    final database = await pumpReport(
+    await pumpReport(
       tester,
       rows: [
         expense(
@@ -148,22 +147,15 @@ void main() {
 
     expect(find.text('Bu ay için gider kaydı yok.'), findsOneWidget);
     expect(find.byType(CategoryBreakdownChart), findsNothing);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('says so when no expense carries a shop', (tester) async {
-    final database = await pumpReport(
-      tester,
-      rows: [expense(minorUnits: 4000, categoryId: 2)],
-    );
+    await pumpReport(tester, rows: [expense(minorUnits: 4000, categoryId: 2)]);
 
     // The shop dimension has its own segment; there is nothing to list.
     await tester.tap(find.text('İşyerine göre giderler'));
     await tester.pumpAndSettle();
 
     expect(find.text('İşyeri bilgisi olan gider kaydı yok.'), findsOneWidget);
-
-    await shutDown(tester, database);
   });
 }

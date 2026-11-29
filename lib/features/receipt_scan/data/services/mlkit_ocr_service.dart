@@ -60,6 +60,11 @@ final class MlKitOcrService implements OcrService {
   void dispose() {
     if (_isDisposed) return;
     _isDisposed = true;
-    unawaited(_recognizer.close());
+    unawaited(
+      _recognizer.close().catchError((Object _) {
+        // Disposal is fire-and-forget by design; a native close failure must
+        // not become an unhandled async error when the screen goes away.
+      }),
+    );
   }
 }

@@ -19,6 +19,14 @@ import 'package:ant_budget/l10n/l10n.dart';
 /// values, and saving overwrites that same row instead of adding a new one.
 void main() {
   /// Boots the form against a fresh database holding [rows], returning it.
+  /// Closes the tree inside the test so Riverpod cancels its drift streams
+  /// before the fake clock stops (see `widget_test.dart`).
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> pumpForm(
     WidgetTester tester,
     Transaction? initial, {
@@ -28,6 +36,7 @@ void main() {
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
+    addTearDown(() => shutDown(tester, database));
     for (final row in rows) {
       await database
           .into(database.transactions)
@@ -50,14 +59,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     return database;
-  }
-
-  /// Closes the tree inside the test so Riverpod cancels its drift streams
-  /// before the fake clock stops (see `widget_test.dart`).
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
   }
 
   testWidgets('records a new transaction when opened without one', (
@@ -84,8 +85,6 @@ void main() {
     expect(stored.single.categoryId, 1);
     expect(stored.single.description, 'Kahve');
     expect(stored.single.receiptMerchant, 'Kahve Dünyası');
-
-    await shutDown(tester, database);
   });
 
   testWidgets('prefills the form and overwrites the stored row', (
@@ -126,7 +125,5 @@ void main() {
     // Editing a scanned transaction keeps its provenance.
     expect(rows.single.receiptMerchant, 'Migros');
     expect(rows.single.receiptImagePath, '/tmp/receipt.jpg');
-
-    await shutDown(tester, database);
   });
 }

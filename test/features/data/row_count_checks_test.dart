@@ -6,6 +6,7 @@ import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_mapper.dart';
 import 'package:ant_budget/core/error/result.dart';
+import 'package:ant_budget/core/values/category_icon.dart';
 import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
@@ -13,9 +14,20 @@ import 'package:ant_budget/features/categories/data/datasources/category_dao.dar
 import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
 import 'package:ant_budget/features/debts/data/datasources/debt_dao.dart';
 import 'package:ant_budget/features/debts/data/repositories/debt_repository_impl.dart';
+import 'package:ant_budget/features/receipt_scan/domain/services/receipt_image_store.dart';
 import 'package:ant_budget/features/transactions/data/datasources/transaction_dao.dart';
 import 'package:ant_budget/features/transactions/data/repositories/transaction_repository_impl.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
+
+final class _RecordingReceiptImages implements ReceiptImageStore {
+  final List<String?> deleted = [];
+
+  @override
+  Future<String> saveCaptured(String sourcePath) async => sourcePath;
+
+  @override
+  Future<void> delete(String? path) async => deleted.add(path);
+}
 
 void main() {
   late AppDatabase database;
@@ -51,6 +63,37 @@ void main() {
       (await repository.deleteById(999)).failureOrNull,
       isA<NotFoundFailure>(),
     );
+  });
+
+  test('deleting a transaction removes its receipt photo', () async {
+    final images = _RecordingReceiptImages();
+    final repository = TransactionRepositoryImpl(
+      TransactionDao(database),
+      images: images,
+    );
+    final categoryId = await database
+        .into(database.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            name: 'Kategori',
+            icon: CategoryIcon.shopping,
+            colorValue: 0xFF000000,
+          ),
+        );
+    final saved = await repository.save(
+      Transaction(
+        amount: const Money(1000, Currency.turkishLira),
+        categoryId: categoryId,
+        occurredAt: DateTime(2026, 10, 14),
+        kind: TransactionKind.expense,
+        receiptImagePath: 'receipt_images/receipt_1.jpg',
+      ),
+    );
+
+    final result = await repository.deleteById(saved.valueOrNull!);
+
+    expect(result.isOk, isTrue);
+    expect(images.deleted, ['receipt_images/receipt_1.jpg']);
   });
 
   test('debt delete reports a missing row', () async {

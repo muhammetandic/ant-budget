@@ -11,11 +11,18 @@ import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
 
 void main() {
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> boot(WidgetTester tester) async {
     final database = AppDatabase(
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
+    addTearDown(() => shutDown(tester, database));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -30,16 +37,10 @@ void main() {
     return database;
   }
 
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
-  }
-
   testWidgets(
     'redirects editTransaction to transactions when extra is missing',
     (tester) async {
-      final database = await boot(tester);
+      await boot(tester);
       final router = ProviderScope.containerOf(
         tester.element(find.byType(SmartBudgetApp)),
       ).read(appRouterProvider);
@@ -51,15 +52,13 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         AppRoutes.transactions,
       );
-
-      await shutDown(tester, database);
     },
   );
 
   testWidgets(
     'redirects receiptReview to scan when extra is missing or empty',
     (tester) async {
-      final database = await boot(tester);
+      await boot(tester);
       final router = ProviderScope.containerOf(
         tester.element(find.byType(SmartBudgetApp)),
       ).read(appRouterProvider);
@@ -72,8 +71,6 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.path,
         AppRoutes.scan,
       );
-
-      await shutDown(tester, database);
     },
   );
 }

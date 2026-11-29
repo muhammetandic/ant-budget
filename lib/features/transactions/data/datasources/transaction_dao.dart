@@ -118,6 +118,17 @@ class TransactionDao {
         _database.transactions,
       )..where((t) => t.id.equals(id))).write(companion);
 
+  /// Reads the receipt photo path of [id], or `null` when the row is gone or
+  /// was not captured from a receipt.
+  Future<String?> receiptImagePathById(int id) async {
+    final column = _database.transactions.receiptImagePath;
+    final query = _database.selectOnly(_database.transactions)
+      ..addColumns([column])
+      ..where(_database.transactions.id.equals(id))
+      ..limit(1);
+    return (await query.getSingleOrNull())?.read(column);
+  }
+
   /// Deletes a row by id; returns the number of deleted rows.
   Future<int> deleteById(int id) => (_database.delete(
     _database.transactions,

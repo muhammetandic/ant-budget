@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
@@ -55,26 +56,42 @@ class AccountSection extends ConsumerWidget {
             child: isSignedIn
                 ? OutlinedButton.icon(
                     onPressed: () async {
-                      await ref.read(signOutFromGoogleUseCaseProvider)();
+                      try {
+                        await ref.read(signOutFromGoogleUseCaseProvider)();
+                      } catch (error) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(failureMessageOf(context, error)),
+                          ),
+                        );
+                      }
                     },
                     icon: const Icon(Icons.logout),
                     label: Text(l10n.settingsAccountSignOut),
                   )
                 : FilledButton.icon(
                     onPressed: () async {
-                      final success = await ref.read(
-                        signInToGoogleUseCaseProvider,
-                      )();
-                      if (success && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        final success = await ref.read(
+                          signInToGoogleUseCaseProvider,
+                        )();
+                        if (!context.mounted) return;
+                        messenger.showSnackBar(
                           SnackBar(
-                            content: Text(l10n.settingsAccountSignedInSuccess),
+                            content: Text(
+                              success
+                                  ? l10n.settingsAccountSignedInSuccess
+                                  : l10n.settingsAccountSignInFailed,
+                            ),
                           ),
                         );
-                      } else if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                      } catch (error) {
+                        if (!context.mounted) return;
+                        messenger.showSnackBar(
                           SnackBar(
-                            content: Text(l10n.settingsAccountSignInFailed),
+                            content: Text(failureMessageOf(context, error)),
                           ),
                         );
                       }

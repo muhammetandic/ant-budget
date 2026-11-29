@@ -14,6 +14,11 @@ import 'package:ant_budget/l10n/l10n.dart';
 void main() {
   testWidgets('asks for confirmation before deleting a debt', (tester) async {
     final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+      await tester.runAsync(database.close);
+    });
     final entry = DebtEntry(
       id: 1,
       person: 'Alice',

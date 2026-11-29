@@ -62,21 +62,34 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
     if (!mounted) return;
     setState(() => _capturing = false);
 
-    result.fold((failure) {
+    final failure = result.failureOrNull;
+    if (failure != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(failureMessageOf(context, failure))),
       );
-    }, (path) => unawaited(_openReview(path, camera)));
+      return;
+    }
+    final path = result.valueOrNull;
+    if (path != null) await _openReview(path, camera);
   }
 
   Future<void> _openReview(String path, CameraService camera) async {
     _showingReview = true;
-    await camera.suspend();
-    if (!mounted) return;
-    await context.push(AppRoutes.receiptReview, extra: path);
-    if (!mounted) return;
-    _showingReview = false;
-    setState(() => _initialisation = camera.initialize());
+    try {
+      await camera.suspend();
+      if (!mounted) return;
+      await context.push(AppRoutes.receiptReview, extra: path);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.errorUnknown)));
+      }
+    } finally {
+      _showingReview = false;
+      if (mounted) {
+        setState(() => _initialisation = camera.initialize());
+      }
+    }
   }
 
   @override

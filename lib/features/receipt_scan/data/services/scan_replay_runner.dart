@@ -11,10 +11,9 @@ import 'package:ant_budget/features/receipt_scan/domain/values/scan_receipt_requ
 /// Enabled with `--dart-define=ANT_SCAN_DIAGNOSTICS=true`. Copy images into the
 /// `receiptscan/` folder of the app's external storage, launch the app, and
 /// each image is recognised and parsed through the *production* wiring; the
-/// result is printed to logcat and the raw evidence is written next to it by
-/// [DiagnosticOcrService]. This lets a bad scan be reproduced from a photo
-/// without the camera, which is how the parser gets tuned against real
-/// receipts.
+/// result is reduced to a pass/fail line in logcat and the raw evidence is
+/// written by [DiagnosticOcrService]. Merchant, amount and date never reach the
+/// log; this lets a bad scan be reproduced from a photo without the camera.
 final class ScanReplayRunner {
   const ScanReplayRunner(this._container);
 
@@ -25,6 +24,15 @@ final class ScanReplayRunner {
 
   Future<void> runIfRequested() async {
     if (!enabled) return;
+    try {
+      await _replay();
+    } catch (_) {
+      // Diagnostics must never break startup, and the error may carry a path.
+      debugPrint('[scan-replay] replay aborted.');
+    }
+  }
+
+  Future<void> _replay() async {
     final base = await getExternalStorageDirectory();
     if (base == null) return;
     final inbox = Directory('${base.path}/receiptscan');
@@ -42,21 +50,16 @@ final class ScanReplayRunner {
       scanReceiptUseCaseProvider,
       (previous, next) {},
     );
-    final useCase = _container.read(scanReceiptUseCaseProvider);
-
-    for (final image in images) {
-      final result = await useCase(ScanReceiptRequest(imagePath: image.path));
-      final report = result.fold(
-        (failure) => 'FAILURE: ${failure.message}',
-        (receipt) =>
-            'total=${receipt.total.minorUnits} ${receipt.total.currency.code} '
-            'merchant="${receipt.merchantName}" '
-            'date=${receipt.purchasedAt.toIso8601String().split('T').first} '
-            'lines=${receipt.rawText?.lines.length ?? 0}',
-      );
-      debugPrint('[scan-replay] ${image.path.split('/').last} -> $report');
+    try {
+      final useCase = _container.read(scanReceiptUseCaseProvider);
+      for (final image in images) {
+        final result = await useCase(ScanReceiptRequest(imagePath: image.path));
+        final outcome = result.fold((_) => 'failed', (_) => 'ok');
+        debugPrint('[scan-replay] ${image.path.split('/').last}: $outcome');
+      }
+    } finally {
+      subscription.close();
     }
-    subscription.close();
   }
 
   bool _isImage(String path) {

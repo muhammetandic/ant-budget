@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
 import 'package:ant_budget/core/presentation/secondary_app_bar.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
+import 'package:ant_budget/features/receipt_scan/data/providers/receipt_image_providers.dart';
+import 'package:ant_budget/features/receipt_scan/domain/services/receipt_image_store.dart';
 import 'package:ant_budget/features/receipt_scan/presentation/providers/receipt_scan_controller.dart';
 import 'package:ant_budget/features/receipt_scan/presentation/widgets/receipt_review_form.dart';
 import 'package:ant_budget/l10n/l10n.dart';
@@ -11,16 +15,38 @@ import 'package:ant_budget/l10n/l10n.dart';
 /// Runs OCR + parsing for the captured image and shows the review form.
 ///
 /// The asynchronous work lives in [scanReceiptControllerProvider]; this screen
-/// only maps its `AsyncValue` onto UI.
-class ReceiptReviewScreen extends ConsumerWidget {
+/// only maps its `AsyncValue` onto UI. A photo the user never saves is removed
+/// with the screen, so abandoned scans leave no financial image behind.
+class ReceiptReviewScreen extends ConsumerStatefulWidget {
   const ReceiptReviewScreen({super.key, required this.imagePath});
 
   /// Path of the photo taken by the capture screen.
   final String imagePath;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(scanReceiptControllerProvider(imagePath));
+  ConsumerState<ReceiptReviewScreen> createState() =>
+      _ReceiptReviewScreenState();
+}
+
+class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
+  bool _saved = false;
+  late final ReceiptImageStore images;
+
+  @override
+  void initState() {
+    super.initState();
+    images = ref.read(receiptImageStoreProvider);
+  }
+
+  @override
+  void dispose() {
+    if (!_saved) unawaited(images.delete(widget.imagePath));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(scanReceiptControllerProvider(widget.imagePath));
 
     return Scaffold(
       appBar: SecondaryAppBar(
@@ -38,10 +64,13 @@ class ReceiptReviewScreen extends ConsumerWidget {
         error: (error, _) => FailureView(
           error: error,
           onRetry: () =>
-              ref.invalidate(scanReceiptControllerProvider(imagePath)),
+              ref.invalidate(scanReceiptControllerProvider(widget.imagePath)),
         ),
-        data: (receipt) =>
-            ReceiptReviewForm(receipt: receipt, imagePath: imagePath),
+        data: (receipt) => ReceiptReviewForm(
+          receipt: receipt,
+          imagePath: widget.imagePath,
+          onSaved: () => _saved = true,
+        ),
       ),
     );
   }

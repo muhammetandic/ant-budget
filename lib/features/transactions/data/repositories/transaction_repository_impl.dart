@@ -6,6 +6,8 @@ import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/transactions/data/datasources/transaction_dao.dart';
+import 'package:ant_budget/features/receipt_scan/data/services/receipt_image_store.dart';
+import 'package:ant_budget/features/receipt_scan/domain/services/receipt_image_store.dart';
 import 'package:ant_budget/features/transactions/data/mappers/transaction_mapper.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 import 'package:ant_budget/features/transactions/domain/repositories/transaction_repository.dart';
@@ -18,9 +20,11 @@ import 'package:ant_budget/core/utils/stream_extensions.dart';
 /// Its only job is orchestration: delegate to the DAO, map rows to entities and
 /// turn thrown driver errors into [Failure]s. No business rule lives here.
 final class TransactionRepositoryImpl implements TransactionRepository {
-  TransactionRepositoryImpl(this._dao);
+  TransactionRepositoryImpl(this._dao, {ReceiptImageStore? images})
+    : _images = images ?? DeviceReceiptImageStore();
 
   final TransactionDao _dao;
+  final ReceiptImageStore _images;
 
   @override
   Stream<List<Transaction>> watch(TransactionFilter filter) => _dao
@@ -98,8 +102,10 @@ final class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<Result<Unit, Failure>> deleteById(int id) =>
       Result.attemptAsync(() async {
+        final imagePath = await _dao.receiptImagePathById(id);
         final rows = await _dao.deleteById(id);
         if (rows == 0) throw _missingTransaction(id);
+        await _images.delete(imagePath);
         return Unit.instance;
       });
 

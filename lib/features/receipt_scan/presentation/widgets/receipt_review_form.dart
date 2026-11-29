@@ -34,10 +34,14 @@ class ReceiptReviewForm extends ConsumerStatefulWidget {
     super.key,
     required this.receipt,
     required this.imagePath,
+    this.onSaved,
   });
 
   final ScannedReceipt receipt;
   final String imagePath;
+
+  /// Called once the receipt has been persisted, so its photo is kept.
+  final VoidCallback? onSaved;
 
   @override
   ConsumerState<ReceiptReviewForm> createState() => _ReceiptReviewFormState();
@@ -145,7 +149,10 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
         _error = failureMessageOf(context, failure);
         _saving = false;
       }),
-      (_) => context.go(AppRoutes.dashboard),
+      (_) {
+        widget.onSaved?.call();
+        context.go(AppRoutes.dashboard);
+      },
     );
   }
 

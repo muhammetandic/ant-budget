@@ -13,25 +13,6 @@ import 'package:ant_budget/features/categories/data/datasources/default_category
 void main() {
   /// Boots the production tree against an in-memory, freshly seeded database, so
   /// neither path_provider nor the on-disk file is touched.
-  Future<AppDatabase> boot(WidgetTester tester) async {
-    final database = AppDatabase(
-      NativeDatabase.memory(),
-      seeders: const [DefaultCategorySeeder()],
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...appProviderOverrides,
-          appDatabaseProvider.overrideWithValue(database),
-        ],
-        child: const SmartBudgetApp(),
-      ),
-    );
-    await tester.pump(Duration.zero);
-    return database;
-  }
-
   /// Tears the tree down *inside* the test so Riverpod cancels its drift stream
   /// subscriptions here, then elapses the fake clock so drift's zero-duration
   /// "keep the query cache a little longer" timers run. Without this,
@@ -46,24 +27,42 @@ void main() {
     await tester.runAsync(database.close);
   }
 
+  Future<AppDatabase> boot(WidgetTester tester) async {
+    final database = AppDatabase(
+      NativeDatabase.memory(),
+      seeders: const [DefaultCategorySeeder()],
+    );
+    addTearDown(() => shutDown(tester, database));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...appProviderOverrides,
+          appDatabaseProvider.overrideWithValue(database),
+        ],
+        child: const SmartBudgetApp(),
+      ),
+    );
+    await tester.pump(Duration.zero);
+    return database;
+  }
+
   testWidgets('boots to the overview screen in English', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('en')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-    final database = await boot(tester);
+    await boot(tester);
 
     expect(find.text('Ant Budget'), findsOneWidget);
     expect(find.text('Overview'), findsNWidgets(2));
     expect(find.text('₺0.00'), findsWidgets);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('renders Turkish when the device speaks Turkish', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('tr')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-    final database = await boot(tester);
+    await boot(tester);
 
     expect(find.text('Genel Bakış'), findsNWidgets(2));
     expect(find.text('Gider'), findsWidgets);
@@ -75,15 +74,13 @@ void main() {
       ),
       findsOneWidget,
     );
-
-    await shutDown(tester, database);
   });
 
   testWidgets('creates a category from the categories tab', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('tr')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-    final database = await boot(tester);
+    await boot(tester);
 
     await tester.tap(find.text('Daha fazla'));
     await tester.pumpAndSettle();
@@ -105,8 +102,6 @@ void main() {
     await tester.scrollUntilVisible(find.text('Kira'), 200);
     expect(find.text('Kira'), findsOneWidget);
     expect(find.text('Kategori kaydedildi.'), findsOneWidget);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('edits a seeded category without losing its stored name', (
@@ -137,8 +132,6 @@ void main() {
     );
     expect(names, contains('Groceries'));
     expect(names, isNot(contains('Market')));
-
-    await shutDown(tester, database);
   });
 
   testWidgets('falls back to Turkish for a language the app does not ship', (
@@ -147,10 +140,8 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-    final database = await boot(tester);
+    await boot(tester);
 
     expect(find.text('Genel Bakış'), findsNWidgets(2));
-
-    await shutDown(tester, database);
   });
 }

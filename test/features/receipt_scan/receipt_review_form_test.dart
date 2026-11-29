@@ -22,6 +22,14 @@ import 'package:ant_budget/l10n/l10n.dart';
 void main() {
   /// Pumps the review form for a receipt from [merchantName] against an
   /// in-memory database, optionally already holding [past] transactions.
+  /// Closes the tree inside the test so Riverpod cancels its drift streams
+  /// before the fake clock stops (see `widget_test.dart`).
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> pumpForm(
     WidgetTester tester,
     String? merchantName, {
@@ -32,6 +40,7 @@ void main() {
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
+    addTearDown(() => shutDown(tester, database));
     for (final transaction in past) {
       await database
           .into(database.transactions)
@@ -70,14 +79,6 @@ void main() {
       .state<FormFieldState<int>>(find.byType(DropdownButtonFormField<int>))
       .value;
 
-  /// Closes the tree inside the test so Riverpod cancels its drift streams
-  /// before the fake clock stops (see `widget_test.dart`).
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
-  }
-
   Transaction filed(String merchant, int categoryId) => Transaction(
     amount: const Money(1000, Currency.turkishLira),
     categoryId: categoryId,
@@ -88,43 +89,29 @@ void main() {
   );
 
   testWidgets('preselects the category of the scanned shop', (tester) async {
-    final database = await pumpForm(tester, 'ŞOK');
+    await pumpForm(tester, 'ŞOK');
 
     // ŞOK is a grocery shop, and the seeded "Groceries" is id 1.
     expect(selectedCategory(tester), 1);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('preselects the category the shop was filed under', (
     tester,
   ) async {
     // "Shopping" is id 4 of the seeded categories.
-    final database = await pumpForm(
-      tester,
-      'Yıldız Bakkal',
-      past: [filed('Yıldız Bakkal', 4)],
-    );
+    await pumpForm(tester, 'Yıldız Bakkal', past: [filed('Yıldız Bakkal', 4)]);
 
     expect(selectedCategory(tester), 4);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('leaves the dropdown empty for an unknown shop', (tester) async {
-    final database = await pumpForm(tester, 'Yıldız Bakkal');
+    await pumpForm(tester, 'Yıldız Bakkal');
 
     expect(selectedCategory(tester), isNull);
-
-    await shutDown(tester, database);
   });
 
   testWidgets('refuses to convert a foreign currency receipt', (tester) async {
-    final database = await pumpForm(
-      tester,
-      'ŞOK',
-      total: const Money(29390, Currency.usDollar),
-    );
+    await pumpForm(tester, 'ŞOK', total: const Money(29390, Currency.usDollar));
 
     final amount = tester
         .widget<TextFormField>(find.byType(TextFormField).at(1))
@@ -135,6 +122,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('USD'), findsWidgets);
-    await shutDown(tester, database);
   });
 }

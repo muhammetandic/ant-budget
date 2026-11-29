@@ -21,64 +21,71 @@ part 'app_router.g.dart';
 /// The four main tabs live inside a [ShellRoute] so the bottom bar survives tab
 /// switches. Secondary screens and creation/scanning flows sit outside it.
 @riverpod
-GoRouter appRouter(Ref ref) => GoRouter(
-  initialLocation: AppRoutes.dashboard,
-  routes: [
-    ShellRoute(
-      builder: (context, state, child) =>
-          AppShell(location: state.uri.path, child: child),
-      routes: [
-        GoRoute(
-          path: AppRoutes.dashboard,
-          builder: (_, _) => const DashboardScreen(),
-        ),
-        GoRoute(
-          path: AppRoutes.transactions,
-          builder: (_, _) => const TransactionsScreen(),
-        ),
-        GoRoute(
-          path: AppRoutes.budget,
-          builder: (_, _) => const BudgetScreen(),
-        ),
-        GoRoute(
-          path: AppRoutes.reports,
-          builder: (_, _) => const ReportsScreen(),
-        ),
-      ],
-    ),
-    GoRoute(
-      path: AppRoutes.addTransaction,
-      builder: (_, _) => const TransactionFormScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.editTransaction,
-      redirect: (context, state) {
-        if (state.extra is! Transaction) return AppRoutes.transactions;
-        return null;
-      },
-      builder: (context, state) =>
-          TransactionFormScreen(initial: state.extra as Transaction),
-    ),
-    GoRoute(
-      path: AppRoutes.scan,
-      builder: (_, _) => const ReceiptCaptureScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.receiptReview,
-      redirect: (context, state) {
-        if (state.extra is! String || (state.extra as String).isEmpty) {
-          return AppRoutes.scan;
-        }
-        return null;
-      },
-      builder: (context, state) =>
-          ReceiptReviewScreen(imagePath: state.extra as String),
-    ),
-    GoRoute(
-      path: AppRoutes.categories,
-      builder: (_, _) => const CategoriesScreen(),
-    ),
-    GoRoute(path: AppRoutes.debts, builder: (_, _) => const DebtsScreen()),
-    GoRoute(path: AppRoutes.settings, builder: (_, _) => const SettingsScreen()),
-  ],
-);
+GoRouter appRouter(Ref ref) {
+  final router = GoRouter(
+    initialLocation: AppRoutes.dashboard,
+    routes: [
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(location: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: AppRoutes.dashboard,
+            builder: (_, _) => const DashboardScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.transactions,
+            builder: (_, _) => const TransactionsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.budget,
+            builder: (_, _) => const BudgetScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reports,
+            builder: (_, _) => const ReportsScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.addTransaction,
+        builder: (_, _) => const TransactionFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editTransaction,
+        redirect: (context, state) {
+          if (state.extra is! Transaction) return AppRoutes.transactions;
+          return null;
+        },
+        builder: (context, state) =>
+            TransactionFormScreen(initial: state.extra as Transaction),
+      ),
+      GoRoute(
+        path: AppRoutes.scan,
+        builder: (_, _) => const ReceiptCaptureScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.receiptReview,
+        redirect: (context, state) {
+          if (state.extra is! String || (state.extra as String).isEmpty) {
+            return AppRoutes.scan;
+          }
+          return null;
+        },
+        builder: (context, state) =>
+            ReceiptReviewScreen(imagePath: state.extra as String),
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        builder: (_, _) => const CategoriesScreen(),
+      ),
+      GoRoute(path: AppRoutes.debts, builder: (_, _) => const DebtsScreen()),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+}

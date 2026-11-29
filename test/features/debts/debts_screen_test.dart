@@ -13,8 +13,15 @@ import 'package:ant_budget/features/debts/presentation/widgets/debt_list_tile.da
 import 'package:ant_budget/l10n/l10n.dart';
 
 void main() {
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> pumpDebts(WidgetTester tester) async {
     final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(() => shutDown(tester, database));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
@@ -29,27 +36,19 @@ void main() {
     return database;
   }
 
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
-  }
-
   testWidgets('displays empty state initially', (tester) async {
-    final db = await pumpDebts(tester);
+    await pumpDebts(tester);
 
     expect(find.byIcon(Icons.handshake_outlined), findsOneWidget);
     expect(find.byType(DebtListTile), findsNothing);
     expect(find.byIcon(Icons.call_received), findsOneWidget);
     expect(find.byIcon(Icons.call_made), findsOneWidget);
-
-    await shutDown(tester, db);
   });
 
   testWidgets('keeps the net amount right-aligned in the summary header', (
     tester,
   ) async {
-    final db = await pumpDebts(tester);
+    await pumpDebts(tester);
 
     final netAmount = find.byWidgetPredicate(
       (widget) =>
@@ -62,12 +61,10 @@ void main() {
     final card = tester.getRect(find.byType(Card).first);
     final amount = tester.getRect(netAmount);
     expect(card.right - amount.right, lessThan(24));
-
-    await shutDown(tester, db);
   });
 
   testWidgets('adds a new claim and marks it settled', (tester) async {
-    final db = await pumpDebts(tester);
+    await pumpDebts(tester);
 
     // Tap FAB
     await tester.tap(find.byType(FloatingActionButton));
@@ -94,10 +91,7 @@ void main() {
     expect(find.widgetWithText(DebtListTile, 'John Doe'), findsOneWidget);
 
     final amountLabel =
-        '+${MoneyFormatter.format(
-          Money(15000, AppConfig.reportingCurrency),
-          languageCode: 'en',
-        )}';
+        '+${MoneyFormatter.format(Money(15000, AppConfig.reportingCurrency), languageCode: 'en')}';
     final amount = find.text(amountLabel);
     expect(amount, findsOneWidget);
     final tile = tester.getRect(find.byType(DebtListTile).first);
@@ -115,7 +109,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
-
-    await shutDown(tester, db);
   });
 }

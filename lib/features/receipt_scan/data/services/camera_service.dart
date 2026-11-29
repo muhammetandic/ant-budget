@@ -1,19 +1,24 @@
-import 'dart:io';
-
 import 'package:camera/camera.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/values/unit.dart';
+import 'package:ant_budget/features/receipt_scan/data/services/receipt_image_store.dart';
+import 'package:ant_budget/features/receipt_scan/domain/services/receipt_image_store.dart';
 import 'package:ant_budget/features/receipt_scan/domain/services/camera_service.dart';
 
 /// [CameraService] backed by the `camera` plugin and `permission_handler`.
 final class DeviceCameraService implements CameraService {
-  DeviceCameraService({this.resolution = ResolutionPreset.high});
+  DeviceCameraService({
+    this.resolution = ResolutionPreset.high,
+    ReceiptImageStore? images,
+  }) : _images = images ?? DeviceReceiptImageStore();
 
   /// Requested capture resolution.
   final ResolutionPreset resolution;
+
+  /// App-private owner of the captured photo files.
+  final ReceiptImageStore _images;
 
   CameraController? _controller;
   bool _isDisposed = false;
@@ -118,18 +123,7 @@ final class DeviceCameraService implements CameraService {
     return Result.attemptAsync(
       () async {
         final captured = await controller.takePicture();
-        final documents = await getApplicationDocumentsDirectory();
-        final receiptDirectory = Directory(
-          '${documents.path}${Platform.pathSeparator}receipt_images',
-        );
-        await receiptDirectory.create(recursive: true);
-        final extension = captured.path.toLowerCase().endsWith('.png')
-            ? '.png'
-            : '.jpg';
-        final destination =
-            '${receiptDirectory.path}${Platform.pathSeparator}'
-            'receipt_${DateTime.now().microsecondsSinceEpoch}$extension';
-        return (await File(captured.path).copy(destination)).path;
+        return _images.saveCaptured(captured.path);
       },
       onError: (error, stackTrace) => CameraFailure(
         message: 'The photo could not be captured. Please try again.',
@@ -151,7 +145,12 @@ final class DeviceCameraService implements CameraService {
     _session++;
     final controller = _controller;
     _controller = null;
-    await controller?.dispose();
+    try {
+      await controller?.dispose();
+    } catch (_) {
+      // A controller that failed to release is already detached. Suspension is
+      // a lifecycle step, not a user action: never let it surface as an error.
+    }
   }
 
   CameraDescription _backCameraOf(List<CameraDescription> cameras) =>

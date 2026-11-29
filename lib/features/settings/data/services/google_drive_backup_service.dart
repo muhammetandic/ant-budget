@@ -20,12 +20,22 @@ class GoogleSignInInitializer {
 
   static Future<void>? _future;
 
-  static Future<void> get future =>
-      _future ??= GoogleSignIn.instance.initialize(
+  static Future<void> get future => _future ??= _initialize();
+
+  static Future<void> _initialize() async {
+    try {
+      await GoogleSignIn.instance.initialize(
         serverClientId: AppConfig.googleServerClientId.isEmpty
             ? null
             : AppConfig.googleServerClientId,
       );
+    } catch (_) {
+      // A failed initialization must not be cached: the next retry has to call
+      // initialize again instead of reusing the failed future forever.
+      _future = null;
+      rethrow;
+    }
+  }
 }
 
 /// Service for backing up and restoring the app database to/from Google Drive.
@@ -34,6 +44,20 @@ class GoogleDriveBackupService {
   static const _backupPrefix = 'ant_budget_backup_';
   static const _backupExtension = '.sqlite';
   static const _driveScopes = [drive.DriveApi.driveAppdataScope];
+
+  /// Escapes a value embedded in a Drive `q` string.
+  static String escapeDriveQuery(String value) =>
+      value.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
+
+  /// Maps a remote file name to a safe local file name.
+  static String safeBackupFileName(String name) {
+    final base = name.split(RegExp(r'[\\/]')).last;
+    final cleaned = base.replaceAll(RegExp(r'[^A-Za-z0-9_.-]'), '_');
+    if (cleaned.isEmpty || cleaned == '.' || cleaned == '..') {
+      return 'ant_budget_backup_restore.sqlite';
+    }
+    return cleaned;
+  }
 
   final GoogleSignIn _googleSignIn;
   final AppDatabase _database;
@@ -88,10 +112,12 @@ class GoogleDriveBackupService {
   }
 
   /// Gets the database file path.
-  Future<String> _getDatabasePath() async {
+  static Future<String> databaseFilePath() async {
     final docsDir = await getApplicationDocumentsDirectory();
     return '${docsDir.path}/${AppConfig.databaseName}.sqlite';
   }
+
+  Future<String> _getDatabasePath() => databaseFilePath();
 
   /// Exports the current database to a file.
   Future<File> _exportDatabase(String fileName) async {
@@ -102,7 +128,14 @@ class GoogleDriveBackupService {
     return backupFile;
   }
 
-  Future<void> _validateDatabase(File file) async {
+  /// Validates a backup or a restored database.
+  ///
+  /// [requireCurrentSchema] is used after restore: a rollback copy is only safe
+  /// to discard once migrations have brought the file to the current schema.
+  static Future<void> validateDatabase(
+    File file, {
+    bool requireCurrentSchema = false,
+  }) async {
     final candidate = sqlite.sqlite3.open(
       file.path,
       mode: sqlite.OpenMode.readOnly,
@@ -114,9 +147,13 @@ class GoogleDriveBackupService {
       if (integrity != 'ok') {
         throw const FormatException('Backup database is corrupt.');
       }
-      if (candidate.userVersion < 1 ||
-          candidate.userVersion > _database.schemaVersion) {
+      final version = candidate.userVersion;
+      if (version < 1 || version > AppDatabase.categoryKindSchemaVersion) {
         throw const FormatException('Backup database schema is unsupported.');
+      }
+      if (requireCurrentSchema &&
+          version != AppDatabase.categoryKindSchemaVersion) {
+        throw const FormatException('Backup database has not been migrated.');
       }
       final tables = candidate
           .select("SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -126,16 +163,16 @@ class GoogleDriveBackupService {
         'budgets',
         'categories',
         'transactions',
-        if (candidate.userVersion >= AppDatabase.categoryBudgetSchemaVersion)
+        if (version >= AppDatabase.categoryBudgetSchemaVersion)
           'category_budgets',
-        if (candidate.userVersion >= AppDatabase.debtSchemaVersion) 'debts',
+        if (version >= AppDatabase.debtSchemaVersion) 'debts',
       };
       if (!tables.containsAll(requiredTables)) {
         throw const FormatException(
           'Backup database is missing required tables.',
         );
       }
-      if (candidate.userVersion >= AppDatabase.categoryKindSchemaVersion) {
+      if (version >= AppDatabase.categoryKindSchemaVersion) {
         final categoryColumns = candidate
             .select('PRAGMA table_info(categories)')
             .map((row) => row['name'] as String)
@@ -148,6 +185,23 @@ class GoogleDriveBackupService {
       }
     } finally {
       candidate.close();
+    }
+  }
+
+  Future<void> _validateDatabase(File file) => validateDatabase(file);
+
+  /// Discards a rollback copy left behind by a restore that never reached the
+  /// confirmation step. It runs on startup and keeps the copy unless the live
+  /// database is fully migrated and passes integrity checks.
+  static Future<void> discardVerifiedRollback() async {
+    try {
+      final dbFile = File(await databaseFilePath());
+      final previousFile = File('${dbFile.path}.restore_previous');
+      if (!await previousFile.exists()) return;
+      await validateDatabase(dbFile, requireCurrentSchema: true);
+      await previousFile.delete();
+    } catch (_) {
+      // Keep the rollback file: it is the only copy of the pre-restore data.
     }
   }
 
@@ -182,7 +236,7 @@ class GoogleDriveBackupService {
   Future<void> confirmRestore() async {
     final dbFile = File(await _getDatabasePath());
     final previousFile = File('${dbFile.path}.restore_previous');
-    await _validateDatabase(dbFile);
+    await validateDatabase(dbFile, requireCurrentSchema: true);
     if (await previousFile.exists()) await previousFile.delete();
   }
 
@@ -203,41 +257,45 @@ class GoogleDriveBackupService {
       return const BackupFailure(failure: _authorizationFailure);
     }
 
-    final driveApi = drive.DriveApi(client);
-    final folderId = await _getOrCreateAppFolder(driveApi);
-    if (folderId == null) {
-      return const BackupFailure(failure: _authorizationFailure);
-    }
-
-    final fileName = _generateBackupFileName();
-    late final File backupFile;
     try {
-      backupFile = await _exportDatabase(fileName);
-    } catch (error, stackTrace) {
-      return BackupFailure(failure: _mapError(error, stackTrace));
-    }
+      final driveApi = drive.DriveApi(client);
+      final folderId = await _getOrCreateAppFolder(driveApi);
+      if (folderId == null) {
+        return const BackupFailure(failure: _authorizationFailure);
+      }
 
-    try {
-      final media = drive.Media(
-        backupFile.openRead(),
-        await backupFile.length(),
-      );
-      final file = drive.File()
-        ..name = fileName
-        ..parents = [folderId];
+      final fileName = _generateBackupFileName();
+      late final File backupFile;
+      try {
+        backupFile = await _exportDatabase(fileName);
+      } catch (error, stackTrace) {
+        return BackupFailure(failure: _mapError(error, stackTrace));
+      }
 
-      await driveApi.files.create(file, uploadMedia: media);
-      final size = await backupFile.length();
-      await backupFile.delete();
+      try {
+        final media = drive.Media(
+          backupFile.openRead(),
+          await backupFile.length(),
+        );
+        final file = drive.File()
+          ..name = fileName
+          ..parents = [folderId];
 
-      return BackupSuccess(
-        fileName: fileName,
-        timestamp: DateTime.now(),
-        sizeBytes: size,
-      );
-    } catch (error, stackTrace) {
-      if (await backupFile.exists()) await backupFile.delete();
-      return BackupFailure(failure: _mapError(error, stackTrace));
+        await driveApi.files.create(file, uploadMedia: media);
+        final size = await backupFile.length();
+        await backupFile.delete();
+
+        return BackupSuccess(
+          fileName: fileName,
+          timestamp: DateTime.now(),
+          sizeBytes: size,
+        );
+      } catch (error, stackTrace) {
+        if (await backupFile.exists()) await backupFile.delete();
+        return BackupFailure(failure: _mapError(error, stackTrace));
+      }
+    } finally {
+      client.close();
     }
   }
 
@@ -246,27 +304,34 @@ class GoogleDriveBackupService {
     final client = await _getAuthClient();
     if (client == null) return [];
 
-    final driveApi = drive.DriveApi(client);
-    final folderId = await _getOrCreateAppFolder(driveApi);
-    if (folderId == null) return [];
+    try {
+      final driveApi = drive.DriveApi(client);
+      final folderId = await _getOrCreateAppFolder(driveApi);
+      if (folderId == null) return [];
 
-    final fileList = await driveApi.files.list(
-      q: "parents in '$folderId' and name contains '$_backupPrefix' and trashed=false",
-      orderBy: 'createdTime desc',
-      spaces: 'appDataFolder',
-      $fields: 'files(id, name, size, createdTime)',
-    );
+      final fileList = await driveApi.files.list(
+        q:
+            "parents in '${escapeDriveQuery(folderId)}' and "
+            "name contains '${escapeDriveQuery(_backupPrefix)}' and "
+            'trashed=false',
+        orderBy: 'createdTime desc',
+        spaces: 'appDataFolder',
+        $fields: 'files(id, name, size, createdTime)',
+      );
 
-    return [
-      for (final file in fileList.files ?? const <drive.File>[])
-        if (file.id != null && file.name != null)
-          BackupFile(
-            id: file.id!,
-            name: file.name!,
-            createdAt: file.createdTime,
-            sizeBytes: int.tryParse(file.size ?? ''),
-          ),
-    ];
+      return [
+        for (final file in fileList.files ?? const <drive.File>[])
+          if (file.id != null && file.name != null)
+            BackupFile(
+              id: file.id!,
+              name: file.name!,
+              createdAt: file.createdTime,
+              sizeBytes: int.tryParse(file.size ?? ''),
+            ),
+      ];
+    } finally {
+      client.close();
+    }
   }
 
   /// Restores the database from a Google Drive backup.
@@ -276,27 +341,36 @@ class GoogleDriveBackupService {
       return const RestoreFailure(failure: _authorizationFailure);
     }
 
-    final driveApi = drive.DriveApi(client);
-    final directory = await getApplicationDocumentsDirectory();
-    final localFile = File('${directory.path}/${backupFile.name}.download');
-
     try {
-      final media = await driveApi.files.get(
-        backupFile.id,
-        downloadOptions: drive.DownloadOptions.fullMedia,
-      ) as drive.Media;
-      final sink = localFile.openWrite();
-      await media.stream.pipe(sink);
-      await sink.flush();
-      await sink.close();
+      final driveApi = drive.DriveApi(client);
+      final directory = await getApplicationDocumentsDirectory();
+      final localFile = File(
+        '${directory.path}/${safeBackupFileName(backupFile.name)}.download',
+      );
 
-      await _validateDatabase(localFile);
-      await _replaceDatabase(localFile);
+      try {
+        final media = await driveApi.files.get(
+          backupFile.id,
+          downloadOptions: drive.DownloadOptions.fullMedia,
+        ) as drive.Media;
+        final sink = localFile.openWrite();
+        try {
+          await media.stream.forEach(sink.add);
+          await sink.flush();
+        } finally {
+          await sink.close();
+        }
 
-      return const RestoreSuccess();
-    } catch (error, stackTrace) {
-      if (await localFile.exists()) await localFile.delete();
-      return RestoreFailure(failure: _mapError(error, stackTrace));
+        await _validateDatabase(localFile);
+        await _replaceDatabase(localFile);
+
+        return const RestoreSuccess();
+      } catch (error, stackTrace) {
+        if (await localFile.exists()) await localFile.delete();
+        return RestoreFailure(failure: _mapError(error, stackTrace));
+      }
+    } finally {
+      client.close();
     }
   }
 
@@ -305,12 +379,13 @@ class GoogleDriveBackupService {
     final client = await _getAuthClient(promptIfNecessary: true);
     if (client == null) return false;
 
-    final driveApi = drive.DriveApi(client);
     try {
-      await driveApi.files.delete(fileId);
+      await drive.DriveApi(client).files.delete(fileId);
       return true;
     } catch (_) {
       return false;
+    } finally {
+      client.close();
     }
   }
 

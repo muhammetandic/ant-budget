@@ -18,11 +18,20 @@ import 'package:ant_budget/l10n/l10n.dart';
 /// confirmation actually deletes it.
 void main() {
   /// Boots the list over a database holding one transaction of this month.
+  /// Closes the tree inside the test so Riverpod cancels its drift streams
+  /// before the fake clock stops (see `widget_test.dart`).
+  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+    await tester.runAsync(database.close);
+  }
+
   Future<AppDatabase> pumpList(WidgetTester tester) async {
     final database = AppDatabase(
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
+    addTearDown(() => shutDown(tester, database));
     await database
         .into(database.transactions)
         .insert(
@@ -52,14 +61,6 @@ void main() {
     return database;
   }
 
-  /// Closes the tree inside the test so Riverpod cancels its drift streams
-  /// before the fake clock stops (see `widget_test.dart`).
-  Future<void> shutDown(WidgetTester tester, AppDatabase database) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await tester.runAsync(database.close);
-  }
-
   testWidgets('keeps the transaction when the deletion is cancelled', (
     tester,
   ) async {
@@ -80,8 +81,6 @@ void main() {
     // The row sprang back and is still there.
     expect(find.text('Kahve'), findsOneWidget);
     expect(await database.select(database.transactions).get(), hasLength(1));
-
-    await shutDown(tester, database);
   });
 
   testWidgets('deletes the transaction once the deletion is confirmed', (
@@ -96,7 +95,5 @@ void main() {
 
     expect(await database.select(database.transactions).get(), isEmpty);
     expect(find.text('İşlem silindi.'), findsOneWidget);
-
-    await shutDown(tester, database);
   });
 }
