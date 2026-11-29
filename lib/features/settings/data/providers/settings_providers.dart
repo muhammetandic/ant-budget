@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
@@ -14,9 +13,8 @@ part 'settings_providers.g.dart';
 GoogleSignIn googleSignIn(Ref ref) => GoogleSignIn.instance;
 
 /// Emits the authenticated account, or null after sign-out.
-final googleSignInAccountProvider = StreamProvider<GoogleSignInAccount?>((
-  ref,
-) async* {
+@riverpod
+Stream<GoogleSignInAccount?> googleSignInAccount(Ref ref) async* {
   final signIn = ref.watch(googleSignInProvider);
   await GoogleSignInInitializer.future;
   final lightweightAttempt = signIn.attemptLightweightAuthentication();
@@ -34,7 +32,7 @@ final googleSignInAccountProvider = StreamProvider<GoogleSignInAccount?>((
       GoogleSignInAuthenticationEventSignOut() => null,
     };
   }
-});
+}
 
 /// Google Drive backup service.
 @riverpod
@@ -61,6 +59,10 @@ ListBackupsUseCase listBackupsUseCase(Ref ref) =>
 @riverpod
 RestoreBackupUseCase restoreBackupUseCase(Ref ref) =>
     RestoreBackupUseCase(ref.watch(backupRepositoryProvider));
+
+@riverpod
+ConfirmBackupRestoreUseCase confirmBackupRestoreUseCase(Ref ref) =>
+    ConfirmBackupRestoreUseCase(ref.watch(backupRepositoryProvider));
 
 @riverpod
 DeleteBackupUseCase deleteBackupUseCase(Ref ref) =>

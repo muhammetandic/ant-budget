@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
+import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_stream_x.dart';
+import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
 
 /// Data source owning every SQL statement that touches `categories`.
 ///
@@ -37,6 +39,15 @@ class CategoryDao {
         .mapErrorsToFailures();
   }
 
+  /// Whether a category with [id] still exists.
+  Future<bool> existsById(int id) async {
+    final count = _database.categories.id.count();
+    final query = _database.selectOnly(_database.categories)
+      ..addColumns([count])
+      ..where(_database.categories.id.equals(id));
+    return (await query.getSingle()).read(count) == 1;
+  }
+
   /// Counts the transactions currently referencing [categoryId].
   Future<int> countTransactions(int categoryId) {
     final table = _database.transactions;
@@ -53,9 +64,16 @@ class CategoryDao {
     if (id == null) {
       return _database.into(_database.categories).insert(companion);
     }
-    await (_database.update(
+    final rows = await (_database.update(
       _database.categories,
     )..where((c) => c.id.equals(id))).write(companion);
+    if (rows == 0) {
+      throw NotFoundFailure(
+        message: 'That category no longer exists.',
+        entityType: 'Category',
+        entityId: id,
+      );
+    }
     return id;
   }
 
@@ -64,11 +82,14 @@ class CategoryDao {
     _database.categories,
   )..where((c) => c.id.equals(id))).go();
 
-  /// Checks usage and deletes the category in one database transaction.
-  Future<bool> deleteIfUnused(int id) => _database.transaction(() async {
-    final inUse = await countTransactions(id);
-    if (inUse > 0) return false;
-    await deleteById(id);
-    return true;
-  });
+  /// Checks existence and usage, then deletes in one database transaction.
+  Future<DeleteCategoryOutcome> deleteIfUnused(int id) =>
+      _database.transaction(() async {
+        if (!await existsById(id)) return DeleteCategoryOutcome.missing;
+        if (await countTransactions(id) > 0) {
+          return DeleteCategoryOutcome.inUse;
+        }
+        await deleteById(id);
+        return DeleteCategoryOutcome.deleted;
+      });
 }

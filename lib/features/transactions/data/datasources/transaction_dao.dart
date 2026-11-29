@@ -66,12 +66,7 @@ class TransactionDao {
     final total = table.amountMinorUnits.sum();
     final query = _database.selectOnly(table)
       ..addColumns([total])
-      ..where(
-        table.occurredAt.isBiggerOrEqualValue(period.start) &
-            table.occurredAt.isSmallerThanValue(period.endExclusive) &
-            table.kind.equalsValue(kind) &
-            table.currency.equalsValue(currency),
-      );
+      ..where(_aggregateCondition(table, period, kind, currency));
 
     return query
         .watchSingle()
@@ -95,12 +90,7 @@ class TransactionDao {
     final total = table.amountMinorUnits.sum();
     final query = _database.selectOnly(table)
       ..addColumns([categoryId, total])
-      ..where(
-        table.occurredAt.isBiggerOrEqualValue(period.start) &
-            table.occurredAt.isSmallerThanValue(period.endExclusive) &
-            table.kind.equalsValue(kind) &
-            table.currency.equalsValue(currency),
-      )
+      ..where(_aggregateCondition(table, period, kind, currency))
       ..groupBy([categoryId]);
 
     return query.watch().map((rows) {
@@ -132,4 +122,16 @@ class TransactionDao {
   Future<int> deleteById(int id) => (_database.delete(
     _database.transactions,
   )..where((t) => t.id.equals(id))).go();
+
+  /// Shared filter of both aggregate queries: period, kind and currency.
+  Expression<bool> _aggregateCondition(
+    $TransactionsTable table,
+    YearMonth period,
+    TransactionKind kind,
+    Currency currency,
+  ) =>
+      table.occurredAt.isBiggerOrEqualValue(period.start) &
+      table.occurredAt.isSmallerThanValue(period.endExclusive) &
+      table.kind.equalsValue(kind) &
+      table.currency.equalsValue(currency);
 }

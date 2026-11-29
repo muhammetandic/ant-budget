@@ -60,13 +60,16 @@ void main() {
     useCase = AddTransactionUseCase(repository);
   });
 
-  AddTransactionCommand command({int minorUnits = 1000, int categoryId = 1}) =>
-      AddTransactionCommand(
-        amount: Money(minorUnits, Currency.turkishLira),
-        categoryId: categoryId,
-        occurredAt: DateTime(2026, 10, 14),
-        kind: TransactionKind.expense,
-      );
+  AddTransactionCommand command({
+    int minorUnits = 1000,
+    int categoryId = 1,
+    Currency currency = Currency.turkishLira,
+  }) => AddTransactionCommand(
+    amount: Money(minorUnits, currency),
+    categoryId: categoryId,
+    occurredAt: DateTime(2026, 10, 14),
+    kind: TransactionKind.expense,
+  );
 
   test('saves a valid command through the repository', () async {
     final result = await useCase(command());
@@ -87,6 +90,20 @@ void main() {
     final result = await useCase(command(categoryId: 0));
 
     expect(result.failureOrNull, isA<ValidationFailure>());
+    expect(repository.saved, isEmpty);
+  });
+
+  test('rejects a foreign currency before touching storage', () async {
+    final result = await useCase(command(currency: Currency.usDollar));
+
+    expect(
+      result.failureOrNull,
+      isA<ValidationFailure>().having(
+        (failure) => failure.issue,
+        'issue',
+        ValidationIssue.transactionCurrencyMismatch,
+      ),
+    );
     expect(repository.saved, isEmpty);
   });
 }

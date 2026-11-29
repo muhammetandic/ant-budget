@@ -10,59 +10,10 @@ part of 'budget_providers.dart';
 // ignore_for_file: type=lint, type=warning
 /// Use case providers of the budget feature.
 
-@ProviderFor(setBudgetLimitUseCase)
-final setBudgetLimitUseCaseProvider = SetBudgetLimitUseCaseProvider._();
-
-/// Use case providers of the budget feature.
-
-final class SetBudgetLimitUseCaseProvider
-    extends
-        $FunctionalProvider<
-          SetBudgetLimitUseCase,
-          SetBudgetLimitUseCase,
-          SetBudgetLimitUseCase
-        >
-    with $Provider<SetBudgetLimitUseCase> {
-  /// Use case providers of the budget feature.
-  SetBudgetLimitUseCaseProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'setBudgetLimitUseCaseProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$setBudgetLimitUseCaseHash();
-
-  @$internal
-  @override
-  $ProviderElement<SetBudgetLimitUseCase> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  SetBudgetLimitUseCase create(Ref ref) {
-    return setBudgetLimitUseCase(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SetBudgetLimitUseCase value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<SetBudgetLimitUseCase>(value),
-    );
-  }
-}
-
-String _$setBudgetLimitUseCaseHash() =>
-    r'b4e5caa456946650c4c5d604c68178f5964d1af7';
-
 @ProviderFor(watchBudgetSummaryUseCase)
 final watchBudgetSummaryUseCaseProvider = WatchBudgetSummaryUseCaseProvider._();
+
+/// Use case providers of the budget feature.
 
 final class WatchBudgetSummaryUseCaseProvider
     extends
@@ -72,6 +23,7 @@ final class WatchBudgetSummaryUseCaseProvider
           WatchBudgetSummaryUseCase
         >
     with $Provider<WatchBudgetSummaryUseCase> {
+  /// Use case providers of the budget feature.
   WatchBudgetSummaryUseCaseProvider._()
     : super(
         from: null,

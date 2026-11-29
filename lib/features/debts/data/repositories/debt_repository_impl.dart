@@ -25,7 +25,14 @@ final class DebtRepositoryImpl implements DebtRepository {
   @override
   Future<Result<Unit, Failure>> deleteById(int id) =>
       Result.attemptAsync(() async {
-        await _dao.deleteById(id);
+        final rows = await _dao.deleteById(id);
+        if (rows == 0) {
+          throw NotFoundFailure(
+            message: 'That debt entry no longer exists.',
+            entityType: 'DebtEntry',
+            entityId: id,
+          );
+        }
         return Unit.instance;
       });
 

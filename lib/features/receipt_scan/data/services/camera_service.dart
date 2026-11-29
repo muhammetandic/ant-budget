@@ -21,8 +21,10 @@ final class DeviceCameraService implements CameraService {
   int? _initializingSession;
   int _session = 0;
 
-  @override
-  bool get isReady => _controller?.value.isInitialized ?? false;
+  /// Native controller used by the data-layer preview widget.
+  CameraController? get controller => _controller;
+
+  bool get _isReady => _controller?.value.isInitialized ?? false;
 
   @override
   Future<Result<Unit, Failure>> initialize() {
@@ -36,7 +38,7 @@ final class DeviceCameraService implements CameraService {
         ),
       );
     }
-    if (isReady) return Future.value(const Result.ok(Unit.instance));
+    if (_isReady) return Future.value(const Result.ok(Unit.instance));
     final pending = _initializing;
     if (pending != null) {
       if (_initializingSession == _session) return pending;
@@ -99,10 +101,6 @@ final class DeviceCameraService implements CameraService {
       }
     });
   }
-
-  @override
-  Object? get previewHandle =>
-      _controller?.value.isInitialized == true ? _controller : null;
 
   @override
   Future<Result<String, Failure>> takePicture() {

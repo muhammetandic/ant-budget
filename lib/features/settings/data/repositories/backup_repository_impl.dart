@@ -21,6 +21,9 @@ class BackupRepositoryImpl implements BackupRepository {
   Future<bool> deleteBackup(String fileId) => _service.deleteBackup(fileId);
 
   @override
+  Future<void> confirmRestore() => _service.confirmRestore();
+
+  @override
   bool get isSignedIn => _service.isSignedIn;
 
   @override

@@ -44,6 +44,8 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.debtCurrencyMismatch => l10n.errorDebtCurrency(
         AppConfig.reportingCurrency.code,
       ),
+      ValidationIssue.transactionCurrencyMismatch =>
+        l10n.errorTransactionCurrency(AppConfig.reportingCurrency.code),
     };
 
 String _notFound(AppLocalizations l10n, String entityType) =>

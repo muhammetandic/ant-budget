@@ -62,9 +62,10 @@ void main() {
     int minorUnits = 1000,
     int categoryId = 1,
     String description = 'Coffee',
+    Currency currency = Currency.turkishLira,
   }) => Transaction(
     id: id,
-    amount: Money(minorUnits, Currency.turkishLira),
+    amount: Money(minorUnits, currency),
     categoryId: categoryId,
     occurredAt: DateTime(2026, 10, 14),
     kind: TransactionKind.expense,
@@ -132,6 +133,20 @@ void main() {
     final result = await useCase(transaction(description: 'a' * 161));
 
     expect(result.failureOrNull, isA<ValidationFailure>());
+    expect(repository.updated, isEmpty);
+  });
+
+  test('rejects a foreign currency before touching storage', () async {
+    final result = await useCase(transaction(currency: Currency.usDollar));
+
+    expect(
+      result.failureOrNull,
+      isA<ValidationFailure>().having(
+        (failure) => failure.issue,
+        'issue',
+        ValidationIssue.transactionCurrencyMismatch,
+      ),
+    );
     expect(repository.updated, isEmpty);
   });
 }

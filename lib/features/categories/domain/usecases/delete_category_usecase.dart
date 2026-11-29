@@ -31,11 +31,20 @@ final class DeleteCategoryUseCase {
       );
     }
 
-    final deleted = await _repository.deleteIfUnused(categoryId);
-    return deleted.fold<Result<Unit, Failure>>(
+    final deletion = await _repository.deleteIfUnused(categoryId);
+    return deletion.fold<Result<Unit, Failure>>(
       (failure) => Result.failure(failure),
-      (didDelete) =>
-          didDelete ? Result.success(Unit.instance) : Result.failure(_inUse),
+      (outcome) => switch (outcome) {
+        DeleteCategoryOutcome.deleted => Result.success(Unit.instance),
+        DeleteCategoryOutcome.inUse => Result.failure(_inUse),
+        DeleteCategoryOutcome.missing => Result.failure(
+          NotFoundFailure(
+            message: 'That category no longer exists.',
+            entityType: 'category',
+            entityId: categoryId,
+          ),
+        ),
+      },
     );
   }
 }

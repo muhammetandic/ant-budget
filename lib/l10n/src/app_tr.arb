@@ -170,6 +170,12 @@
       "code": { "type": "String" }
     }
   },
+  "errorTransactionCurrency": "İşlemler {code} cinsinden tutulur.",
+  "@errorTransactionCurrency": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
   "errorReceiptCurrency":
       "{code} cinsinden fişler desteklenmiyor. Tutarı {reportingCode} cinsinden girin.",
   "@errorReceiptCurrency": {

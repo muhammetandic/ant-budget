@@ -1,3 +1,5 @@
+import 'package:ant_budget/core/error/failure.dart';
+
 sealed class BackupResult {
   const BackupResult();
 }
@@ -15,7 +17,10 @@ final class BackupSuccess extends BackupResult {
 }
 
 final class BackupFailure extends BackupResult {
-  const BackupFailure();
+  const BackupFailure({required this.failure});
+
+  /// Why the backup could not be created or uploaded.
+  final Failure failure;
 }
 
 sealed class RestoreResult {
@@ -27,7 +32,10 @@ final class RestoreSuccess extends RestoreResult {
 }
 
 final class RestoreFailure extends RestoreResult {
-  const RestoreFailure();
+  const RestoreFailure({required this.failure});
+
+  /// Why the downloaded file could not replace the local database.
+  final Failure failure;
 }
 
 /// Backup metadata exposed to the app without Google Drive SDK types.
@@ -51,6 +59,10 @@ abstract class BackupRepository {
   Future<List<BackupFile>> listBackups();
   Future<RestoreResult> restore(BackupFile backupFile);
   Future<bool> deleteBackup(String fileId);
+
+  /// Discards the rollback copy after the restored database reopens cleanly.
+  Future<void> confirmRestore();
+
   bool get isSignedIn;
   Future<bool> signIn();
   Future<void> signOut();

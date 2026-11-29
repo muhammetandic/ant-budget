@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
+import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_stream_x.dart';
 
 /// Data source owning SQL statements for `debts`.
@@ -22,9 +23,10 @@ class DebtDao {
     if (id == null) {
       return _database.into(_database.debts).insert(companion);
     }
-    await (_database.update(
+    final rows = await (_database.update(
       _database.debts,
     )..where((d) => d.id.equals(id))).write(companion);
+    if (rows == 0) throw _missingDebt(id);
     return id;
   }
 
@@ -33,8 +35,17 @@ class DebtDao {
       (_database.delete(_database.debts)..where((d) => d.id.equals(id))).go();
 
   /// Updates settled flag for [id].
-  Future<int> setSettled(int id, bool isSettled) =>
-      (_database.update(_database.debts)..where((d) => d.id.equals(id))).write(
-        DebtsCompanion(isSettled: Value(isSettled)),
-      );
+  Future<int> setSettled(int id, bool isSettled) async {
+    final rows =
+        await (_database.update(_database.debts)..where((d) => d.id.equals(id)))
+            .write(DebtsCompanion(isSettled: Value(isSettled)));
+    if (rows == 0) throw _missingDebt(id);
+    return rows;
+  }
+
+  NotFoundFailure _missingDebt(int id) => NotFoundFailure(
+    message: 'That debt entry no longer exists.',
+    entityType: 'DebtEntry',
+    entityId: id,
+  );
 }

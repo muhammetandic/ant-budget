@@ -280,7 +280,7 @@ final class SelectedMonthProvider
         argument: null,
         retry: null,
         name: r'selectedMonthProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -301,7 +301,7 @@ final class SelectedMonthProvider
   }
 }
 
-String _$selectedMonthHash() => r'2c282697ee04877ebc142ed53b302d477ed09396';
+String _$selectedMonthHash() => r'f9681bfc217500c23590826d5c45567f11d053cb';
 
 /// The month the dashboard and the transaction list are currently showing.
 ///
@@ -543,3 +543,50 @@ final class AllTransactionsProvider
 }
 
 String _$allTransactionsHash() => r'a9ae2d928ea941cce0bb6380bfe93950edbd85e1';
+
+/// Receipt history only, used to suggest a category by merchant.
+
+@ProviderFor(receiptTransactions)
+final receiptTransactionsProvider = ReceiptTransactionsProvider._();
+
+/// Receipt history only, used to suggest a category by merchant.
+
+final class ReceiptTransactionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Transaction>>,
+          List<Transaction>,
+          Stream<List<Transaction>>
+        >
+    with
+        $FutureModifier<List<Transaction>>,
+        $StreamProvider<List<Transaction>> {
+  /// Receipt history only, used to suggest a category by merchant.
+  ReceiptTransactionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'receiptTransactionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$receiptTransactionsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Transaction>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Transaction>> create(Ref ref) {
+    return receiptTransactions(ref);
+  }
+}
+
+String _$receiptTransactionsHash() =>
+    r'330c2f1b5efebe548faa7865ede8b0ef1830045f';

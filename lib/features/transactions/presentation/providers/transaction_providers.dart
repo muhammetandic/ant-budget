@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart' show StreamProvider;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/values/year_month.dart';
@@ -43,7 +42,7 @@ WatchMonthlyTotalsUseCase watchMonthlyTotalsUseCase(Ref ref) =>
 /// A tiny synchronous [Notifier]: moving between months is pure UI state, but it
 /// has to be *shared* between the overview and the transaction list, which is
 /// exactly what makes it a provider rather than local `setState`.
-@riverpod
+@Riverpod(keepAlive: true)
 class SelectedMonth extends _$SelectedMonth {
   @override
   YearMonth build() => YearMonth.current();
@@ -74,9 +73,7 @@ Stream<List<Transaction>> allTransactions(Ref ref) =>
     ref.watch(watchTransactionsUseCaseProvider)(const TransactionFilter());
 
 /// Receipt history only, used to suggest a category by merchant.
-final receiptTransactionsProvider =
-    StreamProvider.autoDispose<List<Transaction>>(
-      (ref) => ref.watch(watchTransactionsUseCaseProvider)(
-        const TransactionFilter(receiptOnly: true),
-      ),
-    );
+@riverpod
+Stream<List<Transaction>> receiptTransactions(Ref ref) => ref.watch(
+  watchTransactionsUseCaseProvider,
+)(const TransactionFilter(receiptOnly: true));

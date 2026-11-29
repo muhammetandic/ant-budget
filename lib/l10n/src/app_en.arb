@@ -235,6 +235,12 @@
       "code": { "type": "String" }
     }
   },
+  "errorTransactionCurrency": "Transactions are tracked in {code}.",
+  "@errorTransactionCurrency": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
   "errorReceiptCurrency":
       "Receipts in {code} are not supported. Enter the amount in {reportingCode}.",
   "@errorReceiptCurrency": {

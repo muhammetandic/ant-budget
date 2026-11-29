@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,8 +10,8 @@ import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
+import 'package:ant_budget/features/receipt_scan/data/providers/camera_providers.dart';
 import 'package:ant_budget/features/receipt_scan/domain/services/camera_service.dart';
-import 'package:ant_budget/features/receipt_scan/presentation/providers/camera_service_provider.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
 /// Embedded camera used to photograph a receipt.
@@ -130,7 +129,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
           return result.fold(
             (failure) => FailureView(error: failure, onRetry: _retry),
             (_) => _Preview(
-              camera: camera,
+              service: camera,
               capturing: _capturing,
               onCapture: _capture,
             ),
@@ -141,59 +140,20 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen>
   }
 }
 
-class _Preview extends StatelessWidget {
+class _Preview extends ConsumerWidget {
   const _Preview({
-    required this.camera,
+    required this.service,
     required this.capturing,
     required this.onCapture,
   });
 
-  final CameraService camera;
+  final CameraService service;
   final bool capturing;
   final VoidCallback onCapture;
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(
-          color: Colors.black,
-          child: camera.previewHandle is CameraController
-              ? CameraPreview(camera.previewHandle! as CameraController)
-              : const SizedBox.shrink(),
-        ),
-        Positioned(
-          top: 16,
-          left: 24,
-          right: 24,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              context.l10n.scanInstruction,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 32,
-          child: Center(
-            child: FloatingActionButton.large(
-              onPressed: capturing ? null : onCapture,
-              child: capturing
-                  ? const CircularProgressIndicator()
-                  : const Icon(Icons.camera_alt),
-            ),
-          ),
-        ),
-      ],
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final buildPreview = ref.watch(cameraPreviewBuilderProvider(service));
+    return buildPreview(capturing: capturing, onCapture: onCapture);
   }
 }

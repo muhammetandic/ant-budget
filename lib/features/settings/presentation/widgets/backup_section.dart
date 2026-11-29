@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
 import 'package:ant_budget/features/settings/domain/repositories/backup_repository.dart';
-import 'package:ant_budget/features/settings/presentation/providers/settings_providers.dart';
+import 'package:ant_budget/features/settings/data/providers/settings_providers.dart';
 import 'package:ant_budget/features/settings/presentation/widgets/backup_file_list.dart';
 
 /// Backup section with create, list, and restore functionality.
@@ -86,12 +87,10 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             );
             final accountId = _accountId;
             if (accountId != null) _loadBackups(accountId);
-          case BackupFailure():
+          case BackupFailure(:final failure):
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  AppLocalizations.of(context).settingsBackupCreateFailed,
-                ),
+                content: Text(failureMessageOf(context, failure)),
                 backgroundColor: Colors.red,
               ),
             );
@@ -149,7 +148,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           await ref
               .read(appDatabaseProvider)
               .customStatement('PRAGMA integrity_check');
-          await ref.read(googleDriveBackupServiceProvider).confirmRestore();
+          await ref.read(confirmBackupRestoreUseCaseProvider)();
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -157,10 +156,10 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               backgroundColor: Colors.green,
             ),
           );
-        case RestoreFailure():
+        case RestoreFailure(:final failure):
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(l10n.settingsBackupRestoreFailed),
+              content: Text(failureMessageOf(context, failure)),
               backgroundColor: Colors.red,
             ),
           );

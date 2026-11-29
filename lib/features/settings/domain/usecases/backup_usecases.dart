@@ -28,6 +28,15 @@ class RestoreBackupUseCase {
       _repository.restore(backupFile);
 }
 
+/// Finalises a restore once the reopened database has been checked.
+class ConfirmBackupRestoreUseCase {
+  final BackupRepository _repository;
+
+  ConfirmBackupRestoreUseCase(this._repository);
+
+  Future<void> call() => _repository.confirmRestore();
+}
+
 /// Use case for deleting a backup.
 class DeleteBackupUseCase {
   final BackupRepository _repository;

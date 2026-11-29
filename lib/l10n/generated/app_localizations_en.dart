@@ -480,6 +480,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String errorTransactionCurrency(String code) {
+    return 'Transactions are tracked in $code.';
+  }
+
+  @override
   String errorReceiptCurrency(String code, String reportingCode) {
     return 'Receipts in $code are not supported. Enter the amount in $reportingCode.';
   }

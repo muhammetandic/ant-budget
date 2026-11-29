@@ -1,3 +1,4 @@
+import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 
@@ -19,6 +20,13 @@ abstract final class TransactionRules {
       return const ValidationFailure(
         message: 'Enter an amount greater than zero.',
         issue: ValidationIssue.amountNotPositive,
+        field: 'amount',
+      );
+    }
+    if (transaction.amount.currency != AppConfig.reportingCurrency) {
+      return const ValidationFailure(
+        message: 'Transactions are tracked in the reporting currency.',
+        issue: ValidationIssue.transactionCurrencyMismatch,
         field: 'amount',
       );
     }

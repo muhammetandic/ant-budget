@@ -43,6 +43,15 @@ void main() {
     expect(repository.deleted, isEmpty);
   });
 
+  test('reports a category that disappeared before deletion', () async {
+    repository.missingIds.add(4);
+
+    final result = await useCase(4);
+
+    expect(result.failureOrNull, isA<NotFoundFailure>());
+    expect(repository.deleted, isEmpty);
+  });
+
   test('propagates a failure from counting the usages', () async {
     repository.countFailure = const StorageFailure(message: 'disk');
 

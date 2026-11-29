@@ -474,6 +474,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String errorTransactionCurrency(String code) {
+    return 'İşlemler $code cinsinden tutulur.';
+  }
+
+  @override
   String errorReceiptCurrency(String code, String reportingCode) {
     return '$code cinsinden fişler desteklenmiyor. Tutarı $reportingCode cinsinden girin.';
   }

@@ -1,6 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
-import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/features/categories/data/datasources/category_dao.dart';
 import 'package:ant_budget/features/categories/data/mappers/category_mapper.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
@@ -29,17 +28,6 @@ final class CategoryRepositoryImpl implements CategoryRepository {
   );
 
   @override
-  Future<Result<int, Failure>> countTransactions(int categoryId) =>
-      Result.attemptAsync(() => _dao.countTransactions(categoryId));
-
-  @override
-  Future<Result<Unit, Failure>> deleteById(int id) =>
-      Result.attemptAsync(() async {
-        await _dao.deleteById(id);
-        return Unit.instance;
-      });
-
-  @override
-  Future<Result<bool, Failure>> deleteIfUnused(int id) =>
+  Future<Result<DeleteCategoryOutcome, Failure>> deleteIfUnused(int id) =>
       Result.attemptAsync(() => _dao.deleteIfUnused(id));
 }

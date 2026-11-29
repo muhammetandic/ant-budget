@@ -54,6 +54,53 @@ final class GoogleSignInProvider
 
 String _$googleSignInHash() => r'16cf38da6ba66b02462d5ad518f809a45382089f';
 
+/// Emits the authenticated account, or null after sign-out.
+
+@ProviderFor(googleSignInAccount)
+final googleSignInAccountProvider = GoogleSignInAccountProvider._();
+
+/// Emits the authenticated account, or null after sign-out.
+
+final class GoogleSignInAccountProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<GoogleSignInAccount?>,
+          GoogleSignInAccount?,
+          Stream<GoogleSignInAccount?>
+        >
+    with
+        $FutureModifier<GoogleSignInAccount?>,
+        $StreamProvider<GoogleSignInAccount?> {
+  /// Emits the authenticated account, or null after sign-out.
+  GoogleSignInAccountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'googleSignInAccountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$googleSignInAccountHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<GoogleSignInAccount?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<GoogleSignInAccount?> create(Ref ref) {
+    return googleSignInAccount(ref);
+  }
+}
+
+String _$googleSignInAccountHash() =>
+    r'01ec7df8ff6d1c0e371ad97d7a43fed98febedec';
+
 /// Google Drive backup service.
 
 @ProviderFor(googleDriveBackupService)
@@ -306,6 +353,55 @@ final class RestoreBackupUseCaseProvider
 
 String _$restoreBackupUseCaseHash() =>
     r'b231032acf4dd6a163b0b05cb50b749718cae9c4';
+
+@ProviderFor(confirmBackupRestoreUseCase)
+final confirmBackupRestoreUseCaseProvider =
+    ConfirmBackupRestoreUseCaseProvider._();
+
+final class ConfirmBackupRestoreUseCaseProvider
+    extends
+        $FunctionalProvider<
+          ConfirmBackupRestoreUseCase,
+          ConfirmBackupRestoreUseCase,
+          ConfirmBackupRestoreUseCase
+        >
+    with $Provider<ConfirmBackupRestoreUseCase> {
+  ConfirmBackupRestoreUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'confirmBackupRestoreUseCaseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$confirmBackupRestoreUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ConfirmBackupRestoreUseCase> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ConfirmBackupRestoreUseCase create(Ref ref) {
+    return confirmBackupRestoreUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConfirmBackupRestoreUseCase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConfirmBackupRestoreUseCase>(value),
+    );
+  }
+}
+
+String _$confirmBackupRestoreUseCaseHash() =>
+    r'48fd177659fee313f06dd0409bc2eee80b35c187';
 
 @ProviderFor(deleteBackupUseCase)
 final deleteBackupUseCaseProvider = DeleteBackupUseCaseProvider._();

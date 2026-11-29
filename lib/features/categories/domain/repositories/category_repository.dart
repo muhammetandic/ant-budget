@@ -1,7 +1,18 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
-import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
+
+/// Why a category deletion attempt ended the way it did.
+enum DeleteCategoryOutcome {
+  /// The row existed, had no transactions and is gone.
+  deleted,
+
+  /// The row still has transactions and was kept.
+  inUse,
+
+  /// No row with that id exists.
+  missing,
+}
 
 /// Port describing how the domain reads and writes categories.
 abstract interface class CategoryRepository {
@@ -16,14 +27,6 @@ abstract interface class CategoryRepository {
   /// id, and returns the row id.
   Future<Result<int, Failure>> save(Category category);
 
-  /// Deletes the category with [id].
-  Future<Result<Unit, Failure>> deleteById(int id);
-
   /// Deletes [id] only when no transaction references it, atomically.
-  ///
-  /// Returns `false` when the category is still in use.
-  Future<Result<bool, Failure>> deleteIfUnused(int id);
-
-  /// How many transactions currently reference the category with [categoryId].
-  Future<Result<int, Failure>> countTransactions(int categoryId);
+  Future<Result<DeleteCategoryOutcome, Failure>> deleteIfUnused(int id);
 }

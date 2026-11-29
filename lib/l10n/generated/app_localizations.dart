@@ -938,6 +938,12 @@ abstract class AppLocalizations {
   /// **'Debts are tracked in {code}.'**
   String errorDebtCurrency(String code);
 
+  /// No description provided for @errorTransactionCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions are tracked in {code}.'**
+  String errorTransactionCurrency(String code);
+
   /// No description provided for @errorReceiptCurrency.
   ///
   /// In en, this message translates to:

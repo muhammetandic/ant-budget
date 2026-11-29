@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
+import 'package:ant_budget/core/error/failure.dart';
+import 'package:ant_budget/core/error/failure_mapper.dart';
 import 'package:ant_budget/features/settings/domain/repositories/backup_repository.dart';
 
 /// Initializes the singleton Google Sign-In instance exactly once.
@@ -184,21 +186,36 @@ class GoogleDriveBackupService {
     if (await previousFile.exists()) await previousFile.delete();
   }
 
+  /// Failure used when Google Drive did not grant access to the app folder.
+  static const Failure _authorizationFailure = UnexpectedFailure(
+    message: 'Google Drive authorization was not available.',
+    code: UnexpectedFailureCode.platform,
+  );
+
+  /// Turns a thrown adapter error into a modelled failure with its cause.
+  Failure _mapError(Object error, StackTrace stackTrace) =>
+      FailureMapper.map(error, stackTrace);
+
   /// Backs up the database to Google Drive.
   Future<BackupResult> backup() async {
     final client = await _getAuthClient(promptIfNecessary: true);
     if (client == null) {
-      return const BackupFailure();
+      return const BackupFailure(failure: _authorizationFailure);
     }
 
     final driveApi = drive.DriveApi(client);
     final folderId = await _getOrCreateAppFolder(driveApi);
     if (folderId == null) {
-      return const BackupFailure();
+      return const BackupFailure(failure: _authorizationFailure);
     }
 
     final fileName = _generateBackupFileName();
-    final backupFile = await _exportDatabase(fileName);
+    late final File backupFile;
+    try {
+      backupFile = await _exportDatabase(fileName);
+    } catch (error, stackTrace) {
+      return BackupFailure(failure: _mapError(error, stackTrace));
+    }
 
     try {
       final media = drive.Media(
@@ -218,9 +235,9 @@ class GoogleDriveBackupService {
         timestamp: DateTime.now(),
         sizeBytes: size,
       );
-    } catch (_) {
-      await backupFile.delete();
-      return const BackupFailure();
+    } catch (error, stackTrace) {
+      if (await backupFile.exists()) await backupFile.delete();
+      return BackupFailure(failure: _mapError(error, stackTrace));
     }
   }
 
@@ -256,7 +273,7 @@ class GoogleDriveBackupService {
   Future<RestoreResult> restore(BackupFile backupFile) async {
     final client = await _getAuthClient(promptIfNecessary: true);
     if (client == null) {
-      return const RestoreFailure();
+      return const RestoreFailure(failure: _authorizationFailure);
     }
 
     final driveApi = drive.DriveApi(client);
@@ -277,9 +294,9 @@ class GoogleDriveBackupService {
       await _replaceDatabase(localFile);
 
       return const RestoreSuccess();
-    } catch (_) {
+    } catch (error, stackTrace) {
       if (await localFile.exists()) await localFile.delete();
-      return const RestoreFailure();
+      return RestoreFailure(failure: _mapError(error, stackTrace));
     }
   }
 

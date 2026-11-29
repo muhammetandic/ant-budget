@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/database_seeder.dart';
+import 'package:ant_budget/core/data/error/infrastructure_failure_mapper.dart';
 import 'package:ant_budget/core/data/database/tables/tables.dart';
 
 // Imported so the generated `part` file (which references the enum columns of
@@ -30,7 +31,9 @@ class AppDatabase extends _$AppDatabase {
   /// Production code passes the result of `driftDatabase(name: ...)`, tests pass
   /// `NativeDatabase.memory()`.
   AppDatabase(super.executor, {List<DatabaseSeeder> seeders = const []})
-    : _seeders = seeders;
+    : _seeders = seeders {
+    registerInfrastructureFailureMappers();
+  }
 
   final List<DatabaseSeeder> _seeders;
   Future<void>? _closeFuture;

@@ -86,10 +86,11 @@ final class TransactionRepositoryImpl implements TransactionRepository {
       );
     }
     return Result.attemptAsync(() async {
-      await _dao.updateById(
+      final rows = await _dao.updateById(
         id,
         TransactionMapper.toUpdateCompanion(transaction),
       );
+      if (rows == 0) throw _missingTransaction(id);
       return id;
     });
   }
@@ -97,7 +98,14 @@ final class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<Result<Unit, Failure>> deleteById(int id) =>
       Result.attemptAsync(() async {
-        await _dao.deleteById(id);
+        final rows = await _dao.deleteById(id);
+        if (rows == 0) throw _missingTransaction(id);
         return Unit.instance;
       });
+
+  NotFoundFailure _missingTransaction(int id) => NotFoundFailure(
+    message: 'That transaction no longer exists.',
+    entityType: 'Transaction',
+    entityId: id,
+  );
 }

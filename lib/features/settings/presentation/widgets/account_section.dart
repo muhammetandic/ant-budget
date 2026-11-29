@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
-import 'package:ant_budget/features/settings/presentation/providers/settings_providers.dart';
+import 'package:ant_budget/features/settings/data/providers/settings_providers.dart';
 
 /// Account section showing Google sign-in status.
 class AccountSection extends ConsumerWidget {
@@ -32,7 +32,9 @@ class AccountSection extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(
-                  isSignedIn ? Icons.check_circle : Icons.account_circle_outlined,
+                  isSignedIn
+                      ? Icons.check_circle
+                      : Icons.account_circle_outlined,
                   color: statusColor,
                 ),
                 const SizedBox(width: 10),
@@ -60,8 +62,9 @@ class AccountSection extends ConsumerWidget {
                   )
                 : FilledButton.icon(
                     onPressed: () async {
-                      final success =
-                          await ref.read(signInToGoogleUseCaseProvider)();
+                      final success = await ref.read(
+                        signInToGoogleUseCaseProvider,
+                      )();
                       if (success && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
