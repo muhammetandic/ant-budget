@@ -40,9 +40,7 @@ class TransactionDao {
     }
     if (receiptOnly) {
       query.where(
-        (t) =>
-            t.receiptMerchant.isNotNull() &
-            t.source.equalsValue(TransactionSource.receiptScan),
+        (t) => t.source.equalsValue(TransactionSource.receiptScan),
       );
     }
     query.orderBy([
