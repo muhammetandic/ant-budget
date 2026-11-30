@@ -17,14 +17,11 @@ import 'package:ant_budget/features/receipt_scan/domain/values/ocr_raw_text.dart
 /// the whole orchestration fits in a handful of lines.
 final class ReceiptParserPipeline {
   const ReceiptParserPipeline({
-    required OcrParsingStrategy<Money> amountParser,
-    required OcrParsingStrategy<DateTime?> dateParser,
-    required OcrParsingStrategy<String?> merchantParser,
-    DateTime Function()? clock,
-  }) : _amountParser = amountParser,
-       _dateParser = dateParser,
-       _merchantParser = merchantParser,
-       _clock = clock;
+    required this._amountParser,
+    required this._dateParser,
+    required this._merchantParser,
+    this._clock,
+  });
 
   final OcrParsingStrategy<Money> _amountParser;
   final OcrParsingStrategy<DateTime?> _dateParser;

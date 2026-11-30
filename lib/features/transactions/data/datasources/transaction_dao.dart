@@ -39,9 +39,7 @@ class TransactionDao {
       query.where((t) => t.kind.equalsValue(kind));
     }
     if (receiptOnly) {
-      query.where(
-        (t) => t.source.equalsValue(TransactionSource.receiptScan),
-      );
+      query.where((t) => t.source.equalsValue(TransactionSource.receiptScan));
     }
     query.orderBy([
       (t) => OrderingTerm.desc(t.occurredAt),

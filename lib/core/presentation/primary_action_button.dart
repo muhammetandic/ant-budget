@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Accent save/submit button used by every create and edit form.
 class PrimaryActionButton extends StatelessWidget {

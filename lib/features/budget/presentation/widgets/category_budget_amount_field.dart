@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/l10n/l10n.dart';

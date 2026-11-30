@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
 
 /// Resolves a persisted [CategoryIcon] into a Material icon.

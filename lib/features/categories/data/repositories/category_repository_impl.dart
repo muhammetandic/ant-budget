@@ -23,8 +23,9 @@ final class CategoryRepositoryImpl implements CategoryRepository {
   Stream<Map<int, int>> watchUsageCounts() => _dao.watchUsageCounts();
 
   @override
-  Future<Result<Category, Failure>> getById(int id) =>
-      Result.attemptAsync(() async => CategoryMapper.toDomain(await _dao.getById(id)));
+  Future<Result<Category, Failure>> getById(int id) => Result.attemptAsync(
+    () async => CategoryMapper.toDomain(await _dao.getById(id)),
+  );
 
   @override
   Future<Result<int, Failure>> save(Category category) => Result.attemptAsync(

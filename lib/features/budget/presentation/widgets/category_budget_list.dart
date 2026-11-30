@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
@@ -47,9 +47,8 @@ class CategoryBudgetList extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
               child: Text(
                 l10n.budgetCategoryNoneSet,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: palette.muted,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: palette.muted),
               ),
             );
           }
@@ -62,7 +61,12 @@ class CategoryBudgetList extends ConsumerWidget {
                   category: categories[summaries[index].categoryId],
                 ),
                 if (index < summaries.length - 1)
-                  Divider(height: 1, indent: 16, endIndent: 16, color: palette.line),
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: palette.line,
+                  ),
               ],
             ],
           );

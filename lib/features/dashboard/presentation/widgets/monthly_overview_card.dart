@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -204,14 +204,8 @@ class _HeroRings extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: color.withValues(alpha: 0.12)),
         boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.04),
-            spreadRadius: 22,
-          ),
-          BoxShadow(
-            color: color.withValues(alpha: 0.03),
-            spreadRadius: 50,
-          ),
+          BoxShadow(color: color.withValues(alpha: 0.04), spreadRadius: 22),
+          BoxShadow(color: color.withValues(alpha: 0.03), spreadRadius: 50),
         ],
       ),
     ),
@@ -246,10 +240,7 @@ class _Metric extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               label,
-              style: TextStyle(
-                color: ink.withValues(alpha: 0.72),
-                fontSize: 9,
-              ),
+              style: TextStyle(color: ink.withValues(alpha: 0.72), fontSize: 9),
             ),
           ],
         ),

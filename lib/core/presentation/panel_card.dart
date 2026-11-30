@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 
 /// Rounded preview-style card with an optional titled header.
@@ -53,7 +53,8 @@ class PanelCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (action != null) action!,
+                  // ignore: use_null_aware_elements
+                  if (action case final action?) action,
                 ],
               ),
             ),

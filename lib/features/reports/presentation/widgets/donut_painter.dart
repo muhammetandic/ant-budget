@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Painter of the expense donut: one arc per slice, starting at twelve o'clock
 /// and running clockwise, with a small gap between neighbours.

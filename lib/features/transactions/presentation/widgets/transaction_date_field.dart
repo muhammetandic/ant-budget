@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/features/transactions/domain/usecases/transaction_rules.dart';
 import 'package:ant_budget/l10n/l10n.dart';

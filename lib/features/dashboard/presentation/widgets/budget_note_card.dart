@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
@@ -33,9 +33,7 @@ class BudgetNoteCard extends ConsumerWidget {
     } else if (monthly.hasError || categoryBudgets.hasError) {
       child = FailureView(
         error:
-            monthly.error ??
-            categoryBudgets.error ??
-            const UnexpectedFailure(),
+            monthly.error ?? categoryBudgets.error ?? const UnexpectedFailure(),
       );
     } else {
       BudgetProgress? tightest;

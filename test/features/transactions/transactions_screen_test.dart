@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/values/currency.dart';
@@ -38,12 +38,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          monthlyTransactionsProvider(month).overrideWith(
-            (ref) => Stream.value(<Transaction>[transaction]),
-          ),
-          monthlyTotalsProvider(month).overrideWith(
-            (ref) => Stream.value(totals),
-          ),
+          monthlyTransactionsProvider(month)
+              .overrideWith((ref) => Stream.value(<Transaction>[transaction])),
+          monthlyTotalsProvider(month)
+              .overrideWith((ref) => Stream.value(totals)),
           categoryIndexProvider.overrideWith((ref) => const {}),
         ],
         child: MaterialApp(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 
 /// Central definition of the app's look and feel.
@@ -16,29 +16,31 @@ abstract final class AppTheme {
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
-    final palette =
-        brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: brightness,
-    ).copyWith(
-      surface: palette.surface,
-      onSurface: palette.text,
-      onSurfaceVariant: palette.muted,
-      surfaceTint: Colors.transparent,
-      surfaceContainerLow: palette.surface,
-      surfaceContainer: palette.raised,
-      surfaceContainerHigh: palette.raised,
-      surfaceContainerHighest: palette.line,
-      outline: palette.line,
-      outlineVariant: palette.line,
-      primary: brightness == Brightness.dark ? palette.accent : seedColor,
-      onPrimary: brightness == Brightness.dark
-          ? palette.accentInk
-          : Colors.white,
-      secondary: palette.positive,
-      error: palette.negative,
-    );
+    final palette = brightness == Brightness.dark
+        ? AppPalette.dark
+        : AppPalette.light;
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: brightness,
+        ).copyWith(
+          surface: palette.surface,
+          onSurface: palette.text,
+          onSurfaceVariant: palette.muted,
+          surfaceTint: Colors.transparent,
+          surfaceContainerLow: palette.surface,
+          surfaceContainer: palette.raised,
+          surfaceContainerHigh: palette.raised,
+          surfaceContainerHighest: palette.line,
+          outline: palette.line,
+          outlineVariant: palette.line,
+          primary: brightness == Brightness.dark ? palette.accent : seedColor,
+          onPrimary: brightness == Brightness.dark
+              ? palette.accentInk
+              : Colors.white,
+          secondary: palette.positive,
+          error: palette.negative,
+        );
 
     final base = ThemeData(
       useMaterial3: true,
@@ -70,27 +72,28 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor:
-            brightness == Brightness.dark ? palette.raised : palette.accent,
+        indicatorColor: brightness == Brightness.dark
+            ? palette.raised
+            : palette.accent,
         // Light theme already reads well; only dark needs explicit states.
         iconTheme: brightness == Brightness.dark
             ? WidgetStateProperty.resolveWith<IconThemeData?>((states) {
-              final selected = states.contains(WidgetState.selected);
-              return IconThemeData(
-                color: selected ? scheme.primary : palette.muted,
-                size: 24,
-              );
-            })
+                final selected = states.contains(WidgetState.selected);
+                return IconThemeData(
+                  color: selected ? scheme.primary : palette.muted,
+                  size: 24,
+                );
+              })
             : null,
         labelTextStyle: brightness == Brightness.dark
             ? WidgetStateProperty.resolveWith<TextStyle?>((states) {
-              final selected = states.contains(WidgetState.selected);
-              return TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? scheme.primary : palette.muted,
-              );
-            })
+                final selected = states.contains(WidgetState.selected);
+                return TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? scheme.primary : palette.muted,
+                );
+              })
             : null,
       ),
       inputDecorationTheme: InputDecorationTheme(

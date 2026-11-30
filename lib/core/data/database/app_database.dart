@@ -31,6 +31,7 @@ class AppDatabase extends _$AppDatabase {
   /// Production code passes the result of `driftDatabase(name: ...)`, tests pass
   /// `NativeDatabase.memory()`.
   AppDatabase(super.executor, {List<DatabaseSeeder> seeders = const []})
+    // ignore: prefer_initializing_formals
     : _seeders = seeders {
     registerInfrastructureFailureMappers();
   }

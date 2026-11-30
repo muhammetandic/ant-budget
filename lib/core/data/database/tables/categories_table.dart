@@ -23,6 +23,6 @@ class Categories extends Table {
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
   /// Direction this category is meant for: expense or income.
-  TextColumn get kind => textEnum<TransactionKind>()
-      .withDefault(const Constant('expense'))();
+  TextColumn get kind =>
+      textEnum<TransactionKind>().withDefault(const Constant('expense'))();
 }

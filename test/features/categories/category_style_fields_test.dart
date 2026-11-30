@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/values/category_icon.dart';
 import 'package:ant_budget/features/categories/presentation/widgets/category_style_fields.dart';
@@ -49,7 +49,10 @@ void main() {
     expect(countKeyed(tester, 'iconChoice_'), 6);
     expect(countKeyed(tester, 'colorChoice_'), 6);
     expect(find.byKey(const ValueKey('iconChoice_health')), findsOneWidget);
-    expect(find.byKey(const ValueKey('iconChoice_entertainment')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('iconChoice_entertainment')),
+      findsNothing,
+    );
 
     await tester.tap(find.byKey(const ValueKey('iconChoice_transport')));
     await tester.tap(find.byKey(const ValueKey('colorChoice_ff2e7d32')));

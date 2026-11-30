@@ -39,7 +39,8 @@ final class AddTransactionUseCase {
         value.kind != draft.kind
             ? Result.failure(
                 const ValidationFailure(
-                  message: 'Choose a category that matches the transaction type.',
+                  message:
+                      'Choose a category that matches the transaction type.',
                   issue: ValidationIssue.categoryKindMismatch,
                   field: 'categoryId',
                 ),

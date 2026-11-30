@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Preview palette shared by every redesigned screen.
 ///
@@ -94,20 +94,19 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     Color? positive,
     Color? negative,
     Color? info,
-  }) =>
-      AppPalette(
-        background: background ?? this.background,
-        surface: surface ?? this.surface,
-        raised: raised ?? this.raised,
-        line: line ?? this.line,
-        text: text ?? this.text,
-        muted: muted ?? this.muted,
-        accent: accent ?? this.accent,
-        accentInk: accentInk ?? this.accentInk,
-        positive: positive ?? this.positive,
-        negative: negative ?? this.negative,
-        info: info ?? this.info,
-      );
+  }) => AppPalette(
+    background: background ?? this.background,
+    surface: surface ?? this.surface,
+    raised: raised ?? this.raised,
+    line: line ?? this.line,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    accent: accent ?? this.accent,
+    accentInk: accentInk ?? this.accentInk,
+    positive: positive ?? this.positive,
+    negative: negative ?? this.negative,
+    info: info ?? this.info,
+  );
 
   @override
   AppPalette lerp(covariant AppPalette? other, double t) {

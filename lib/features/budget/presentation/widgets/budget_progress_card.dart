@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
@@ -18,16 +18,18 @@ class BudgetProgressCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(budgetSummaryProvider(period)).when(
-      loading: () => const Card(
-        child: SizedBox(
-          height: 150,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ),
-      error: (error, _) => Card(child: FailureView(error: error)),
-      data: (summary) => _BudgetContent(summary: summary),
-    );
+    return ref
+        .watch(budgetSummaryProvider(period))
+        .when(
+          loading: () => const Card(
+            child: SizedBox(
+              height: 150,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ),
+          error: (error, _) => Card(child: FailureView(error: error)),
+          data: (summary) => _BudgetContent(summary: summary),
+        );
   }
 }
 

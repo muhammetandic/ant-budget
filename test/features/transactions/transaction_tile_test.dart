@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -59,15 +59,13 @@ void main() {
     expect(title.maxLines, 2);
     expect(title.overflow, TextOverflow.ellipsis);
 
-    final amountLabel =
-        '-${MoneyFormatter.format(amount, languageCode: 'tr')}';
+    final amountLabel = '-${MoneyFormatter.format(amount, languageCode: 'tr')}';
     final dateLabel = DateFormatter.short(date, languageCode: 'tr');
     expect(find.text(dateLabel), findsOneWidget);
 
-    final trailing = find.ancestor(
-      of: find.text(amountLabel),
-      matching: find.byType(Column),
-    ).first;
+    final trailing = find
+        .ancestor(of: find.text(amountLabel), matching: find.byType(Column))
+        .first;
     final trailingTexts = tester
         .widget<Column>(trailing)
         .children

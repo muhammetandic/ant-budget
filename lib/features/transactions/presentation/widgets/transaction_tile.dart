@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -74,7 +74,9 @@ class TransactionTile extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(color: palette.muted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: palette.muted,
+                ),
               ),
             ],
           ),

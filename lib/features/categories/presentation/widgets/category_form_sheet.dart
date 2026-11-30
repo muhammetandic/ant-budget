@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/presentation/widgets/category_form.dart';
 

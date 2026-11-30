@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_mapper.dart';

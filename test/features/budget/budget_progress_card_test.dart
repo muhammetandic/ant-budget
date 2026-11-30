@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/config/app_config.dart';
@@ -28,9 +28,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          budgetSummaryProvider(period).overrideWith(
-            (ref) => Stream.value(summary),
-          ),
+          budgetSummaryProvider(period)
+              .overrideWith((ref) => Stream.value(summary)),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),

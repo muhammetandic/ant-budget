@@ -103,40 +103,37 @@ void main() {
     expect(report.byMerchant.single.share, closeTo(0.7222, 1e-3));
   });
 
-  test(
-    'merges the spellings of one shop and labels it with the newest',
-    () async {
-      repository.groups = [
-        bucket(
-          categoryId: 1,
-          minorUnits: 3000,
-          merchant: 'ŞOK',
-          lastOccurredAt: DateTime(2026, 10, 6),
-        ),
-        bucket(
-          categoryId: 1,
-          minorUnits: 2000,
-          merchant: 'sok market',
-          lastOccurredAt: DateTime(2026, 10, 12),
-        ),
-        bucket(categoryId: 2, minorUnits: 5000, merchant: 'BİM'),
-      ];
+  test('merges the spellings of one shop and labels it with the newest', () async {
+    repository.groups = [
+      bucket(
+        categoryId: 1,
+        minorUnits: 3000,
+        merchant: 'ŞOK',
+        lastOccurredAt: DateTime(2026, 10, 6),
+      ),
+      bucket(
+        categoryId: 1,
+        minorUnits: 2000,
+        merchant: 'sok market',
+        lastOccurredAt: DateTime(2026, 10, 12),
+      ),
+      bucket(categoryId: 2, minorUnits: 5000, merchant: 'BİM'),
+    ];
 
-      final report = await useCase(period).first;
+    final report = await useCase(period).first;
 
-      // 'ŞOK' and 'sok market' are one shop, so the chain keeps both receipts in
-      // one row, while the supermarket stays its own row.
-      expect(report.byMerchant, hasLength(2));
-      expect(report.byMerchant.first.merchant, 'BİM');
-      expect(report.byMerchant.first.amount, const Money(5000, currency));
+    // 'ŞOK' and 'sok market' are one shop, so the chain keeps both receipts in
+    // one row, while the supermarket stays its own row.
+    expect(report.byMerchant, hasLength(2));
+    expect(report.byMerchant.first.merchant, 'BİM');
+    expect(report.byMerchant.first.amount, const Money(5000, currency));
 
-      final chain = report.byMerchant.last;
-      expect(chain.merchant, 'sok market');
-      expect(chain.amount, const Money(5000, currency));
-      expect(chain.transactions, 2);
-      expect(chain.share, closeTo(0.5, 1e-9));
-    },
-  );
+    final chain = report.byMerchant.last;
+    expect(chain.merchant, 'sok market');
+    expect(chain.amount, const Money(5000, currency));
+    expect(chain.transactions, 2);
+    expect(chain.share, closeTo(0.5, 1e-9));
+  });
 
   test(
     'breaks amount ties by category id so the report never reshuffles',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
@@ -148,7 +148,9 @@ class TransactionList extends ConsumerWidget {
       final today = DateTime.now();
       final prefix = switch (entry.key) {
         DateTime(:final year, :final month, :final day)
-            when year == today.year && month == today.month && day == today.day =>
+            when year == today.year &&
+                month == today.month &&
+                day == today.day =>
           l10n.dateToday,
         _ when entry.key == DateTime(today.year, today.month, today.day - 1) =>
           l10n.dateYesterday,
@@ -157,7 +159,8 @@ class TransactionList extends ConsumerWidget {
       final amount = MoneyFormatter.format(total, languageCode: language);
       rows.add(
         _DayHeaderData(
-          label: '${prefix.toUpperCase()} · '
+          label:
+              '${prefix.toUpperCase()} · '
               '${DateFormatter.short(entry.key, languageCode: language).toUpperCase()}',
           total: total.isNegative ? amount : '+$amount',
         ),
@@ -246,17 +249,14 @@ class _DayHeader extends StatelessWidget {
           Expanded(
             child: Text(
               data.label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: palette.muted,
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: palette.muted, fontWeight: FontWeight.w700),
             ),
           ),
           Text(
             data.total,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: palette.muted,
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: palette.muted),
           ),
         ],
       ),

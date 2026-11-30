@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -17,16 +17,18 @@ class TransactionSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(monthlyTotalsProvider(period)).when(
-      loading: () => const Card(
-        child: SizedBox(
-          height: 88,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ),
-      error: (error, _) => Card(child: FailureView(error: error)),
-      data: (totals) => _Summary(totals: totals),
-    );
+    return ref
+        .watch(monthlyTotalsProvider(period))
+        .when(
+          loading: () => const Card(
+            child: SizedBox(
+              height: 88,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ),
+          error: (error, _) => Card(child: FailureView(error: error)),
+          data: (totals) => _Summary(totals: totals),
+        );
   }
 }
 
@@ -39,10 +41,8 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.designPalette;
     final l10n = context.l10n;
-    String format(Money money) => MoneyFormatter.format(
-      money,
-      languageCode: l10n.localeName,
-    );
+    String format(Money money) =>
+        MoneyFormatter.format(money, languageCode: l10n.localeName);
 
     return Card(
       child: Row(
@@ -69,11 +69,8 @@ class _Summary extends StatelessWidget {
     );
   }
 
-  Widget _divider(AppPalette palette) => Container(
-    width: 1,
-    height: 44,
-    color: palette.line,
-  );
+  Widget _divider(AppPalette palette) =>
+      Container(width: 1, height: 44, color: palette.line);
 }
 
 class _SummaryItem extends StatelessWidget {
@@ -101,7 +98,10 @@ class _SummaryItem extends StatelessWidget {
                 Container(
                   width: 7,
                   height: 7,
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -124,8 +124,7 @@ class _SummaryItem extends StatelessWidget {
   TextStyle themeCaption(BuildContext context) =>
       Theme.of(context).textTheme.bodySmall ?? const TextStyle(fontSize: 11);
 
-  TextStyle themeValue(BuildContext context) => Theme.of(context)
-      .textTheme
-      .titleMedium!
-      .copyWith(fontWeight: FontWeight.w700, fontSize: 18);
+  TextStyle themeValue(BuildContext context) =>
+      Theme.of(context).textTheme.titleMedium!
+          .copyWith(fontWeight: FontWeight.w700, fontSize: 18);
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 
 /// Shared shell for every modal create/edit form.
@@ -33,13 +33,8 @@ class FormSheetScaffold extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _FormSheetHeader(title: title, actions: actions),
-          Flexible(
-            child: SingleChildScrollView(child: child),
-          ),
-          if (footer != null) ...[
-            const SizedBox(height: 12),
-            footer!,
-          ],
+          Flexible(child: SingleChildScrollView(child: child)),
+          if (footer != null) ...[const SizedBox(height: 12), footer!],
         ],
       ),
     );
@@ -71,9 +66,7 @@ class _FormSheetHeader extends StatelessWidget {
           ),
           Row(
             children: [
-              Expanded(
-                child: Text(title, style: theme.textTheme.titleLarge),
-              ),
+              Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
               const SizedBox(width: 8),
               for (final action in actions) ...[
                 action,

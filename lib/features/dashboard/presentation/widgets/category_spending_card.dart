@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
@@ -47,9 +47,8 @@ class CategorySpendingCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Text(
                 l10n.budgetCategoryNoneSet,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: palette.muted,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: palette.muted),
               ),
             );
           }

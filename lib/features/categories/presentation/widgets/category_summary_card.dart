@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 
 /// Three-card strip with real category counts by direction.
@@ -51,11 +51,8 @@ class CategorySummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _divider(AppPalette palette) => Container(
-    width: 1,
-    height: 56,
-    color: palette.line,
-  );
+  Widget _divider(AppPalette palette) =>
+      Container(width: 1, height: 56, color: palette.line);
 }
 
 class _Item extends StatelessWidget {

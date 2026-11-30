@@ -89,9 +89,8 @@ enum Currency {
     final escaped = RegExp.escape(symbol);
     // Horizontal spacing only: the `$` at the end of a line must not reach the
     // number on the *next* line through the newline.
-    return RegExp(
-      '$escaped[ \\t]{0,2}\\d|\\d[ \\t]{0,2}$escaped',
-    ).hasMatch(text);
+    return RegExp('$escaped[ \\t]{0,2}\\d|\\d[ \\t]{0,2}$escaped')
+        .hasMatch(text);
   }
 
   static bool _containsWord(String text, String word) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
@@ -70,7 +70,11 @@ class CategoryListTile extends ConsumerWidget {
                     tooltip: canDelete
                         ? l10n.actionDelete
                         : l10n.errorCategoryInUse,
-                    icon: Icon(Icons.delete_outline, size: 18, color: kindColor),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      size: 18,
+                      color: kindColor,
+                    ),
                     style: IconButton.styleFrom(
                       backgroundColor: palette.raised,
                       minimumSize: const Size(32, 32),
