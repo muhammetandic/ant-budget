@@ -1,17 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
+import 'package:ant_budget/core/values/category_icon.dart';
 import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/values/year_month.dart';
+import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 import 'package:ant_budget/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:ant_budget/features/transactions/domain/usecases/add_transaction_usecase.dart';
 import 'package:ant_budget/features/transactions/domain/values/add_transaction_command.dart';
 import 'package:ant_budget/features/transactions/domain/values/monthly_totals.dart';
 import 'package:ant_budget/features/transactions/domain/values/transaction_filter.dart';
+
+import '../categories/fake_category_repository.dart';
 
 /// Hand written fake: proves the use case is testable without a database.
 final class _FakeTransactionRepository implements TransactionRepository {
@@ -53,22 +57,39 @@ final class _FakeTransactionRepository implements TransactionRepository {
 
 void main() {
   late _FakeTransactionRepository repository;
+  late FakeCategoryRepository categories;
   late AddTransactionUseCase useCase;
 
   setUp(() {
     repository = _FakeTransactionRepository();
-    useCase = AddTransactionUseCase(repository);
+    categories = FakeCategoryRepository()
+      ..categoriesById[1] = const Category(
+        id: 1,
+        name: 'Food',
+        icon: CategoryIcon.groceries,
+        colorValue: 0xFF000000,
+        kind: TransactionKind.expense,
+      )
+      ..categoriesById[2] = const Category(
+        id: 2,
+        name: 'Salary',
+        icon: CategoryIcon.salary,
+        colorValue: 0xFF000000,
+        kind: TransactionKind.income,
+      );
+    useCase = AddTransactionUseCase(repository, categories);
   });
 
   AddTransactionCommand command({
     int minorUnits = 1000,
     int categoryId = 1,
     Currency currency = Currency.turkishLira,
+    TransactionKind kind = TransactionKind.expense,
   }) => AddTransactionCommand(
     amount: Money(minorUnits, currency),
     categoryId: categoryId,
     occurredAt: DateTime(2026, 10, 14),
-    kind: TransactionKind.expense,
+    kind: kind,
   );
 
   test('saves a valid command through the repository', () async {
@@ -102,6 +123,22 @@ void main() {
         (failure) => failure.issue,
         'issue',
         ValidationIssue.transactionCurrencyMismatch,
+      ),
+    );
+    expect(repository.saved, isEmpty);
+  });
+
+  test('rejects a category whose kind does not match', () async {
+    final result = await useCase(
+      command(categoryId: 2, kind: TransactionKind.expense),
+    );
+
+    expect(
+      result.failureOrNull,
+      isA<ValidationFailure>().having(
+        (failure) => failure.issue,
+        'issue',
+        ValidationIssue.categoryKindMismatch,
       ),
     );
     expect(repository.saved, isEmpty);

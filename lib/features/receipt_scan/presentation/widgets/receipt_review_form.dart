@@ -169,10 +169,16 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     // A history that failed to load is not worth blocking the review over; the
     // suggestion simply falls back to the shop catalogue.
     if (categories.hasError) return FailureView(error: categories.error!);
+    final expenseCategories = categories.requireValue
+        .where((c) => c.kind == TransactionKind.expense)
+        .toList(growable: false);
     final suggestion = ref.watch(
       suggestedCategoryProvider(widget.receipt.merchantName),
     );
-    return _form(context, categories.requireValue, suggestion);
+    final safeSuggestion = expenseCategories.any((c) => c.id == suggestion)
+        ? suggestion
+        : null;
+    return _form(context, expenseCategories, safeSuggestion);
   }
 
   Widget _form(BuildContext context, List<Category> items, int? suggestion) {

@@ -48,6 +48,22 @@ class CategoryDao {
     return (await query.getSingle()).read(count) == 1;
   }
 
+  /// Loads a category row by [id], or throws [NotFoundFailure].
+  Future<CategoryDto> getById(int id) async {
+    final query = _database.select(_database.categories)
+      ..where((c) => c.id.equals(id))
+      ..limit(1);
+    final row = await query.getSingleOrNull();
+    if (row == null) {
+      throw NotFoundFailure(
+        message: 'That category no longer exists.',
+        entityType: 'Category',
+        entityId: id,
+      );
+    }
+    return row;
+  }
+
   /// Counts the transactions currently referencing [categoryId].
   Future<int> countTransactions(int categoryId) {
     final table = _database.transactions;

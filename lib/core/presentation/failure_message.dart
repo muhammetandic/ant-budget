@@ -40,6 +40,7 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.categoryNameEmpty => l10n.errorCategoryNameEmpty,
       ValidationIssue.categoryNameTooLong => l10n.errorCategoryNameTooLong,
       ValidationIssue.categoryInUse => l10n.errorCategoryInUse,
+      ValidationIssue.categoryKindMismatch => l10n.errorCategoryKindMismatch,
       ValidationIssue.personEmpty => l10n.errorPersonEmpty,
       ValidationIssue.debtCurrencyMismatch => l10n.errorDebtCurrency(
         AppConfig.reportingCurrency.code,

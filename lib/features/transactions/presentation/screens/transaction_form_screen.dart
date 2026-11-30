@@ -172,6 +172,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
 
   Widget _form(BuildContext context, List<Category> items) {
     final palette = context.designPalette;
+    final filteredCategories = items
+        .where((c) => c.kind == _kind || c.id == _categoryId)
+        .toList(growable: false);
     final merchantHistory =
         ref.watch(allTransactionsProvider).asData?.value ?? [];
     final merchants =
@@ -193,8 +196,16 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
             merchantOptions: merchants,
             kind: _kind,
             categoryId: _categoryId,
-            categories: items,
-            onKindChanged: (kind) => setState(() => _kind = kind),
+            categories: filteredCategories,
+            onKindChanged: (kind) => setState(() {
+              _kind = kind;
+              final selected = items
+                  .where((c) => c.id == _categoryId)
+                  .firstOrNull;
+              if (selected != null && selected.kind != kind) {
+                _categoryId = null;
+              }
+            }),
             onCategoryChanged: (id) => setState(() => _categoryId = id),
           ),
           TransactionDateField(

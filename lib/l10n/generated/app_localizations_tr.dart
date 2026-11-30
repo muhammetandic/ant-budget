@@ -561,6 +561,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu kategori işlemlerde kullanıldığı için silinemez.';
 
   @override
+  String get errorCategoryKindMismatch =>
+      'İşlem türüyle eşleşen bir kategori seçin.';
+
+  @override
   String get errorPersonEmpty => 'Bir kişi adı girin.';
 
   @override
@@ -731,6 +735,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsBackupRestoreFailed => 'Geri yükleme başarısız';
+
+  @override
+  String get settingsBackupRestoreFinalizeFailed =>
+      'Yedek geri yüklendi, ancak tamamlanamadı. Lütfen uygulamayı yeniden başlatın.';
 
   @override
   String get settingsBackupDeleteConfirmTitle => 'Yedek silinsin mi?';

@@ -1112,6 +1112,12 @@ abstract class AppLocalizations {
   /// **'This category is used by transactions, so it cannot be deleted.'**
   String get errorCategoryInUse;
 
+  /// No description provided for @errorCategoryKindMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category that matches the transaction type.'**
+  String get errorCategoryKindMismatch;
+
   /// No description provided for @errorPersonEmpty.
   ///
   /// In en, this message translates to:
@@ -1417,6 +1423,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore failed'**
   String get settingsBackupRestoreFailed;
+
+  /// No description provided for @settingsBackupRestoreFinalizeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored, but finalizing failed. Please restart the app.'**
+  String get settingsBackupRestoreFinalizeFailed;
 
   /// No description provided for @settingsBackupDeleteConfirmTitle.
   ///

@@ -23,11 +23,28 @@ final class FakeCategoryRepository implements CategoryRepository {
 
   int saveResult = 7;
 
+  final Map<int, Category> categoriesById = {};
+
   @override
   Stream<List<Category>> watchAll() => Stream.value(const []);
 
   @override
   Stream<Map<int, int>> watchUsageCounts() => Stream.value(usage);
+
+  @override
+  Future<Result<Category, Failure>> getById(int id) async {
+    final category = categoriesById[id];
+    if (category == null) {
+      return Result.failure(
+        NotFoundFailure(
+          message: 'That category no longer exists.',
+          entityType: 'Category',
+          entityId: id,
+        ),
+      );
+    }
+    return Result.success(category);
+  }
 
   @override
   Future<Result<int, Failure>> save(Category category) async {

@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/values/year_month.dart';
+import 'package:ant_budget/features/categories/data/providers/category_data_providers.dart';
 import 'package:ant_budget/features/transactions/data/providers/transaction_data_providers.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 import 'package:ant_budget/features/transactions/domain/usecases/add_transaction_usecase.dart';
@@ -19,12 +20,17 @@ WatchTransactionsUseCase watchTransactionsUseCase(Ref ref) =>
     WatchTransactionsUseCase(ref.watch(transactionRepositoryProvider));
 
 @riverpod
-AddTransactionUseCase addTransactionUseCase(Ref ref) =>
-    AddTransactionUseCase(ref.watch(transactionRepositoryProvider));
+AddTransactionUseCase addTransactionUseCase(Ref ref) => AddTransactionUseCase(
+  ref.watch(transactionRepositoryProvider),
+  ref.watch(categoryRepositoryProvider),
+);
 
 @riverpod
 UpdateTransactionUseCase updateTransactionUseCase(Ref ref) =>
-    UpdateTransactionUseCase(ref.watch(transactionRepositoryProvider));
+    UpdateTransactionUseCase(
+      ref.watch(transactionRepositoryProvider),
+      ref.watch(categoryRepositoryProvider),
+    );
 
 @riverpod
 DeleteTransactionUseCase deleteTransactionUseCase(Ref ref) =>

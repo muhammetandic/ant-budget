@@ -115,9 +115,7 @@ class TransactionFormFields extends StatelessWidget {
               focusNode: focusNode,
               decoration: InputDecoration(labelText: l10n.fieldMerchant),
               onChanged: (value) => merchantController.text = value,
-              validator: (value) => (value?.trim().isEmpty ?? true)
-                  ? l10n.validationEnterMerchant
-                  : null,
+              validator: (_) => null,
             );
           },
           optionsViewBuilder: (context, onSelected, options) => Align(

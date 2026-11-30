@@ -567,6 +567,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This category is used by transactions, so it cannot be deleted.';
 
   @override
+  String get errorCategoryKindMismatch =>
+      'Choose a category that matches the transaction type.';
+
+  @override
   String get errorPersonEmpty => 'Enter a person\'s name.';
 
   @override
@@ -736,6 +740,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBackupRestoreFailed => 'Restore failed';
+
+  @override
+  String get settingsBackupRestoreFinalizeFailed =>
+      'Backup restored, but finalizing failed. Please restart the app.';
 
   @override
   String get settingsBackupDeleteConfirmTitle => 'Delete backup?';

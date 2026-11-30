@@ -1,17 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
+import 'package:ant_budget/core/values/category_icon.dart';
 import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/transaction_source.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/values/year_month.dart';
+import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 import 'package:ant_budget/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:ant_budget/features/transactions/domain/usecases/update_transaction_usecase.dart';
 import 'package:ant_budget/features/transactions/domain/values/monthly_totals.dart';
 import 'package:ant_budget/features/transactions/domain/values/transaction_filter.dart';
+
+import '../categories/fake_category_repository.dart';
 
 /// Hand written fake: an edit must reach storage as a single update call.
 final class _FakeTransactionRepository implements TransactionRepository {
@@ -50,11 +54,27 @@ final class _FakeTransactionRepository implements TransactionRepository {
 
 void main() {
   late _FakeTransactionRepository repository;
+  late FakeCategoryRepository categories;
   late UpdateTransactionUseCase useCase;
 
   setUp(() {
     repository = _FakeTransactionRepository();
-    useCase = UpdateTransactionUseCase(repository);
+    categories = FakeCategoryRepository()
+      ..categoriesById[1] = const Category(
+        id: 1,
+        name: 'Food',
+        icon: CategoryIcon.groceries,
+        colorValue: 0xFF000000,
+        kind: TransactionKind.expense,
+      )
+      ..categoriesById[2] = const Category(
+        id: 2,
+        name: 'Salary',
+        icon: CategoryIcon.salary,
+        colorValue: 0xFF000000,
+        kind: TransactionKind.income,
+      );
+    useCase = UpdateTransactionUseCase(repository, categories);
   });
 
   Transaction transaction({
@@ -145,6 +165,20 @@ void main() {
         (failure) => failure.issue,
         'issue',
         ValidationIssue.transactionCurrencyMismatch,
+      ),
+    );
+    expect(repository.updated, isEmpty);
+  });
+
+  test('rejects a category whose kind does not match', () async {
+    final result = await useCase(transaction(categoryId: 2));
+
+    expect(
+      result.failureOrNull,
+      isA<ValidationFailure>().having(
+        (failure) => failure.issue,
+        'issue',
+        ValidationIssue.categoryKindMismatch,
       ),
     );
     expect(repository.updated, isEmpty);

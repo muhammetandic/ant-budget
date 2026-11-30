@@ -80,6 +80,9 @@ enum ValidationIssue {
   /// A category still has transactions, so deleting it would orphan them.
   categoryInUse,
 
+  /// A transaction's kind does not match the selected category's kind.
+  categoryKindMismatch,
+
   /// A debt or claim was submitted without a person name.
   personEmpty,
 

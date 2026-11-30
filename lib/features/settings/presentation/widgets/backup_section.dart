@@ -144,18 +144,29 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         case RestoreSuccess():
           // Reopen through the provider so migrations run before the rollback
           // copy kept by the backup service is discarded.
-          ref.invalidate(appDatabaseProvider);
-          await ref
-              .read(appDatabaseProvider)
-              .customStatement('PRAGMA integrity_check');
-          await ref.read(confirmBackupRestoreUseCaseProvider)();
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.settingsBackupRestored),
-              backgroundColor: Colors.green,
-            ),
-          );
+          try {
+            ref.invalidate(appDatabaseProvider);
+            await ref
+                .read(appDatabaseProvider)
+                .customSelect('PRAGMA integrity_check')
+                .get();
+            await ref.read(confirmBackupRestoreUseCaseProvider)();
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.settingsBackupRestored),
+                backgroundColor: Colors.green,
+              ),
+            );
+          } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.settingsBackupRestoreFinalizeFailed),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
         case RestoreFailure(:final failure):
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

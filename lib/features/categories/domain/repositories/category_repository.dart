@@ -23,6 +23,9 @@ abstract interface class CategoryRepository {
   /// and re-emits whenever the categories or the transactions change.
   Stream<Map<int, int>> watchUsageCounts();
 
+  /// Loads a category by [id], or fails with [NotFoundFailure] when missing.
+  Future<Result<Category, Failure>> getById(int id);
+
   /// Inserts [category], or updates the stored one when it already carries an
   /// id, and returns the row id.
   Future<Result<int, Failure>> save(Category category);
