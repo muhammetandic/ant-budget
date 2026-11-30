@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
 import 'package:ant_budget/features/categories/presentation/category_label.dart';
 import 'package:ant_budget/features/categories/presentation/providers/category_providers.dart';
@@ -33,22 +34,28 @@ class CategoryBudgetField extends ConsumerWidget {
     return categories.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => FailureView(error: error),
-      data: (items) => DropdownButtonFormField<int>(
-        initialValue: items.any((category) => category.id == value)
-            ? value
-            : null,
-        decoration: InputDecoration(labelText: l10n.fieldCategory),
-        items: [
-          for (final category in items)
-            DropdownMenuItem<int>(
-              value: category.id,
-              child: Text(categoryLabel(l10n, category)),
-            ),
-        ],
-        onChanged: enabled ? onChanged : null,
-        validator: (value) =>
-            value == null ? l10n.validationChooseCategory : null,
-      ),
+      data: (items) {
+        final expenseCategories = items
+            .where((category) => category.kind == TransactionKind.expense)
+            .toList(growable: false);
+        return DropdownButtonFormField<int>(
+          initialValue:
+              expenseCategories.any((category) => category.id == value)
+              ? value
+              : null,
+          decoration: InputDecoration(labelText: l10n.fieldCategory),
+          items: [
+            for (final category in expenseCategories)
+              DropdownMenuItem<int>(
+                value: category.id,
+                child: Text(categoryLabel(l10n, category)),
+              ),
+          ],
+          onChanged: enabled ? onChanged : null,
+          validator: (value) =>
+              value == null ? l10n.validationChooseCategory : null,
+        );
+      },
     );
   }
 }

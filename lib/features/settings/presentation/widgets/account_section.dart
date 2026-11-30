@@ -4,7 +4,7 @@ import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
-import 'package:ant_budget/features/settings/data/providers/settings_providers.dart';
+import 'package:ant_budget/features/settings/presentation/providers/settings_providers.dart';
 
 /// Account section showing Google sign-in status.
 class AccountSection extends ConsumerWidget {

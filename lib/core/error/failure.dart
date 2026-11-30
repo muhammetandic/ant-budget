@@ -71,6 +71,9 @@ enum ValidationIssue {
   /// A budget was entered in a currency other than the reporting one.
   budgetCurrencyMismatch,
 
+  /// A budget was assigned to an income category.
+  budgetCategoryMustBeExpense,
+
   /// A category was submitted without a name.
   categoryNameEmpty,
 

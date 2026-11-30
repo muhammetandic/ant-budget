@@ -1088,6 +1088,12 @@ abstract class AppLocalizations {
   /// **'The monthly budget must be greater than zero.'**
   String get errorBudgetNotPositive;
 
+  /// No description provided for @errorBudgetCategoryMustBeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an expense category for this budget.'**
+  String get errorBudgetCategoryMustBeExpense;
+
   /// No description provided for @errorBudgetCurrency.
   ///
   /// In en, this message translates to:

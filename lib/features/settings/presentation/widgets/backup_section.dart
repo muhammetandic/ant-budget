@@ -4,10 +4,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/panel_card.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
-import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/l10n/generated/app_localizations.dart';
 import 'package:ant_budget/features/settings/domain/repositories/backup_repository.dart';
-import 'package:ant_budget/features/settings/data/providers/settings_providers.dart';
+import 'package:ant_budget/features/settings/presentation/providers/settings_providers.dart';
 import 'package:ant_budget/features/settings/presentation/widgets/backup_file_list.dart';
 
 /// Backup section with create, list, and restore functionality.
@@ -145,12 +144,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           // Reopen through the provider so migrations run before the rollback
           // copy kept by the backup service is discarded.
           try {
-            ref.invalidate(appDatabaseProvider);
-            await ref
-                .read(appDatabaseProvider)
-                .customSelect('PRAGMA integrity_check')
-                .get();
-            await ref.read(confirmBackupRestoreUseCaseProvider)();
+            await finalizeBackupRestore(ref);
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

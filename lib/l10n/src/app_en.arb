@@ -257,6 +257,7 @@
   "errorDateOutOfRange": "Pick a date within this century.",
   "errorBudgetNotPositive": "The monthly budget must be greater than zero.",
   "errorBudgetCurrency": "Budgets are tracked in {code}.",
+  "errorBudgetCategoryMustBeExpense": "Choose an expense category for this budget.",
   "@errorBudgetCurrency": {
     "placeholders": {
       "code": { "type": "String" }

@@ -1,4 +1,5 @@
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/features/settings/data/repositories/backup_repository_impl.dart';
@@ -79,3 +80,13 @@ SignOutFromGoogleUseCase signOutFromGoogleUseCase(Ref ref) =>
 @riverpod
 CheckGoogleSignInStatusUseCase checkGoogleSignInStatusUseCase(Ref ref) =>
     CheckGoogleSignInStatusUseCase(ref.watch(backupRepositoryProvider));
+
+/// Reopens the restored database, runs migrations, then discards its rollback.
+Future<void> finalizeBackupRestore(WidgetRef ref) async {
+  ref.invalidate(appDatabaseProvider);
+  await ref
+      .read(appDatabaseProvider)
+      .customSelect('PRAGMA integrity_check')
+      .get();
+  await ref.read(confirmBackupRestoreUseCaseProvider)();
+}

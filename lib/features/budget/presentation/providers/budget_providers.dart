@@ -8,6 +8,7 @@ import 'package:ant_budget/features/budget/domain/usecases/watch_budget_summary_
 import 'package:ant_budget/features/budget/domain/usecases/watch_category_budgets_usecase.dart';
 import 'package:ant_budget/features/budget/domain/values/budget_summary.dart';
 import 'package:ant_budget/features/budget/domain/values/category_budget_summary.dart';
+import 'package:ant_budget/features/categories/data/providers/category_data_providers.dart';
 import 'package:ant_budget/features/transactions/data/providers/transaction_data_providers.dart';
 
 part 'budget_providers.g.dart';
@@ -23,7 +24,10 @@ WatchBudgetSummaryUseCase watchBudgetSummaryUseCase(Ref ref) =>
 
 @riverpod
 SetCategoryBudgetUseCase setCategoryBudgetUseCase(Ref ref) =>
-    SetCategoryBudgetUseCase(ref.watch(budgetRepositoryProvider));
+    SetCategoryBudgetUseCase(
+      ref.watch(budgetRepositoryProvider),
+      ref.watch(categoryRepositoryProvider),
+    );
 
 @riverpod
 DeleteCategoryBudgetUseCase deleteCategoryBudgetUseCase(Ref ref) =>

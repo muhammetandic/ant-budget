@@ -551,6 +551,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The monthly budget must be greater than zero.';
 
   @override
+  String get errorBudgetCategoryMustBeExpense =>
+      'Choose an expense category for this budget.';
+
+  @override
   String errorBudgetCurrency(String code) {
     return 'Budgets are tracked in $code.';
   }

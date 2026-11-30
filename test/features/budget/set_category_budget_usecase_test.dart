@@ -4,12 +4,17 @@ import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/values/year_month.dart';
+import 'package:ant_budget/core/values/category_icon.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/budget/domain/usecases/set_category_budget_usecase.dart';
+import 'package:ant_budget/features/categories/domain/entities/category.dart';
 
 import 'fake_budget_repository.dart';
+import '../categories/fake_category_repository.dart';
 
 void main() {
   late FakeBudgetRepository repository;
+  late FakeCategoryRepository categories;
   late SetCategoryBudgetUseCase useCase;
 
   final month = YearMonth(2026, 10);
@@ -17,7 +22,15 @@ void main() {
 
   setUp(() {
     repository = FakeBudgetRepository();
-    useCase = SetCategoryBudgetUseCase(repository);
+    categories = FakeCategoryRepository()
+      ..categoriesById[3] = const Category(
+        id: 3,
+        name: 'Food',
+        icon: CategoryIcon.groceries,
+        colorValue: 0,
+        kind: TransactionKind.expense,
+      );
+    useCase = SetCategoryBudgetUseCase(repository, categories);
   });
 
   test('stores a valid limit for the category of the month', () async {

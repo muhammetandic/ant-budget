@@ -197,6 +197,7 @@
   "errorDateOutOfRange": "Bu yüzyıla ait bir tarih seçin.",
   "errorBudgetNotPositive": "Aylık bütçe sıfırdan büyük olmalı.",
   "errorBudgetCurrency": "Bütçeler {code} cinsinden tutulur.",
+  "errorBudgetCategoryMustBeExpense": "Bu bütçe için bir gider kategorisi seçin.",
   "errorCategoryNameEmpty": "Kategoriye bir ad verin.",
   "errorCategoryNameTooLong": "Ad en fazla 60 karakter olabilir.",
   "errorCategoryInUse": "Bu kategori işlemlerde kullanıldığı için silinemez.",

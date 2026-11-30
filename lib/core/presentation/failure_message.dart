@@ -37,6 +37,8 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.budgetCurrencyMismatch => l10n.errorBudgetCurrency(
         AppConfig.reportingCurrency.code,
       ),
+      ValidationIssue.budgetCategoryMustBeExpense =>
+        l10n.errorBudgetCategoryMustBeExpense,
       ValidationIssue.categoryNameEmpty => l10n.errorCategoryNameEmpty,
       ValidationIssue.categoryNameTooLong => l10n.errorCategoryNameTooLong,
       ValidationIssue.categoryInUse => l10n.errorCategoryInUse,
