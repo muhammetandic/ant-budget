@@ -120,7 +120,7 @@ final class AmountCandidateCollector {
         }
 
         // Constraint 3: second token should have 1-2 digits (cents/kuruş)
-        if (nextToken.length < 1 || nextToken.length > 2) {
+        if (nextToken.isEmpty || nextToken.length > 2) {
           result.add(_TokenMatch(current.start, current.end, currentToken));
           i++;
           continue;

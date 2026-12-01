@@ -16,21 +16,17 @@ final class _FakeReportRepository implements ExpenseReportRepository {
 
   /// Arguments of the last subscription, so the wiring itself is asserted.
   YearMonth? lastPeriod;
-  Currency? lastCurrency;
 
   @override
   Stream<List<ExpenseGroup>> watchExpenseGroups({
     required YearMonth period,
-    required Currency currency,
   }) {
     lastPeriod = period;
-    lastCurrency = currency;
     return Stream.value(groups);
   }
 }
 
 void main() {
-  const currency = Currency.turkishLira;
   final period = YearMonth(2026, 10);
 
   late _FakeReportRepository repository;
@@ -38,7 +34,7 @@ void main() {
 
   setUp(() {
     repository = _FakeReportRepository(const []);
-    useCase = WatchExpenseBreakdownUseCase(repository, currency);
+    useCase = WatchExpenseBreakdownUseCase(repository);
   });
 
   /// One bucket of the shape the DAO produces.
@@ -51,20 +47,19 @@ void main() {
   }) => ExpenseGroup(
     categoryId: categoryId,
     merchant: merchant,
-    amount: Money(minorUnits, currency),
+    amount: Money(minorUnits, Currency.only),
     transactions: transactions,
     lastOccurredAt: lastOccurredAt ?? DateTime(2026, 10, 5),
   );
 
   test(
-    'subscribes to the expenses of the month and reporting currency',
+    'subscribes to the expenses of the month',
     () async {
       repository.groups = [bucket(categoryId: 1, minorUnits: 100)];
 
       await useCase(period).first;
 
       expect(repository.lastPeriod, period);
-      expect(repository.lastCurrency, currency);
     },
   );
 
@@ -78,12 +73,12 @@ void main() {
     final report = await useCase(period).first;
 
     expect(report.period, period);
-    expect(report.total, const Money(10000, currency));
+    expect(report.total, const Money(10000, Currency.only));
 
     // The two Groceries buckets collapse into one slice, biggest first.
     expect(report.byCategory, hasLength(2));
     expect(report.byCategory.first.categoryId, 2);
-    expect(report.byCategory.first.amount, const Money(6500, currency));
+    expect(report.byCategory.first.amount, const Money(6500, Currency.only));
     expect(report.byCategory.first.share, closeTo(0.65, 1e-9));
     expect(report.byCategory.last.categoryId, 1);
     expect(report.byCategory.last.transactions, 3);
@@ -126,11 +121,11 @@ void main() {
     // one row, while the supermarket stays its own row.
     expect(report.byMerchant, hasLength(2));
     expect(report.byMerchant.first.merchant, 'BİM');
-    expect(report.byMerchant.first.amount, const Money(5000, currency));
+    expect(report.byMerchant.first.amount, const Money(5000, Currency.only));
 
     final chain = report.byMerchant.last;
     expect(chain.merchant, 'sok market');
-    expect(chain.amount, const Money(5000, currency));
+    expect(chain.amount, const Money(5000, Currency.only));
     expect(chain.transactions, 2);
     expect(chain.share, closeTo(0.5, 1e-9));
   });
@@ -153,7 +148,7 @@ void main() {
     final report = await useCase(period).first;
 
     expect(report.isEmpty, isTrue);
-    expect(report.total, const Money(0, currency));
+    expect(report.total, const Money(0, Currency.only));
     expect(report.byCategory, isEmpty);
     expect(report.byMerchant, isEmpty);
   });

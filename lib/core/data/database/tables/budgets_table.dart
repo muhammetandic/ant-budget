@@ -5,6 +5,9 @@ import 'package:ant_budget/core/values/currency.dart';
 ///
 /// One row per civil month: the unique key on `(year, month)` lets the database
 /// enforce the invariant instead of the domain having to check for duplicates.
+///
+/// All amounts are in TRY. The [currency] column is kept for backwards
+/// compatibility and defaults to TRY.
 @DataClassName('BudgetDto')
 class Budgets extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -16,7 +19,9 @@ class Budgets extends Table {
 
   IntColumn get limitMinorUnits => integer()();
 
-  TextColumn get currency => textEnum<Currency>()();
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
+  TextColumn get currency => textEnum<Currency>()
+      .withDefault(const Constant('TRY'))();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [

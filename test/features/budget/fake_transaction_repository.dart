@@ -1,6 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
-import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/core/values/year_month.dart';
@@ -20,16 +19,12 @@ final class FakeTransactionRepository implements TransactionRepository {
       Stream.value(const []);
 
   @override
-  Stream<MonthlyTotals> watchMonthlyTotals(
-    YearMonth period,
-    Currency currency,
-  ) => Stream.value(MonthlyTotals.empty(period, currency));
+  Stream<MonthlyTotals> watchMonthlyTotals(YearMonth period) =>
+      Stream.value(MonthlyTotals.empty(period));
 
   @override
-  Stream<Map<int, Money>> watchExpenseTotalsByCategory(
-    YearMonth period,
-    Currency currency,
-  ) => Stream.value(expenseTotals);
+  Stream<Map<int, Money>> watchExpenseTotalsByCategory(YearMonth period) =>
+      Stream.value(expenseTotals);
 
   @override
   Future<Result<int, Failure>> save(Transaction transaction) async =>

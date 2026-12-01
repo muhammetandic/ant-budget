@@ -1,6 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
-import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/features/receipt_scan/domain/parsing/ascii_folding.dart';
 import 'package:ant_budget/features/receipt_scan/domain/parsing/merchant_keywords.dart';
 import 'package:ant_budget/features/receipt_scan/domain/parsing/ocr_parse_input.dart';
@@ -96,6 +95,13 @@ final class MerchantParserStrategy implements OcrParsingStrategy<String?> {
     return uppercase * 2 >= letters.length;
   }
 
+  /// Whether the TRY symbol `₺` touches a number in [text].
+  static bool _trySymbolTouchesNumber(String text) {
+    const symbol = '₺';
+    final escaped = RegExp.escape(symbol);
+    return RegExp('$escaped[ \\t]{0,2}\\d|\\d[ \\t]{0,2}$escaped').hasMatch(text);
+  }
+
   String? _selectCandidate(String line) {
     final trimmed = line.trim();
     if (trimmed.length < 3 || trimmed.length > maxNameLength) return null;
@@ -105,10 +111,10 @@ final class MerchantParserStrategy implements OcrParsingStrategy<String?> {
       return null;
     }
     if (lowercase.contains('@') || lowercase.contains('http')) return null;
-    // A symbol really carrying a price disqualifies the line, but OCR also
-    // prints `$` where the receipt says `Ş` (`SSUK MARKETLER TỈC.A.$`), so only
-    // a symbol touching a number counts.
-    if (Currency.hasMoneySymbol(trimmed)) return null;
+    // The TRY symbol `₺` touching a number disqualifies the line.
+    // OCR also prints `$` where the receipt says `Ş` (`SSUK MARKETLER TỈC.A.$`),
+    // so we only check for the TRY symbol touching a number.
+    if (_trySymbolTouchesNumber(trimmed)) return null;
     if (_dateLikePattern.hasMatch(trimmed)) return null;
 
     final letters = trimmed.replaceAll(_lettersOnlyPattern, '');

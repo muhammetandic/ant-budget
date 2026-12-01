@@ -256,31 +256,13 @@
   "errorDescriptionTooLong": "The description is too long.",
   "errorDateOutOfRange": "Pick a date within this century.",
   "errorBudgetNotPositive": "The monthly budget must be greater than zero.",
-  "errorBudgetCurrency": "Budgets are tracked in {code}.",
   "errorBudgetCategoryMustBeExpense": "Choose an expense category for this budget.",
-  "@errorBudgetCurrency": {
-    "placeholders": {
-      "code": { "type": "String" }
-    }
-  },
   "errorCategoryNameEmpty": "Give the category a name.",
   "errorCategoryNameTooLong": "The name can be at most 60 characters.",
   "errorCategoryInUse": "This category is used by transactions, so it cannot be deleted.",
   "errorCategoryKindMismatch": "Choose a category that matches the transaction type.",
   "errorPersonEmpty": "Enter a person's name.",
   "errorDebtNotFound": "That debt entry no longer exists.",
-  "errorDebtCurrency": "Debts are tracked in {code}.",
-  "@errorDebtCurrency": {
-    "placeholders": {
-      "code": { "type": "String" }
-    }
-  },
-  "errorTransactionCurrency": "Transactions are tracked in {code}.",
-  "@errorTransactionCurrency": {
-    "placeholders": {
-      "code": { "type": "String" }
-    }
-  },
   "errorReceiptCurrency":
       "Receipts in {code} are not supported. Enter the amount in {reportingCode}.",
   "@errorReceiptCurrency": {

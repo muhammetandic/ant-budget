@@ -196,7 +196,6 @@
   "errorDescriptionTooLong": "Açıklama çok uzun.",
   "errorDateOutOfRange": "Bu yüzyıla ait bir tarih seçin.",
   "errorBudgetNotPositive": "Aylık bütçe sıfırdan büyük olmalı.",
-  "errorBudgetCurrency": "Bütçeler {code} cinsinden tutulur.",
   "errorBudgetCategoryMustBeExpense": "Bu bütçe için bir gider kategorisi seçin.",
   "errorCategoryNameEmpty": "Kategoriye bir ad verin.",
   "errorCategoryNameTooLong": "Ad en fazla 60 karakter olabilir.",
@@ -204,18 +203,6 @@
   "errorCategoryKindMismatch": "İşlem türüyle eşleşen bir kategori seçin.",
   "errorPersonEmpty": "Bir kişi adı girin.",
   "errorDebtNotFound": "Bu borç kaydı artık mevcut değil.",
-  "errorDebtCurrency": "Borçlar {code} cinsinden tutulur.",
-  "@errorDebtCurrency": {
-    "placeholders": {
-      "code": { "type": "String" }
-    }
-  },
-  "errorTransactionCurrency": "İşlemler {code} cinsinden tutulur.",
-  "@errorTransactionCurrency": {
-    "placeholders": {
-      "code": { "type": "String" }
-    }
-  },
   "errorReceiptCurrency":
       "{code} cinsinden fişler desteklenmiyor. Tutarı {reportingCode} cinsinden girin.",
   "@errorReceiptCurrency": {

@@ -26,16 +26,12 @@ final class _FakeTransactionRepository implements TransactionRepository {
       Stream.value(const []);
 
   @override
-  Stream<MonthlyTotals> watchMonthlyTotals(
-    YearMonth period,
-    Currency currency,
-  ) => Stream.value(MonthlyTotals.empty(period, currency));
+  Stream<MonthlyTotals> watchMonthlyTotals(YearMonth period) =>
+      Stream.value(MonthlyTotals.empty(period));
 
   @override
-  Stream<Map<int, Money>> watchExpenseTotalsByCategory(
-    YearMonth period,
-    Currency currency,
-  ) => Stream.value(const <int, Money>{});
+  Stream<Map<int, Money>> watchExpenseTotalsByCategory(YearMonth period) =>
+      Stream.value(const <int, Money>{});
 
   @override
   Future<Result<int, Failure>> save(Transaction transaction) async =>
@@ -82,10 +78,9 @@ void main() {
     int minorUnits = 1000,
     int categoryId = 1,
     String description = 'Coffee',
-    Currency currency = Currency.turkishLira,
   }) => Transaction(
     id: id,
-    amount: Money(minorUnits, currency),
+    amount: Money(minorUnits, Currency.only),
     categoryId: categoryId,
     occurredAt: DateTime(2026, 10, 14),
     kind: TransactionKind.expense,
@@ -112,7 +107,7 @@ void main() {
     await useCase(
       Transaction(
         id: 7,
-        amount: Money(1000, Currency.turkishLira),
+        amount: Money(1000, Currency.only),
         categoryId: 1,
         occurredAt: DateTime(2026, 10, 14),
         kind: TransactionKind.expense,
@@ -154,14 +149,6 @@ void main() {
 
     expect(result.failureOrNull, isA<ValidationFailure>());
     expect(repository.updated, isEmpty);
-  });
-
-  test('accepts a foreign currency and updates with original currency', () async {
-    final result = await useCase(transaction(currency: Currency.usDollar));
-
-    expect(result.isOk, isTrue);
-    expect(repository.updated, hasLength(1));
-    expect(repository.updated.first.amount.currency, Currency.usDollar);
   });
 
   test('rejects a category whose kind does not match', () async {

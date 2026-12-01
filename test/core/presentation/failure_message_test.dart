@@ -21,13 +21,7 @@ void main() {
       expect(failureMessageFor(tr, failure), 'Sıfırdan büyük bir tutar girin.');
     });
 
-    test('keeps the reporting currency in the budget currency message', () {
-      const failure = ValidationFailure(
-        message: 'Budgets are tracked in TRY.',
-        issue: ValidationIssue.budgetCurrencyMismatch,
-      );
-      expect(failureMessageFor(tr, failure), 'Bütçeler TRY cinsinden tutulur.');
-    });
+    
 
     test('translates a missing transaction', () {
       const failure = NotFoundFailure(

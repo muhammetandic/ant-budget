@@ -5,14 +5,19 @@ import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/transaction_source.dart';
 
 /// Drift table storing every recorded transaction.
+///
+/// All amounts are in TRY. The [currency] column is kept for backwards
+/// compatibility with existing databases and defaults to TRY.
 @DataClassName('TransactionDto')
 class Transactions extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// Amount in minor units (kuruş/cents), matching the `Money` value object.
+  /// Amount in minor units (kuruş), matching the `Money` value object.
   IntColumn get amountMinorUnits => integer()();
 
-  TextColumn get currency => textEnum<Currency>()();
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
+  TextColumn get currency => textEnum<Currency>()
+      .withDefault(const Constant('TRY'))();
 
   TextColumn get kind => textEnum<TransactionKind>()();
 

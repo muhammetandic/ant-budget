@@ -23,19 +23,14 @@ final class WatchCategoryBudgetsUseCase {
   const WatchCategoryBudgetsUseCase(
     this._budgetRepository,
     this._transactionRepository,
-    this._currency,
   );
 
   final BudgetRepository _budgetRepository;
   final TransactionRepository _transactionRepository;
-  final Currency _currency;
 
   Stream<List<CategoryBudgetSummary>> call(YearMonth period) {
     final budgets = _budgetRepository.watchCategoryBudgets(period);
-    final totals = _transactionRepository.watchExpenseTotalsByCategory(
-      period,
-      _currency,
-    );
+    final totals = _transactionRepository.watchExpenseTotalsByCategory(period);
 
     return budgets.combineLatest(
       totals,
@@ -45,7 +40,7 @@ final class WatchCategoryBudgetsUseCase {
             period: period,
             categoryId: budget.categoryId,
             progress: BudgetProgress(
-              spent: totals[budget.categoryId] ?? Money.zero(_currency),
+              spent: totals[budget.categoryId] ?? Money.zero(Currency.only),
               limit: budget.limit,
             ),
           ),

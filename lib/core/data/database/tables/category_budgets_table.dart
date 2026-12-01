@@ -6,7 +6,10 @@ import 'package:ant_budget/core/values/currency.dart';
 ///
 /// The unique key on `(year, month, categoryId)` is the domain rule "one budget
 /// per category per month" enforced by the database rather than by code, and it
-/// is also the conflict target every write upserts against.
+/// is also the conflict target every writes upserts against.
+///
+/// All amounts are in TRY. The [currency] column is kept for backwards
+/// compatibility and defaults to TRY.
 @DataClassName('CategoryBudgetDto')
 class CategoryBudgets extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -26,7 +29,9 @@ class CategoryBudgets extends Table {
 
   IntColumn get limitMinorUnits => integer()();
 
-  TextColumn get currency => textEnum<Currency>()();
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
+  TextColumn get currency => textEnum<Currency>()
+      .withDefault(const Constant('TRY'))();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [

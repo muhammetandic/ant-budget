@@ -1,6 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
-import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/unit.dart';
@@ -34,26 +33,20 @@ final class TransactionRepositoryImpl implements TransactionRepository {
       );
 
   @override
-  Stream<MonthlyTotals> watchMonthlyTotals(
-    YearMonth period,
-    Currency currency,
-  ) {
+  Stream<MonthlyTotals> watchMonthlyTotals(YearMonth period) {
     final expenses = _dao.watchTotal(
       period: period,
       kind: TransactionKind.expense,
-      currency: currency,
     );
     final income = _dao.watchTotal(
       period: period,
       kind: TransactionKind.income,
-      currency: currency,
     );
 
     return expenses.combineLatest(
       income,
       (expenseTotal, incomeTotal) => MonthlyTotals(
         period: period,
-        currency: currency,
         expenses: expenseTotal,
         income: incomeTotal,
       ),
@@ -61,14 +54,11 @@ final class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
-  Stream<Map<int, Money>> watchExpenseTotalsByCategory(
-    YearMonth period,
-    Currency currency,
-  ) => _dao.watchTotalsByCategory(
-    period: period,
-    kind: TransactionKind.expense,
-    currency: currency,
-  );
+  Stream<Map<int, Money>> watchExpenseTotalsByCategory(YearMonth period) =>
+      _dao.watchTotalsByCategory(
+        period: period,
+        kind: TransactionKind.expense,
+      );
 
   @override
   Future<Result<int, Failure>> save(Transaction transaction) =>

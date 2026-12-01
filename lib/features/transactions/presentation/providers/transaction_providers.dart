@@ -1,5 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/categories/data/providers/category_data_providers.dart';
 import 'package:ant_budget/features/transactions/data/providers/transaction_data_providers.dart';
@@ -38,10 +37,7 @@ DeleteTransactionUseCase deleteTransactionUseCase(Ref ref) =>
 
 @riverpod
 WatchMonthlyTotalsUseCase watchMonthlyTotalsUseCase(Ref ref) =>
-    WatchMonthlyTotalsUseCase(
-      ref.watch(transactionRepositoryProvider),
-      AppConfig.reportingCurrency,
-    );
+    WatchMonthlyTotalsUseCase(ref.watch(transactionRepositoryProvider));
 
 /// The month the dashboard and the transaction list are currently showing.
 ///

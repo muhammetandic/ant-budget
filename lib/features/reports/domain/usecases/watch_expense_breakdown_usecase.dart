@@ -14,23 +14,20 @@ import 'package:ant_budget/features/reports/domain/values/expense_slice.dart';
 /// the month's expenses — is decided here, so it stays testable without a
 /// database.
 final class WatchExpenseBreakdownUseCase {
-  WatchExpenseBreakdownUseCase(this._repository, this._currency);
+  WatchExpenseBreakdownUseCase(this._repository);
 
   final ExpenseReportRepository _repository;
 
-  /// Currency the report is restricted to and expressed in.
-  final Currency _currency;
-
   /// Emits the breakdown of [period] and re-emits whenever a write changes it.
   Stream<ExpenseBreakdown> call(YearMonth period) => _repository
-      .watchExpenseGroups(period: period, currency: _currency)
+      .watchExpenseGroups(period: period)
       .map((groups) => _breakdown(period, groups));
 
   /// Folds the grouped rows into the two dimensions of the report.
   ExpenseBreakdown _breakdown(YearMonth period, List<ExpenseGroup> groups) {
     final categories = <int, _Bucket>{};
     final shops = <String, _ShopBucket>{};
-    var total = Money.zero(_currency);
+    var total = Money.zero(Currency.only);
 
     for (final group in groups) {
       total = total + group.amount;
@@ -84,7 +81,7 @@ final class WatchExpenseBreakdownUseCase {
 
     return ExpenseBreakdown(
       period: period,
-      currency: _currency,
+      currency: Currency.only,
       total: total,
       byCategory: byCategory,
       byMerchant: byMerchant,

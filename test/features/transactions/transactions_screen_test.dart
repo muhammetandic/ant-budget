@@ -19,10 +19,9 @@ void main() {
     tester,
   ) async {
     final month = YearMonth.current();
-    final currency = Currency.turkishLira;
     final transaction = Transaction(
       id: 1,
-      amount: Money(12050, currency),
+      amount: Money(12050, Currency.only),
       categoryId: 1,
       occurredAt: DateTime(month.year, month.month, 12),
       kind: TransactionKind.expense,
@@ -30,9 +29,8 @@ void main() {
     );
     final totals = MonthlyTotals(
       period: month,
-      currency: currency,
       expenses: transaction.amount,
-      income: Money.zero(currency),
+      income: Money.zero(Currency.only),
     );
 
     await tester.pumpWidget(

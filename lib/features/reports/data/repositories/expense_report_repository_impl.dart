@@ -1,4 +1,3 @@
-import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/reports/data/datasources/report_dao.dart';
 import 'package:ant_budget/features/reports/domain/repositories/expense_report_repository.dart';
@@ -16,6 +15,5 @@ final class ExpenseReportRepositoryImpl implements ExpenseReportRepository {
   @override
   Stream<List<ExpenseGroup>> watchExpenseGroups({
     required YearMonth period,
-    required Currency currency,
-  }) => _dao.watchExpenseGroups(period: period, currency: currency);
+  }) => _dao.watchExpenseGroups(period: period);
 }

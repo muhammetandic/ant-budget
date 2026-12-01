@@ -22,8 +22,7 @@ abstract final class TransactionRules {
         field: 'amount',
       );
     }
-    // Multi-currency is supported: transactions can be recorded in any currency.
-    // Reports and budgets filter by the reporting currency.
+    // All transactions are in TRY. No multi-currency support.
     if (transaction.categoryId <= 0) {
       return const ValidationFailure(
         message: 'Choose a category for this transaction.',

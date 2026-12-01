@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
@@ -11,6 +10,7 @@ import 'package:ant_budget/core/presentation/secondary_app_bar.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
@@ -86,7 +86,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final amount = AmountInputParser.tryParse(
       _amountController.text,
-      currency: AppConfig.reportingCurrency,
+      currency: Currency.only,
     );
     final categoryId = _categoryId;
     if (amount == null || categoryId == null) {

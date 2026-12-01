@@ -1,5 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/reports/data/providers/report_data_providers.dart';
 import 'package:ant_budget/features/reports/domain/usecases/watch_expense_breakdown_usecase.dart';
@@ -10,10 +9,7 @@ part 'report_providers.g.dart';
 /// Use case provider: the UI asks for *behaviour*, never for the repository.
 @riverpod
 WatchExpenseBreakdownUseCase watchExpenseBreakdownUseCase(Ref ref) =>
-    WatchExpenseBreakdownUseCase(
-      ref.watch(expenseReportRepositoryProvider),
-      AppConfig.reportingCurrency,
-    );
+    WatchExpenseBreakdownUseCase(ref.watch(expenseReportRepositoryProvider));
 
 /// Category and shop report of [period], reactively and auto-disposed per month.
 ///

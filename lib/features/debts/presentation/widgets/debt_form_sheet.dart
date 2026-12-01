@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/presentation/choice_switch.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/form_sheet_scaffold.dart';
@@ -9,6 +8,7 @@ import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/debt_type.dart';
 import 'package:ant_budget/features/debts/domain/entities/debt_entry.dart';
 import 'package:ant_budget/features/debts/presentation/providers/debt_providers.dart';
@@ -51,7 +51,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
       text: entry != null
           ? MoneyFormatter.formatMinorUnits(
               entry.amount.minorUnits,
-              entry.amount.currency,
+              Currency.only,
             )
           : '',
     );
@@ -83,7 +83,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
     final person = _personController.text.trim();
     final amount = AmountInputParser.tryParse(
       _amountController.text,
-      currency: AppConfig.reportingCurrency,
+      currency: Currency.only,
     );
 
     if (person.isEmpty) {
@@ -222,9 +222,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
           TextField(
             controller: _amountController,
             decoration: InputDecoration(
-              labelText: l10n.fieldAmountWithSymbol(
-                AppConfig.reportingCurrency.symbol,
-              ),
+              labelText: l10n.fieldAmountWithSymbol(Currency.only.symbol),
               prefixIcon: const Icon(Icons.attach_money),
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),

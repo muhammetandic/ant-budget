@@ -31,7 +31,7 @@ PARA USTU           43,95
 FIS NO: 12345678
 ''');
 
-    expect(money, const Money(5605, Currency.turkishLira));
+    expect(money, const Money(5605, Currency.only));
   });
 
   test('ignores a discount line that also contains the word "tutar"', () {
@@ -44,7 +44,7 @@ GENEL TOPLAM           40,95
 KART                   40,95
 ''');
 
-    expect(money, const Money(4095, Currency.turkishLira));
+    expect(money, const Money(4095, Currency.only));
   });
 
   test('reads the amount when the total label sits on its own line', () {
@@ -55,7 +55,7 @@ TOPLAM
 56,05 TL
 ''');
 
-    expect(money, const Money(5605, Currency.turkishLira));
+    expect(money, const Money(5605, Currency.only));
   });
 
   test('treats a spaced percentage as a rate, not a price', () {
@@ -65,7 +65,7 @@ KDV % 20             18,66
 TOPLAM              112,00
 ''');
 
-    expect(money, const Money(11200, Currency.turkishLira));
+    expect(money, const Money(11200, Currency.only));
   });
 
   test('falls back to the largest clean amount when nothing is labelled', () {
@@ -79,7 +79,7 @@ FIS NO 7712345
 ''');
 
     // 140,00 (tendered) beats the 75,00 line item; the receipt id is ignored.
-    expect(money, const Money(14000, Currency.turkishLira));
+    expect(money, const Money(14000, Currency.only));
   });
 
   test('never mistakes a receipt or terminal id for the total', () {
@@ -91,16 +91,16 @@ ARSIV NO 44120333
 Z NO 89  TERM 00321
 ''');
 
-    expect(money, const Money(4800, Currency.turkishLira));
+    expect(money, const Money(4800, Currency.only));
   });
 
-  test('handles thousands separators and detects the currency', () {
+  test('handles thousands separators', () {
     final money = amountOf('''
 ELEKTRONIK MAGAZA
 TOPLAM 1.234,56 ₺
 ''');
 
-    expect(money, const Money(123456, Currency.turkishLira));
+    expect(money, const Money(123456, Currency.only));
   });
 
   test('does not read a \$ that is really a misread Ş as dollars', () {
@@ -109,15 +109,6 @@ SSUK MARKETLER TỈC.A.\$
 TOPLAM 293,90
 ''');
 
-    expect(money, const Money(29390, Currency.turkishLira));
-  });
-
-  test('detects a foreign currency instead of the default', () {
-    final money = amountOf('''
-NEW YORK BAGEL SHOP
-TOTAL 15.79 USD
-''');
-
-    expect(money, const Money(1579, Currency.usDollar));
+    expect(money, const Money(29390, Currency.only));
   });
 }

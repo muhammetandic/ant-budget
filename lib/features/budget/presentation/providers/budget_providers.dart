@@ -1,5 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/budget/data/providers/budget_data_providers.dart';
 import 'package:ant_budget/features/budget/domain/usecases/delete_category_budget_usecase.dart';
@@ -19,7 +18,6 @@ WatchBudgetSummaryUseCase watchBudgetSummaryUseCase(Ref ref) =>
     WatchBudgetSummaryUseCase(
       ref.watch(budgetRepositoryProvider),
       ref.watch(transactionRepositoryProvider),
-      AppConfig.reportingCurrency,
     );
 
 @riverpod
@@ -38,7 +36,6 @@ WatchCategoryBudgetsUseCase watchCategoryBudgetsUseCase(Ref ref) =>
     WatchCategoryBudgetsUseCase(
       ref.watch(budgetRepositoryProvider),
       ref.watch(transactionRepositoryProvider),
-      AppConfig.reportingCurrency,
     );
 
 /// The budget health of [period], with its limit summed from category budgets.

@@ -18,7 +18,7 @@ class ReportDao {
 
   final AppDatabase _database;
 
-  /// Sums the expenses of [period] per (category, merchant), in [currency].
+  /// Sums the expenses of [period] per (category, merchant).
   ///
   /// SQLite does the grouping, the summing and the counting; only the resulting
   /// buckets travel into the domain. [ExpenseGroup.lastOccurredAt] is the newest
@@ -26,7 +26,6 @@ class ReportDao {
   /// the spelling the user has seen most recently.
   Stream<List<ExpenseGroup>> watchExpenseGroups({
     required YearMonth period,
-    required Currency currency,
   }) {
     final table = _database.transactions;
     final categoryId = table.categoryId;
@@ -40,8 +39,7 @@ class ReportDao {
       ..where(
         table.occurredAt.isBiggerOrEqualValue(period.start) &
             table.occurredAt.isSmallerThanValue(period.endExclusive) &
-            table.kind.equalsValue(TransactionKind.expense) &
-            table.currency.equalsValue(currency),
+            table.kind.equalsValue(TransactionKind.expense),
       )
       ..groupBy([categoryId, merchant]);
 
@@ -53,7 +51,7 @@ class ReportDao {
               ExpenseGroup(
                 categoryId: row.read(categoryId)!,
                 merchant: row.read(merchant),
-                amount: Money(row.read(amount) ?? 0, currency),
+                amount: Money(row.read(amount) ?? 0, Currency.only),
                 transactions: row.read(count) ?? 0,
                 lastOccurredAt: row.read(lastSeen) ?? period.start,
               ),

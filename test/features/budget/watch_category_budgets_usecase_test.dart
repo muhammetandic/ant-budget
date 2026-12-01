@@ -15,7 +15,7 @@ void main() {
   late WatchCategoryBudgetsUseCase useCase;
 
   final month = YearMonth(2026, 10);
-  Money money(int minorUnits) => Money(minorUnits, Currency.turkishLira);
+  Money money(int minorUnits) => Money(minorUnits, Currency.only);
 
   setUp(() {
     budgets = FakeBudgetRepository();
@@ -23,7 +23,6 @@ void main() {
     useCase = WatchCategoryBudgetsUseCase(
       budgets,
       transactions,
-      Currency.turkishLira,
     );
   });
 

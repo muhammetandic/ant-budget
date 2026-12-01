@@ -4,30 +4,23 @@ import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 
-/// Aggregated income and expenses of one month, in a single [currency].
-///
-/// Produced by the database with a `SUM` aggregate, so the domain never has to
-/// iterate over a list of transactions to compute a report.
+/// Aggregated income and expenses of one month. All amounts are in TRY.
 @immutable
 final class MonthlyTotals extends Equatable {
   const MonthlyTotals({
     required this.period,
-    required this.currency,
     required this.expenses,
     required this.income,
   });
 
   /// A month without any transaction.
-  factory MonthlyTotals.empty(YearMonth period, Currency currency) =>
-      MonthlyTotals(
-        period: period,
-        currency: currency,
-        expenses: Money.zero(currency),
-        income: Money.zero(currency),
-      );
+  factory MonthlyTotals.empty(YearMonth period) => MonthlyTotals(
+    period: period,
+    expenses: Money.zero(Currency.only),
+    income: Money.zero(Currency.only),
+  );
 
   final YearMonth period;
-  final Currency currency;
   final Money expenses;
   final Money income;
 
@@ -35,5 +28,5 @@ final class MonthlyTotals extends Equatable {
   Money get balance => income - expenses;
 
   @override
-  List<Object?> get props => [period, currency, expenses, income];
+  List<Object?> get props => [period, expenses, income];
 }

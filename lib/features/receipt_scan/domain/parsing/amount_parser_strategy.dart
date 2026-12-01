@@ -1,4 +1,3 @@
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/values/currency.dart';
@@ -24,12 +23,7 @@ import 'package:ant_budget/features/receipt_scan/domain/parsing/ocr_parsing_stra
 /// (`8718`): Turkish receipts always print the total with decimals, while the
 /// unadorned integers are store numbers, item counts and addresses.
 final class AmountParserStrategy implements OcrParsingStrategy<Money> {
-  const AmountParserStrategy({
-    this.defaultCurrency = AppConfig.reportingCurrency,
-  });
-
-  /// Used when the receipt does not mention a currency at all.
-  final Currency defaultCurrency;
+  const AmountParserStrategy();
 
   @override
   Result<Money, ParseFailure> parse(OcrParseInput input) {
@@ -41,13 +35,8 @@ final class AmountParserStrategy implements OcrParsingStrategy<Money> {
     }
 
     final best = _pickBest(candidates);
-    final bestLine = input.lines[best.lineIndex];
-    final currency =
-        Currency.detectIn(bestLine) ??
-        Currency.detectIn(input.lowercaseText) ??
-        defaultCurrency;
-
-    return Result.ok(Money(best.minorUnits, currency));
+    // All amounts are in TRY; no currency detection needed.
+    return Result.ok(Money(best.minorUnits, Currency.only));
   }
 
   AmountCandidate _pickBest(List<AmountCandidate> candidates) {

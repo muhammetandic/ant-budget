@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/theme/app_theme.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/budget/domain/values/budget_summary.dart';
@@ -15,12 +15,11 @@ import 'package:ant_budget/l10n/l10n.dart';
 void main() {
   testWidgets('budget overview fits a phone-width card', (tester) async {
     final period = const YearMonth(2026, 11);
-    final currency = AppConfig.reportingCurrency;
     final summary = BudgetSummary(
       period: period,
-      spent: Money(2048050, currency),
-      income: Money(4280000, currency),
-      limit: Money(3200000, currency),
+      spent: Money(2048050, Currency.only),
+      income: Money(4280000, Currency.only),
+      limit: Money(3200000, Currency.only),
     );
 
     await tester.binding.setSurfaceSize(const Size(360, 640));

@@ -68,9 +68,6 @@ enum ValidationIssue {
   /// A budget limit was zero or negative.
   budgetNotPositive,
 
-  /// A budget was entered in a currency other than the reporting one.
-  budgetCurrencyMismatch,
-
   /// A budget was assigned to an income category.
   budgetCategoryMustBeExpense,
 
@@ -88,12 +85,6 @@ enum ValidationIssue {
 
   /// A debt or claim was submitted without a person name.
   personEmpty,
-
-  /// A debt or claim was submitted in a currency other than the reporting one.
-  debtCurrencyMismatch,
-
-  /// A transaction was submitted in a currency other than the reporting one.
-  transactionCurrencyMismatch,
 }
 
 /// A requested entity does not exist (or no longer exists).

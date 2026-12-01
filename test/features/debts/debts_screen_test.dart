@@ -2,10 +2,10 @@ import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/features/debts/presentation/screens/debts_screen.dart';
 import 'package:ant_budget/features/debts/presentation/widgets/debt_form_sheet.dart';
@@ -94,7 +94,7 @@ void main() {
     expect(find.widgetWithText(DebtListTile, 'John Doe'), findsOneWidget);
 
     final amountLabel =
-        '+${MoneyFormatter.format(Money(15000, AppConfig.reportingCurrency), languageCode: 'en')}';
+        '+${MoneyFormatter.format(Money(15000, Currency.only), languageCode: 'en')}';
     final amount = find.text(amountLabel);
     expect(amount, findsOneWidget);
     final tile = tester.getRect(find.byType(DebtListTile).first);

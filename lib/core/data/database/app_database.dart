@@ -25,6 +25,7 @@ class AppDatabase extends _$AppDatabase {
   static const categoryBudgetSchemaVersion = 2;
   static const debtSchemaVersion = 3;
   static const categoryKindSchemaVersion = 4;
+  static const currencyOnlySchemaVersion = 5;
 
   /// Creates the database on top of [executor].
   ///
@@ -43,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> close() => _closeFuture ??= super.close();
 
   @override
-  int get schemaVersion => categoryKindSchemaVersion;
+  int get schemaVersion => currencyOnlySchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -74,6 +75,36 @@ class AppDatabase extends _$AppDatabase {
           "UPDATE categories SET kind = 'income' "
           "WHERE icon = 'salary'",
         );
+      }
+      // v5: Currency is now TRY-only. The currency columns on transactions,
+      // budgets, category_budgets and debts get a default of TRY. Existing
+      // NULL values are backfilled to TRY. Only run if tables exist (tests may
+      // create partial schemas).
+      if (from < currencyOnlySchemaVersion) {
+        final tables = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type='table'",
+        ).get();
+        final tableNames = tables.map((r) => r.data['name'] as String).toSet();
+        if (tableNames.contains('transactions')) {
+          await customStatement(
+            "UPDATE transactions SET currency = 'TRY' WHERE currency IS NULL",
+          );
+        }
+        if (tableNames.contains('budgets')) {
+          await customStatement(
+            "UPDATE budgets SET currency = 'TRY' WHERE currency IS NULL",
+          );
+        }
+        if (tableNames.contains('category_budgets')) {
+          await customStatement(
+            "UPDATE category_budgets SET currency = 'TRY' WHERE currency IS NULL",
+          );
+        }
+        if (tableNames.contains('debts')) {
+          await customStatement(
+            "UPDATE debts SET currency = 'TRY' WHERE currency IS NULL",
+          );
+        }
       }
     },
     beforeOpen: (OpeningDetails details) async {

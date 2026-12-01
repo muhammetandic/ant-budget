@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/form_sheet_scaffold.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/budget/domain/values/category_budget_summary.dart';
@@ -89,7 +89,7 @@ class _CategoryBudgetFormState extends ConsumerState<CategoryBudgetForm> {
     final categoryId = _categoryId;
     final amount = AmountInputParser.tryParse(
       _amount.text,
-      currency: AppConfig.reportingCurrency,
+      currency: Currency.only,
     );
     if (amount == null || categoryId == null) return; // The validators said no.
 

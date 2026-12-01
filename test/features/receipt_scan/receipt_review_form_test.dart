@@ -34,7 +34,7 @@ void main() {
     WidgetTester tester,
     String? merchantName, {
     List<Transaction> past = const [],
-    Money total = const Money(29390, Currency.turkishLira),
+    Money total = const Money(29390, Currency.only),
   }) async {
     final database = AppDatabase(
       NativeDatabase.memory(),
@@ -110,7 +110,7 @@ void main() {
       .value;
 
   Transaction filed(String merchant, int categoryId) => Transaction(
-    amount: const Money(1000, Currency.turkishLira),
+    amount: const Money(1000, Currency.only),
     categoryId: categoryId,
     occurredAt: DateTime(2026, 10, 14),
     kind: TransactionKind.expense,
@@ -138,15 +138,5 @@ void main() {
     await pumpForm(tester, 'Yıldız Bakkal');
 
     expect(selectedCategory(tester), isNull);
-  });
-
-  testWidgets('prefills foreign currency amount', (tester) async {
-    await pumpForm(tester, 'ŞOK', total: const Money(29390, Currency.usDollar));
-
-    final amount = tester
-        .widget<TextFormField>(find.byType(TextFormField).at(1))
-        .controller!;
-    // Amount should be prefilled with the foreign currency value.
-    expect(amount.text, isNotEmpty);
   });
 }

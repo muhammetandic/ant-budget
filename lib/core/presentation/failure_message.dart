@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
@@ -34,9 +33,6 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.descriptionTooLong => l10n.errorDescriptionTooLong,
       ValidationIssue.dateOutOfRange => l10n.errorDateOutOfRange,
       ValidationIssue.budgetNotPositive => l10n.errorBudgetNotPositive,
-      ValidationIssue.budgetCurrencyMismatch => l10n.errorBudgetCurrency(
-        AppConfig.reportingCurrency.code,
-      ),
       ValidationIssue.budgetCategoryMustBeExpense =>
         l10n.errorBudgetCategoryMustBeExpense,
       ValidationIssue.categoryNameEmpty => l10n.errorCategoryNameEmpty,
@@ -44,11 +40,6 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.categoryInUse => l10n.errorCategoryInUse,
       ValidationIssue.categoryKindMismatch => l10n.errorCategoryKindMismatch,
       ValidationIssue.personEmpty => l10n.errorPersonEmpty,
-      ValidationIssue.debtCurrencyMismatch => l10n.errorDebtCurrency(
-        AppConfig.reportingCurrency.code,
-      ),
-      ValidationIssue.transactionCurrencyMismatch =>
-        l10n.errorTransactionCurrency(AppConfig.reportingCurrency.code),
     };
 
 String _notFound(AppLocalizations l10n, String entityType) =>

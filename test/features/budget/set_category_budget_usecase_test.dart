@@ -18,7 +18,7 @@ void main() {
   late SetCategoryBudgetUseCase useCase;
 
   final month = YearMonth(2026, 10);
-  Money money(int minorUnits) => Money(minorUnits, Currency.turkishLira);
+  Money money(int minorUnits) => Money(minorUnits, Currency.only);
 
   setUp(() {
     repository = FakeBudgetRepository();
@@ -53,24 +53,6 @@ void main() {
         (failure) => failure.issue,
         'issue',
         ValidationIssue.budgetNotPositive,
-      ),
-    );
-    expect(repository.categoryLimits, isEmpty);
-  });
-
-  test('rejects a limit in a currency the report does not use', () async {
-    final result = await useCase(
-      period: month,
-      categoryId: 3,
-      limit: const Money(100, Currency.usDollar),
-    );
-
-    expect(
-      result.failureOrNull,
-      isA<ValidationFailure>().having(
-        (failure) => failure.issue,
-        'issue',
-        ValidationIssue.budgetCurrencyMismatch,
       ),
     );
     expect(repository.categoryLimits, isEmpty);

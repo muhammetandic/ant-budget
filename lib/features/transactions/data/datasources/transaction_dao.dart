@@ -49,29 +49,27 @@ class TransactionDao {
     return query.watch().mapErrorsToFailures();
   }
 
-  /// Sums the [kind] amounts of [period], restricted to [currency].
+  /// Sums the [kind] amounts of [period].
   ///
-  /// The sum is computed by SQLite; only the resulting minor units travel into
-  /// the domain.
+  /// All amounts are in TRY. The sum is computed by SQLite; only the resulting
+  /// minor units travel into the domain.
   Stream<Money> watchTotal({
     required YearMonth period,
     required TransactionKind kind,
-    required Currency currency,
   }) {
     final table = _database.transactions;
     final total = table.amountMinorUnits.sum();
     final query = _database.selectOnly(table)
       ..addColumns([total])
-      ..where(_aggregateCondition(table, period, kind, currency));
+      ..where(_aggregateCondition(table, period, kind));
 
     return query
         .watchSingle()
-        .map((row) => Money(row.read(total) ?? 0, currency))
+        .map((row) => Money(row.read(total) ?? 0, Currency.only))
         .mapErrorsToFailures();
   }
 
-  /// Sums the [kind] amounts of [period] *per category*, restricted to
-  /// [currency].
+  /// Sums the [kind] amounts of [period] *per category*.
   ///
   /// SQLite does the grouping (`GROUP BY category_id`) and one row per category
   /// travels into the domain; categories without a matching transaction produce
@@ -79,14 +77,13 @@ class TransactionDao {
   Stream<Map<int, Money>> watchTotalsByCategory({
     required YearMonth period,
     required TransactionKind kind,
-    required Currency currency,
   }) {
     final table = _database.transactions;
     final categoryId = table.categoryId;
     final total = table.amountMinorUnits.sum();
     final query = _database.selectOnly(table)
       ..addColumns([categoryId, total])
-      ..where(_aggregateCondition(table, period, kind, currency))
+      ..where(_aggregateCondition(table, period, kind))
       ..groupBy([categoryId]);
 
     return query.watch().map((rows) {
@@ -94,7 +91,7 @@ class TransactionDao {
       for (final row in rows) {
         final id = row.read(categoryId);
         if (id == null) continue;
-        totals[id] = Money(row.read(total) ?? 0, currency);
+        totals[id] = Money(row.read(total) ?? 0, Currency.only);
       }
       return totals;
     }).mapErrorsToFailures();
@@ -130,15 +127,14 @@ class TransactionDao {
     _database.transactions,
   )..where((t) => t.id.equals(id))).go();
 
-  /// Shared filter of both aggregate queries: period, kind and currency.
+  /// Shared filter of both aggregate queries: period and kind.
+  /// Currency is always TRY, so no currency filter needed.
   Expression<bool> _aggregateCondition(
     $TransactionsTable table,
     YearMonth period,
     TransactionKind kind,
-    Currency currency,
   ) =>
       table.occurredAt.isBiggerOrEqualValue(period.start) &
       table.occurredAt.isSmallerThanValue(period.endExclusive) &
-      table.kind.equalsValue(kind) &
-      table.currency.equalsValue(currency);
+      table.kind.equalsValue(kind);
 }

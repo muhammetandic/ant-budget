@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/l10n/l10n.dart';
 
 /// Amount field collecting a category's budget limit.
@@ -21,17 +21,16 @@ class CategoryBudgetAmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currency = AppConfig.reportingCurrency;
     final l10n = context.l10n;
     return TextFormField(
       controller: controller,
       enabled: enabled,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(
-        labelText: l10n.budgetLimitWithSymbol(currency.symbol),
+        labelText: l10n.budgetLimitWithSymbol(Currency.only.symbol),
       ),
       validator: (value) =>
-          AmountInputParser.tryParse(value ?? '', currency: currency) == null
+          AmountInputParser.tryParse(value ?? '', currency: Currency.only) == null
           ? l10n.validationEnterAmount
           : null,
     );

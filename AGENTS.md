@@ -26,6 +26,7 @@ This file defines the core rules, architecture standards, and workflow constrain
 | **Persistence** | **Drift (SQLite)** | Tables in `core/data/database/tables/`, DAOs in features. In-place additive migrations only. |
 | **Navigation** | **GoRouter** | Centralized routes in `app_routes.dart` and `app_router.dart`. Bottom shell navigation + modal/push routes. |
 | **Money Handling** | **Money Value Object** | Amounts stored as integer minor units (`amountMinorUnits`). No binary floating point arithmetic. |
+| **Currency** | **Single-currency (TRY only)** | Turkish Lira is the only supported currency. `Currency.only` is the singleton. No multi-currency logic, conversion, or detection. |
 | **Localization** | **l10n (English + Turkish)** | ARB files in `lib/l10n/app_en.arb` and `app_tr.arb`. Always run `flutter gen-l10n`. |
 | **Testing** | **Unit & Widget Tests** | Clean mocks/fakes or `NativeDatabase.memory()`. Always shut down timers/streams cleanly. |
 

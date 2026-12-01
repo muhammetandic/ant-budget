@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/presentation/choice_switch.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/presentation/category_label.dart';
@@ -40,7 +40,6 @@ class TransactionFormFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final currency = AppConfig.reportingCurrency;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,12 +47,12 @@ class TransactionFormFields extends StatelessWidget {
           options: [
             ChoiceOption(
               value: TransactionKind.expense,
-              icon: Icons.arrow_upward,
+              icon: Icons.arrow_downward,
               label: l10n.transactionKindExpense,
             ),
             ChoiceOption(
               value: TransactionKind.income,
-              icon: Icons.arrow_downward,
+              icon: Icons.arrow_upward,
               label: l10n.transactionKindIncome,
             ),
           ],
@@ -65,10 +64,10 @@ class TransactionFormFields extends StatelessWidget {
           controller: amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: l10n.fieldAmountWithSymbol(currency.symbol),
+            labelText: l10n.fieldAmountWithSymbol(Currency.only.symbol),
           ),
           validator: (value) =>
-              AmountInputParser.tryParse(value ?? '', currency: currency) ==
+              AmountInputParser.tryParse(value ?? '', currency: Currency.only) ==
                   null
               ? l10n.validationEnterAmount
               : null,

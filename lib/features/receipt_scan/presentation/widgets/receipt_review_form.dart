@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
-import 'package:ant_budget/core/config/app_config.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/primary_action_button.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
+import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/transaction_source.dart';
 import 'package:ant_budget/core/widgets/failure_view.dart';
@@ -80,10 +80,9 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     // is only known once the localizations are available (not in [initState]).
     if (_prefilledAmount) return;
     _prefilledAmount = true;
-    final currency = widget.receipt.total.currency;
     _amount.text = MoneyFormatter.formatMinorUnits(
       widget.receipt.total.minorUnits,
-      currency,
+      Currency.only,
       languageCode: context.l10n.localeName,
     );
   }
@@ -115,10 +114,9 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   }
 
   Future<void> _save(int? suggestion) async {
-    final receiptCurrency = widget.receipt.total.currency;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    // Parse with the receipt's original currency (may differ from reporting currency).
-    final amount = AmountInputParser.tryParse(_amount.text, currency: receiptCurrency);
+    // All amounts are in TRY.
+    final amount = AmountInputParser.tryParse(_amount.text, currency: Currency.only);
     // An untouched dropdown keeps the suggestion that filled it in.
     final categoryId = _categoryId ?? suggestion;
     if (amount == null || categoryId == null) {
@@ -187,7 +185,6 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     final l10n = context.l10n;
     final palette = context.designPalette;
     final language = l10n.localeName;
-    final currency = AppConfig.reportingCurrency;
     return Form(
       key: _formKey,
       child: ListView(
@@ -220,10 +217,10 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: l10n.fieldTotalWithSymbol(currency.symbol),
+              labelText: l10n.fieldTotalWithSymbol(Currency.only.symbol),
             ),
             validator: (value) =>
-                AmountInputParser.tryParse(value ?? '', currency: currency) ==
+                AmountInputParser.tryParse(value ?? '', currency: Currency.only) ==
                     null
                 ? l10n.validationEnterAmount
                 : null,
