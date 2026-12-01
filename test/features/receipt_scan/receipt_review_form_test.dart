@@ -139,4 +139,38 @@ void main() {
 
     expect(selectedCategory(tester), isNull);
   });
+
+  testWidgets('updates the dropdown when the suggestion changes', (
+    tester,
+  ) async {
+    final database = await pumpForm(tester, 'Yıldız Bakkal');
+    expect(selectedCategory(tester), isNull);
+
+    // A later receipt for the same shop now files it under "Shopping".
+    await database
+        .into(database.transactions)
+        .insert(TransactionMapper.toCompanion(filed('Yıldız Bakkal', 4)));
+    await tester.pumpAndSettle();
+
+    expect(selectedCategory(tester), 4);
+  });
+
+  testWidgets('keeps a cleared category when the suggestion changes', (
+    tester,
+  ) async {
+    final database = await pumpForm(tester, 'ŞOK');
+    final dropdown = tester.state<FormFieldState<int>>(
+      find.byType(DropdownButtonFormField<int>),
+    );
+    dropdown.didChange(null);
+    await tester.pumpAndSettle();
+    expect(selectedCategory(tester), isNull);
+
+    await database
+        .into(database.transactions)
+        .insert(TransactionMapper.toCompanion(filed('ŞOK', 4)));
+    await tester.pumpAndSettle();
+
+    expect(selectedCategory(tester), isNull);
+  });
 }

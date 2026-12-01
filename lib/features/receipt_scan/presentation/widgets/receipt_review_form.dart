@@ -55,6 +55,7 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
 
   late DateTime _date;
   int? _categoryId;
+  bool _categoryChosen = false;
   bool _saving = false;
   bool _prefilledAmount = false;
   String? _error;
@@ -113,12 +114,10 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     setState(() => _date = picked);
   }
 
-  Future<void> _save(int? suggestion) async {
+  Future<void> _save(int? categoryId) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     // All amounts are in TRY.
     final amount = AmountInputParser.tryParse(_amount.text, currency: Currency.only);
-    // An untouched dropdown keeps the suggestion that filled it in.
-    final categoryId = _categoryId ?? suggestion;
     if (amount == null || categoryId == null) {
       setState(() => _error = context.l10n.errorEnterAmountAndCategory);
       return;
@@ -158,9 +157,8 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   Widget build(BuildContext context) {
     final categories = ref.watch(categoriesProvider);
     final history = ref.watch(receiptTransactionsProvider);
-    // The suggestion becomes the *initial* value of the dropdown, and a form
-    // field only reads that once, so both inputs have to be ready before the
-    // form is built for the first time.
+    // Both inputs must be ready before the form is built: the suggestion fills
+    // the dropdown until the user makes an explicit choice.
     if (categories.isLoading || history.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -234,7 +232,9 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
             onTap: _pickDate,
           ),
           DropdownButtonFormField<int>(
-            initialValue: _categoryId ?? suggestion,
+            // Controlled value: a fresh suggestion updates an untouched field,
+            // while an explicit choice survives later suggestion changes.
+            value: _categoryChosen ? _categoryId : suggestion,
             decoration: InputDecoration(labelText: l10n.fieldCategory),
             items: [
               for (final category in items)
@@ -243,7 +243,10 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
                   child: Text(categoryLabel(l10n, category)),
                 ),
             ],
-            onChanged: (id) => setState(() => _categoryId = id),
+            onChanged: (id) => setState(() {
+              _categoryId = id;
+              _categoryChosen = true;
+            }),
             validator: (value) =>
                 value == null ? l10n.validationChooseCategory : null,
           ),
@@ -264,7 +267,8 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
             width: double.infinity,
             child: PrimaryActionButton(
               label: l10n.actionSaveTransaction,
-              onPressed: () => _save(suggestion),
+              onPressed: () =>
+                  _save(_categoryChosen ? _categoryId : suggestion),
               loading: _saving,
             ),
           ),
