@@ -137,6 +137,7 @@ and `flutter test`; to do it on its own:
 
 ```bash
 flutter gen-l10n
+dart run tool/normalize_localizations.dart
 ```
 
 ## Localisation

@@ -45,17 +45,12 @@ final class BudgetRepositoryImpl implements BudgetRepository {
     required YearMonth period,
     required int categoryId,
   }) => Result.attemptAsync(() async {
-    final rows = await _dao.deleteCategoryLimit(
+    await _dao.deleteCategoryLimit(
       period: period,
       categoryId: categoryId,
     );
-    if (rows == 0) {
-      throw NotFoundFailure(
-        message: 'That category budget no longer exists.',
-        entityType: 'CategoryBudget',
-        entityId: categoryId,
-      );
-    }
+    // Idempotent: deleting a limit the user never set is a success.
+    // The outcome the UI cares about is "the category no longer has a budget".
     return Unit.instance;
   });
 }

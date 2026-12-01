@@ -59,8 +59,23 @@ class AppDatabase extends _$AppDatabase {
       // v4 added a category kind. Additive only: existing rows keep their data
       // and default to expenses; known income categories are classified below.
       // Older app versions simply ignore the new column.
+      // NOTE: `ADD COLUMN ... NOT NULL DEFAULT` requires SQLite >= 3.35.
+      // Android API 21-26 ship with SQLite 3.8-3.28. We try the modern syntax
+      // first; if it fails (older SQLite), fall back to nullable + backfill.
       if (from < categoryKindSchemaVersion) {
-        await m.addColumn(categories, categories.kind);
+        try {
+          await customStatement(
+            "ALTER TABLE categories ADD COLUMN kind TEXT NOT NULL DEFAULT 'expense'",
+          );
+        } catch (_) {
+          // Older SQLite: add as nullable, backfill, then rely on Dart default.
+          await customStatement(
+            "ALTER TABLE categories ADD COLUMN kind TEXT",
+          );
+          await customStatement(
+            "UPDATE categories SET kind = 'expense' WHERE kind IS NULL",
+          );
+        }
         // `name` is user-editable and localized; `icon` is a stable enum value.
         // Renamed salary categories must keep their income kind.
         await customStatement(

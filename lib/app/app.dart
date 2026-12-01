@@ -20,18 +20,12 @@ class SmartBudgetApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: AppLocale.resolve,
-      // Keep every route clear of the status bar. Bottom inset stays with the
-      // shell's navigation bar so it is not applied twice.
-      builder: (context, child) => SafeArea(
-        top: true,
-        left: true,
-        right: true,
-        bottom: false,
-        child: child!,
-      ),
       routerConfig: ref.watch(appRouterProvider),
     );
   }

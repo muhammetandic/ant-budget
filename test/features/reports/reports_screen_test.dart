@@ -8,12 +8,30 @@ import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
+import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
 import 'package:ant_budget/features/reports/presentation/screens/reports_screen.dart';
 import 'package:ant_budget/features/reports/presentation/widgets/category_breakdown_chart.dart';
 import 'package:ant_budget/features/transactions/data/mappers/transaction_mapper.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
+import 'package:ant_budget/features/transactions/presentation/providers/transaction_providers.dart';
 import 'package:ant_budget/l10n/l10n.dart';
+
+/// A notifier that always returns a fixed month.
+class _FixedMonthNotifier extends SelectedMonth {
+  _FixedMonthNotifier(this._month);
+
+  final YearMonth _month;
+
+  @override
+  YearMonth build() => _month;
+
+  @override
+  void next() {}
+
+  @override
+  void previous() {}
+}
 
 /// What the user sees: the report of the selected month, split by category and
 /// by shop, with income and other months left out of the numbers.
@@ -30,6 +48,7 @@ void main() {
   Future<AppDatabase> pumpReport(
     WidgetTester tester, {
     List<Transaction> rows = const [],
+    YearMonth month = const YearMonth(2026, 10),
   }) async {
     final database = AppDatabase(
       NativeDatabase.memory(),
@@ -47,10 +66,16 @@ void main() {
         overrides: [
           ...appProviderOverrides,
           appDatabaseProvider.overrideWithValue(database),
+          // Override the selectedMonthProvider with a test notifier that returns a fixed month.
+          // The generated provider's overrideWith expects a no-arg factory returning SelectedMonth.
+          (selectedMonthProvider as dynamic).overrideWith(() => _FixedMonthNotifier(month)),
         ],
         child: MaterialApp(
           locale: const Locale('tr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: ReportsScreen()),
         ),
@@ -69,7 +94,7 @@ void main() {
   }) => Transaction(
     amount: Money(minorUnits, Currency.turkishLira),
     categoryId: categoryId,
-    occurredAt: occurredAt ?? DateTime.now(),
+    occurredAt: occurredAt ?? DateTime(2026, 10, 15),
     kind: kind,
     receiptMerchant: merchant,
   );
@@ -85,7 +110,7 @@ void main() {
           minorUnits: 4000,
           categoryId: 1,
           merchant: 'sok market',
-          occurredAt: DateTime.now().subtract(const Duration(days: 1)),
+          occurredAt: DateTime(2026, 10, 14),
         ),
         // A hand written entry without a shop: counted, but not attributed.
         expense(minorUnits: 4000, categoryId: 2),

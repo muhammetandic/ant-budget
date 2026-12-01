@@ -36,7 +36,10 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.dark(),
           locale: const Locale('tr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(child: MonthlyOverviewCard(period: period)),

@@ -26,7 +26,10 @@ void main() {
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
         child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: DebtsScreen(),
         ),

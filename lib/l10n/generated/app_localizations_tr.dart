@@ -546,13 +546,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorBudgetNotPositive => 'Aylık bütçe sıfırdan büyük olmalı.';
 
   @override
-  String get errorBudgetCategoryMustBeExpense =>
-      'Bu bütçe için bir gider kategorisi seçin.';
-
-  @override
   String errorBudgetCurrency(String code) {
     return 'Bütçeler $code cinsinden tutulur.';
   }
+
+  @override
+  String get errorBudgetCategoryMustBeExpense =>
+      'Bu bütçe için bir gider kategorisi seçin.';
 
   @override
   String get errorCategoryNameEmpty => 'Kategoriye bir ad verin.';

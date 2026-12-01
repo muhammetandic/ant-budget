@@ -30,7 +30,14 @@ final class WatchBudgetSummaryUseCase {
     final totals = _transactionRepository.watchMonthlyTotals(period, _currency);
 
     return budgets.combineLatest(totals, (budgets, totals) {
-      final limit = budgets.fold(
+      // Filter out legacy budgets with foreign currencies (before v4 migration).
+      // Money.+ throws CurrencyMismatchError on currency mismatch, which would
+      // crash the stream. Domain rules forbid new foreign-currency budgets, but
+      // legacy rows may exist.
+      final sameCurrencyBudgets = budgets
+          .where((b) => b.limit.currency == _currency)
+          .toList(growable: false);
+      final limit = sameCurrencyBudgets.fold(
         Money.zero(_currency),
         (sum, budget) => sum + budget.limit,
       );
@@ -38,7 +45,7 @@ final class WatchBudgetSummaryUseCase {
         period: period,
         spent: totals.expenses,
         income: totals.income,
-        limit: budgets.isEmpty ? null : limit,
+        limit: sameCurrencyBudgets.isEmpty ? null : limit,
       );
     });
   }

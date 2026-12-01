@@ -11,7 +11,10 @@ void main() {
     final merchant = TextEditingController();
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: TransactionFormFields(

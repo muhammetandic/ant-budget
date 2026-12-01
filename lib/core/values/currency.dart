@@ -56,21 +56,37 @@ enum Currency {
     return null;
   }
 
-  /// Finds the first currency mentioned in [text], or `null`.
+  /// Finds the currency mentioned in [text], preferring symbols that touch a
+  /// number over word aliases.
   ///
   /// Symbols such as `₺` are searched directly, but only where they touch a
   /// number: OCR reads the `Ş` of `ŞOK`/`TİC.A.Ş` as `$`, and trusting a bare
   /// symbol would turn a lira receipt into dollars. Word-like aliases (`tl`,
   /// `usd`) are matched as standalone tokens to avoid matching inside names.
+  ///
+  /// The search order prefers:
+  /// 1. Any currency symbol (`₺`, `$`, `€`, `£`) touching a digit
+  /// 2. Word aliases (`tl`, `usd`, `eur`) as whole words
+  /// This prevents "TL" inside "TOTAL" from winning over "$" next to "100".
   static Currency? detectIn(String text) {
     final lowercase = text.toLowerCase();
+
+    // Phase 1: Symbols touching numbers (highest confidence)
     for (final currency in Currency.values) {
       for (final alias in currency.aliases) {
         final isSymbol = alias.length == 1 && !_isAsciiLetter(alias);
         if (isSymbol && _touchesNumber(lowercase, alias)) return currency;
+      }
+    }
+
+    // Phase 2: Word aliases as whole words (lower confidence)
+    for (final currency in Currency.values) {
+      for (final alias in currency.aliases) {
+        final isSymbol = alias.length == 1 && !_isAsciiLetter(alias);
         if (!isSymbol && _containsWord(lowercase, alias)) return currency;
       }
     }
+
     return null;
   }
 

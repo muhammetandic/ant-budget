@@ -12,6 +12,7 @@ class DebtSummary extends Equatable {
     required this.totalClaims,
     required this.totalDebts,
     required this.netBalance,
+    this.foreignCurrencyCount = 0,
   });
 
   factory DebtSummary.empty() {
@@ -23,11 +24,16 @@ class DebtSummary extends Equatable {
     final currency = AppConfig.reportingCurrency;
     var claims = Money.zero(currency);
     var debts = Money.zero(currency);
+    var foreignCurrencyCount = 0;
 
     for (final entry in entries) {
       if (entry.isSettled) continue;
       // No exchange rate exists. Never label foreign minor units as this currency.
-      if (entry.amount.currency != currency) continue;
+      // Track excluded foreign-currency entries so the UI can warn the user.
+      if (entry.amount.currency != currency) {
+        foreignCurrencyCount++;
+        continue;
+      }
       if (entry.type == DebtType.claim) {
         claims = claims + entry.amount;
       } else {
@@ -39,6 +45,7 @@ class DebtSummary extends Equatable {
       totalClaims: claims,
       totalDebts: debts,
       netBalance: claims - debts,
+      foreignCurrencyCount: foreignCurrencyCount,
     );
   }
 
@@ -46,6 +53,14 @@ class DebtSummary extends Equatable {
   final Money totalDebts;
   final Money netBalance;
 
+  /// Number of unsettled entries excluded because their currency differs from
+  /// the reporting currency. >0 means the summary is incomplete.
+  final int foreignCurrencyCount;
+
+  /// Whether the summary excludes any foreign-currency entries.
+  bool get hasForeignCurrencyExclusions => foreignCurrencyCount > 0;
+
   @override
-  List<Object?> get props => [totalClaims, totalDebts, netBalance];
+  List<Object?> get props =>
+      [totalClaims, totalDebts, netBalance, foreignCurrencyCount];
 }

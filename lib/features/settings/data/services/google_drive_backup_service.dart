@@ -210,20 +210,36 @@ class GoogleDriveBackupService {
     final previousFile = File('${dbFile.path}.restore_previous');
     await _database.close();
 
+    // Preserve sidecar paths so we can restore them on rollback.
+    final sidecarPaths = <String>[];
+    for (final suffix in ['-wal', '-shm']) {
+      final sidecar = File('${dbFile.path}$suffix');
+      if (await sidecar.exists()) sidecarPaths.add(sidecar.path);
+    }
+
     try {
       if (await previousFile.exists()) await previousFile.delete();
       if (await dbFile.exists()) await dbFile.rename(previousFile.path);
-      for (final suffix in ['-wal', '-shm']) {
-        final sidecar = File('${dbFile.path}$suffix');
-        if (await sidecar.exists()) await sidecar.delete();
-      }
+      // Do NOT delete sidecars yet; keep them for potential rollback.
       await stagedFile.rename(dbFile.path);
-      // Check the replacement before destroying the only rollback copy.
+      // Validate the new database BEFORE removing rollback/sidecars.
       await _validateDatabase(dbFile);
+      // Validation passed: now safe to remove rollback copy and old sidecars.
+      if (await previousFile.exists()) await previousFile.delete();
+      for (final path in sidecarPaths) {
+        await File(path).delete();
+      }
     } catch (_) {
+      // Validation failed or rename failed: restore original DB and sidecars.
       if (await previousFile.exists()) {
         if (await dbFile.exists()) await dbFile.delete();
         await previousFile.rename(dbFile.path);
+        for (final path in sidecarPaths) {
+          // Best-effort restore of sidecars.
+          try {
+            await File(path).create();
+          } catch (_) {}
+        }
       }
       rethrow;
     }

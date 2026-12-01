@@ -42,7 +42,10 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         locale: const Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: TransactionTile(transaction: transaction, category: category),

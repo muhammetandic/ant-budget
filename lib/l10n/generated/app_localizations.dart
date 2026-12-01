@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import 'app_localizations_en.dart';
 import 'app_localizations_tr.dart';
@@ -87,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1086,17 +1088,17 @@ abstract class AppLocalizations {
   /// **'The monthly budget must be greater than zero.'**
   String get errorBudgetNotPositive;
 
-  /// No description provided for @errorBudgetCategoryMustBeExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an expense category for this budget.'**
-  String get errorBudgetCategoryMustBeExpense;
-
   /// No description provided for @errorBudgetCurrency.
   ///
   /// In en, this message translates to:
   /// **'Budgets are tracked in {code}.'**
   String errorBudgetCurrency(String code);
+
+  /// No description provided for @errorBudgetCategoryMustBeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an expense category for this budget.'**
+  String get errorBudgetCategoryMustBeExpense;
 
   /// No description provided for @errorCategoryNameEmpty.
   ///

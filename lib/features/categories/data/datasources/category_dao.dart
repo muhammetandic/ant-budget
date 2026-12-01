@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_stream_x.dart';
+import 'package:ant_budget/core/utils/stream_extensions.dart';
 import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
 
 /// Data source owning every SQL statement that touches `categories`.
@@ -19,24 +20,38 @@ class CategoryDao {
     _database.categories,
   )..orderBy([(c) => OrderingTerm.asc(c.name)])).watch().mapErrorsToFailures();
 
-  /// Streams how many transactions reference each category, keyed by category
-  /// id. Categories without transactions are absent from the map.
+  /// Streams how many transactions and budgets reference each category,
+  /// keyed by category id. Categories without references are absent.
   Stream<Map<int, int>> watchUsageCounts() {
-    final table = _database.transactions;
-    final categoryId = table.categoryId;
-    final total = table.id.count();
-    final query = _database.selectOnly(table)
-      ..addColumns([categoryId, total])
-      ..groupBy([categoryId]);
+    final txTable = _database.transactions;
+    final txCategoryId = txTable.categoryId;
+    final txTotal = txTable.id.count();
+    final txQuery = _database.selectOnly(txTable)
+      ..addColumns([txCategoryId, txTotal])
+      ..groupBy([txCategoryId]);
 
-    return query
-        .watch()
-        .map(
-          (rows) => {
-            for (final row in rows) row.read(categoryId)!: row.read(total)!,
-          },
-        )
-        .mapErrorsToFailures();
+    final budgetTable = _database.categoryBudgets;
+    final budgetCategoryId = budgetTable.categoryId;
+    final budgetTotal = budgetTable.id.count();
+    final budgetQuery = _database.selectOnly(budgetTable)
+      ..addColumns([budgetCategoryId, budgetTotal])
+      ..groupBy([budgetCategoryId]);
+
+    return txQuery.watch().combineLatest(
+      budgetQuery.watch(),
+      (txRows, budgetRows) {
+        final map = <int, int>{};
+        for (final row in txRows) {
+          final id = row.read(txCategoryId)!;
+          map[id] = (map[id] ?? 0) + row.read(txTotal)!;
+        }
+        for (final row in budgetRows) {
+          final id = row.read(budgetCategoryId)!;
+          map[id] = (map[id] ?? 0) + row.read(budgetTotal)!;
+        }
+        return map;
+      },
+    ).mapErrorsToFailures();
   }
 
   /// Whether a category with [id] still exists.
@@ -75,6 +90,17 @@ class CategoryDao {
     return query.map((row) => row.read(total) ?? 0).getSingle();
   }
 
+  /// Counts the category budgets currently referencing [categoryId].
+  Future<int> countBudgets(int categoryId) {
+    final table = _database.categoryBudgets;
+    final total = table.id.count();
+    final query = _database.selectOnly(table)
+      ..addColumns([total])
+      ..where(table.categoryId.equals(categoryId));
+
+    return query.map((row) => row.read(total) ?? 0).getSingle();
+  }
+
   /// Inserts [companion], or updates the row with [id] when it is not null.
   Future<int> save(CategoriesCompanion companion, {int? id}) async {
     if (id == null) {
@@ -103,6 +129,9 @@ class CategoryDao {
       _database.transaction(() async {
         if (!await existsById(id)) return DeleteCategoryOutcome.missing;
         if (await countTransactions(id) > 0) {
+          return DeleteCategoryOutcome.inUse;
+        }
+        if (await countBudgets(id) > 0) {
           return DeleteCategoryOutcome.inUse;
         }
         await deleteById(id);

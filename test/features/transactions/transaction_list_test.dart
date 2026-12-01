@@ -51,7 +51,10 @@ void main() {
         overrides: [appDatabaseProvider.overrideWithValue(database)],
         child: MaterialApp(
           locale: const Locale('tr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: TransactionList(period: YearMonth.current())),
         ),

@@ -38,10 +38,14 @@ final class AmountNoiseFilter {
 
   /// Whether the [token] starting at [start] is a percentage, a clock or an
   /// identifier rather than a price.
-  bool isNoiseToken(String line, int start, String token) =>
+  ///
+  /// When [onTotalLine] is true, the identifier check is bypassed because a
+  /// bare integer like `12345` on a `TOPLAM` line is a valid total (e.g.
+  /// `123,45 TL` printed without decimals).
+  bool isNoiseToken(String line, int start, String token, {bool onTotalLine = false}) =>
       _isPercent(line, start, token) ||
       _isTime(line, start, token) ||
-      _looksLikeIdentifier(token);
+      (!onTotalLine && _looksLikeIdentifier(token));
 
   /// Whether the number starting at [start] is a percentage (`%20`, `KDV % 20`,
   /// `20 %`). Amounts are printed next to the rate often enough that missing

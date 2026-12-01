@@ -107,7 +107,7 @@ final class SetCategoryBudgetUseCaseProvider
 }
 
 String _$setCategoryBudgetUseCaseHash() =>
-    r'f8b90bc61ada9eddce297b96fc4a1735b283f8d5';
+    r'9d3480001758b8cc2c5986f212cafa6e714fcb7c';
 
 @ProviderFor(deleteCategoryBudgetUseCase)
 final deleteCategoryBudgetUseCaseProvider =

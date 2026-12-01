@@ -56,7 +56,7 @@ class _AppShellState extends State<AppShell> {
 
     return Scaffold(
       key: _scaffoldKey,
-      body: widget.child,
+      body: SafeArea(top: true, bottom: false, child: widget.child),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onDestinationSelected,

@@ -30,10 +30,16 @@ final class ShopNameSelector {
   ///
   /// Known chains win over the surrounding words: a token may match the
   /// catalogue anywhere among the kept words, so `ANTALYA SOK MARKET` still
-  /// becomes `ŞOK`.
+  /// becomes `ŞOK`. Multi-word chains like `LC WAIKIKI` are also detected.
   String? nameFor(String line) {
     final tokens = _nameTokens(line);
     if (tokens.isEmpty) return null;
+
+    // Check for multi-word chains first (e.g., "LC WAIKIKI")
+    final multiWordBrand = MerchantBrands.canonicalOfMultiWord(tokens);
+    if (multiWordBrand != null) return multiWordBrand;
+
+    // Check single tokens
     for (final token in tokens) {
       final brand = MerchantBrands.canonicalOf(token);
       if (brand != null) return brand;

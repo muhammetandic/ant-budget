@@ -107,7 +107,7 @@ final class AddTransactionUseCaseProvider
 }
 
 String _$addTransactionUseCaseHash() =>
-    r'27055c3f57b591fb8da382cb64ada0a34af8f3e0';
+    r'3b777f5f264c955c4e2eb7a97b481b3a19e570b4';
 
 @ProviderFor(updateTransactionUseCase)
 final updateTransactionUseCaseProvider = UpdateTransactionUseCaseProvider._();
@@ -155,7 +155,7 @@ final class UpdateTransactionUseCaseProvider
 }
 
 String _$updateTransactionUseCaseHash() =>
-    r'e12667f2a4680defe1fc8a1bd5b97b4ab9bb9132';
+    r'5846e58b2c568b247b3f515a0d9434603d323f87';
 
 @ProviderFor(deleteTransactionUseCase)
 final deleteTransactionUseCaseProvider = DeleteTransactionUseCaseProvider._();

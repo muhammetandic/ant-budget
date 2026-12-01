@@ -58,6 +58,8 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   bool _saving = false;
   bool _prefilledAmount = false;
   String? _error;
+  // Current merchant name for category suggestion (updates as user types).
+  String _currentMerchant = '';
 
   @override
   void initState() {
@@ -65,8 +67,19 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     final receipt = widget.receipt;
     _amount = TextEditingController();
     _merchant = TextEditingController(text: receipt.merchantName ?? '');
+    _currentMerchant = receipt.merchantName ?? '';
     _description = TextEditingController(text: receipt.merchantName ?? '');
     _date = receipt.purchasedAt;
+    // When the merchant field changes, update the suggestion by rebuilding.
+    _merchant.addListener(_onMerchantChanged);
+  }
+
+  void _onMerchantChanged() {
+    if (!mounted) return;
+    final newMerchant = _merchant.text.trim();
+    if (newMerchant != _currentMerchant) {
+      setState(() => _currentMerchant = newMerchant);
+    }
   }
 
   @override
@@ -89,6 +102,7 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   @override
   void dispose() {
     _amount.dispose();
+    _merchant.removeListener(_onMerchantChanged);
     _merchant.dispose();
     _description.dispose();
     super.dispose();
@@ -172,8 +186,9 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     final expenseCategories = categories.requireValue
         .where((c) => c.kind == TransactionKind.expense)
         .toList(growable: false);
+    // Use the current merchant text (updated as user types) for suggestions.
     final suggestion = ref.watch(
-      suggestedCategoryProvider(widget.receipt.merchantName),
+      suggestedCategoryProvider(_currentMerchant.isEmpty ? null : _currentMerchant),
     );
     final safeSuggestion = expenseCategories.any((c) => c.id == suggestion)
         ? suggestion

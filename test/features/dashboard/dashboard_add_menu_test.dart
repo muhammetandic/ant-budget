@@ -14,7 +14,10 @@ void main() {
       MaterialApp(
         theme: AppTheme.dark(),
         locale: const Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(floatingActionButton: DashboardAddMenu()),
       ),

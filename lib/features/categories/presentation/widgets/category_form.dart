@@ -34,6 +34,9 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
   late int _color;
   late TransactionKind _kind;
   bool _prefilled = false;
+  // Store the prefill display value (localized label) to detect real edits
+  // vs locale changes.
+  String? _prefillDisplayValue;
   String? _error;
   bool _saving = false;
 
@@ -53,7 +56,8 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
     // Ships-with-the-app categories start from their translated label; `_save`
     // keeps the stored English name unless the user actually edits it.
     if (!_prefilled && widget.category != null) {
-      _name.text = categoryLabel(context.l10n, widget.category!);
+      _prefillDisplayValue = categoryLabel(context.l10n, widget.category!);
+      _name.text = _prefillDisplayValue!;
       _prefilled = true;
     }
   }
@@ -66,8 +70,13 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
 
   Future<void> _save() async {
     final existing = widget.category;
-    final keptName =
-        existing != null && _name.text == categoryLabel(context.l10n, existing);
+    // Compare against the prefill display value (localized label). If the user
+    // didn't change the field from its prefilled value, keep the original
+    // canonical name. This prevents locale changes between open and save from
+    // corrupting the stored name (e.g. "Market" → "Groceries" if language switched).
+    final keptName = existing != null &&
+        _prefillDisplayValue != null &&
+        _name.text == _prefillDisplayValue;
 
     setState(() {
       _saving = true;

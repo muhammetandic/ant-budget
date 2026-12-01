@@ -45,10 +45,14 @@ final class AmountCandidateCollector {
       // A date, a clock or a `quantity x unit price` line holds no total.
       if (!isTotalLine && _noise.isNoisyLine(line)) continue;
 
-      for (final match in AmountNoiseFilter.numberPattern.allMatches(line)) {
-        final token = match.group(0);
-        if (token == null) continue;
-        if (_noise.isNoiseToken(line, match.start, token)) continue;
+      // Collect all number matches on this line first.
+      final matches = AmountNoiseFilter.numberPattern.allMatches(line).toList();
+      // Join adjacent tokens that form a spaced decimal: "350, 30" -> "350,30"
+      final joinedMatches = _joinSpacedDecimals(line, matches);
+
+      for (final match in joinedMatches) {
+        final token = match.token;
+        if (_noise.isNoiseToken(line, match.start, token, onTotalLine: isTotalLine)) continue;
         final minorUnits = parseAmountToMinorUnits(token);
         if (minorUnits == null) continue;
         final hasDecimals = token.contains('.') || token.contains(',');
@@ -69,6 +73,42 @@ final class AmountCandidateCollector {
     }
     return candidates;
   }
+
+  /// Joins adjacent numeric tokens that form a spaced decimal separator.
+  ///
+  /// OCR sometimes splits `350, 30` into two tokens because of the space after
+  /// the comma. This detects when a token ends with a decimal separator (`,`
+  /// or `.`) and the next token starts with digits, and merges them.
+  static List<_TokenMatch> _joinSpacedDecimals(
+    String line,
+    List<RegExpMatch> matches,
+  ) {
+    if (matches.length < 2) return matches.map((m) => _TokenMatch(m.start, m.end, m.group(0)!)).toList();
+
+    final result = <_TokenMatch>[];
+    var i = 0;
+    while (i < matches.length) {
+      final current = matches[i];
+      final currentToken = current.group(0)!;
+
+      // Check if current token ends with a decimal separator and next starts with digits
+      if (i + 1 < matches.length &&
+          (currentToken.endsWith(',') || currentToken.endsWith('.')) &&
+          _isDigitsOnly(matches[i + 1].group(0)!)) {
+        // Merge: extend the current token to include the next token's digits
+        final next = matches[i + 1];
+        final mergedToken = '$currentToken${next.group(0)}';
+        result.add(_TokenMatch(current.start, next.end, mergedToken));
+        i += 2;
+      } else {
+        result.add(_TokenMatch(current.start, current.end, currentToken));
+        i++;
+      }
+    }
+    return result;
+  }
+
+  static bool _isDigitsOnly(String s) => RegExp(r'^\d+$').hasMatch(s);
 
   /// Line indexes whose number *is* the total.
   ///
@@ -109,4 +149,13 @@ final class AmountCandidateCollector {
     if (hasDecimals) score += _decimalBonus;
     return score;
   }
+}
+
+/// A lightweight token match (original or joined).
+class _TokenMatch {
+  const _TokenMatch(this.start, this.end, this.token);
+
+  final int start;
+  final int end;
+  final String token;
 }

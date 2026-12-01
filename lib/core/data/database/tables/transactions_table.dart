@@ -21,7 +21,8 @@ class Transactions extends Table {
 
   DateTimeColumn get occurredAt => dateTime()();
 
-  IntColumn get categoryId => integer().references(Categories, #id)();
+  IntColumn get categoryId =>
+      integer().references(Categories, #id, onDelete: KeyAction.restrict)();
 
   TextColumn get source => textEnum<TransactionSource>()();
 
