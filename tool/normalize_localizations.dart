@@ -14,9 +14,17 @@ void main() {
 
   final file = File(path);
   final source = file.readAsStringSync();
+
+  // Already normalized? Nothing to do.
+  if (source.contains(materialImport) &&
+      source.contains(materialDelegates) &&
+      !source.contains(flutterImport)) {
+    return;
+  }
+
+  // Must be in the original Flutter format to normalize.
   if (!source.contains(flutterImport) ||
-      !source.contains(flutterDelegates) ||
-      source.contains(materialImport)) {
+      !source.contains(flutterDelegates)) {
     stderr.writeln('Unexpected generated localization format in $path.');
     exitCode = 1;
     return;
