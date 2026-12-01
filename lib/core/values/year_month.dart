@@ -15,12 +15,12 @@ final class YearMonth extends Equatable implements Comparable<YearMonth> {
   /// The month [date] belongs to.
   factory YearMonth.fromDate(DateTime date) => YearMonth(date.year, date.month);
 
-  /// The month of [now], or of the current system time in UTC.
+  /// The month of [now], or of the current local date.
   ///
-  /// Uses UTC to avoid timezone shifts when the user travels or DST changes.
-  /// A user's budget month should not flip mid-day because they crossed a border.
+  /// Uses the local calendar: users record money in their own time zone, so the
+  /// first minutes of a month must not still show the previous one in UTC+3.
   factory YearMonth.current([DateTime? now]) =>
-      YearMonth.fromDate((now ?? DateTime.now()).toUtc());
+      YearMonth.fromDate(now ?? DateTime.now());
 
   final int year;
 
