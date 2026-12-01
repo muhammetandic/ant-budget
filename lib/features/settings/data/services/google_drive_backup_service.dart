@@ -154,7 +154,7 @@ class GoogleDriveBackupService {
       // Allow forward compatibility: backup can be from a newer app version.
       // The migration will run when the restored database is opened.
       if (requireCurrentSchema &&
-          version != AppDatabase.categoryKindSchemaVersion) {
+          version != AppDatabase.currentSchemaVersion) {
         throw const FormatException('Backup database has not been migrated.');
       }
       final tables = candidate

@@ -56,6 +56,20 @@ void main() {
     );
     upgraded.close();
 
+    await expectLater(
+      GoogleDriveBackupService.validateDatabase(
+        file,
+        requireCurrentSchema: true,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+
+    final migrated = sqlite3.open(file.path);
+    migrated.execute(
+      'PRAGMA user_version = ${AppDatabase.currentSchemaVersion}',
+    );
+    migrated.close();
+
     await GoogleDriveBackupService.validateDatabase(
       file,
       requireCurrentSchema: true,

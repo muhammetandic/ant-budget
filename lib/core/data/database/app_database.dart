@@ -27,6 +27,12 @@ class AppDatabase extends _$AppDatabase {
   static const categoryKindSchemaVersion = 4;
   static const currencyOnlySchemaVersion = 5;
 
+  /// Version the running app expects after every migration has run.
+  ///
+  /// Keep this pointing at the newest migration. Backup validation uses it to
+  /// decide whether a restored database is safe to keep.
+  static const currentSchemaVersion = currencyOnlySchemaVersion;
+
   /// Creates the database on top of [executor].
   ///
   /// Production code passes the result of `driftDatabase(name: ...)`, tests pass
@@ -44,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> close() => _closeFuture ??= super.close();
 
   @override
-  int get schemaVersion => currencyOnlySchemaVersion;
+  int get schemaVersion => currentSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
