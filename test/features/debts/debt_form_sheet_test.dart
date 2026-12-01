@@ -17,8 +17,9 @@ void main() {
   /// Boots the sheet against a database that already holds the entry, so both
   /// outcomes of the confirmation can be checked against stored data.
   Future<({AppDatabase database, DebtEntry entry})> bootSheet(
-    WidgetTester tester,
-  ) async {
+    WidgetTester tester, {
+    Locale? locale,
+  }) async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
@@ -47,6 +48,7 @@ void main() {
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
         child: MaterialApp(
+          locale: locale,
           localizationsDelegates: [
             ...AppLocalizations.localizationsDelegates,
             ...GlobalMaterialLocalizations.delegates,
@@ -107,5 +109,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await booted.database.select(booted.database.debts).get(), isEmpty);
+  });
+
+  testWidgets('prefills the amount with the active locale separators', (
+    tester,
+  ) async {
+    await bootSheet(tester, locale: const Locale('tr'));
+
+    final amountField = tester.widget<TextField>(
+      find.byType(TextField).last,
+    );
+    expect(amountField.controller?.text, '100,00');
   });
 }

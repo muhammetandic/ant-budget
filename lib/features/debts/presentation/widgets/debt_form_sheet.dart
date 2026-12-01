@@ -41,23 +41,33 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   String? _error;
   bool _saving = false;
   bool _deleting = false;
+  bool _prefilledAmount = false;
 
   @override
   void initState() {
     super.initState();
     final entry = widget.entry;
     _personController = TextEditingController(text: entry?.person ?? '');
-    _amountController = TextEditingController(
-      text: entry != null
-          ? MoneyFormatter.formatMinorUnits(
-              entry.amount.minorUnits,
-              Currency.only,
-            )
-          : '',
-    );
+    _amountController = TextEditingController();
     _type = entry?.type ?? DebtType.claim;
     _date = entry?.dueDate ?? DateTime.now();
     _isSettled = entry?.isSettled ?? false;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Amount separators follow the active language, which is known here rather
+    // than in initState (the same pattern as the other money forms).
+    if (_prefilledAmount) return;
+    _prefilledAmount = true;
+    final entry = widget.entry;
+    if (entry == null) return;
+    _amountController.text = MoneyFormatter.formatMinorUnits(
+      entry.amount.minorUnits,
+      Currency.only,
+      languageCode: context.l10n.localeName,
+    );
   }
 
   @override
