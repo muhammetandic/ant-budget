@@ -41,7 +41,6 @@ class TransactionFormFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final currency = AppConfig.reportingCurrency;
-    TextEditingController? merchantFieldController;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,15 +101,8 @@ class TransactionFormFields extends StatelessWidget {
           },
           onSelected: (merchant) {
             merchantController.text = merchant;
-            // Autocomplete owns this controller. Keep the visible field in sync
-            // so validation and the saved value read the selected merchant.
-            merchantFieldController?.value = TextEditingValue(
-              text: merchant,
-              selection: TextSelection.collapsed(offset: merchant.length),
-            );
           },
           fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-            merchantFieldController = controller;
             return TextFormField(
               controller: controller,
               focusNode: focusNode,

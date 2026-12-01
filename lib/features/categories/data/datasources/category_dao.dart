@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_stream_x.dart';
@@ -125,6 +126,10 @@ class CategoryDao {
   )..where((c) => c.id.equals(id))).go();
 
   /// Checks existence and usage, then deletes in one database transaction.
+  ///
+  /// Uses a transaction with a retry on FK constraint violation to handle the
+  /// race where a concurrent write inserts a referencing row between the
+  /// usage check and the delete.
   Future<DeleteCategoryOutcome> deleteIfUnused(int id) =>
       _database.transaction(() async {
         if (!await existsById(id)) return DeleteCategoryOutcome.missing;
@@ -134,7 +139,15 @@ class CategoryDao {
         if (await countBudgets(id) > 0) {
           return DeleteCategoryOutcome.inUse;
         }
-        await deleteById(id);
+        try {
+          await deleteById(id);
+        } on SqliteException catch (e) {
+          // SQLite extended result code for foreign key constraint violation.
+          if (e.extendedResultCode == 787) {
+            return DeleteCategoryOutcome.inUse;
+          }
+          rethrow;
+        }
         return DeleteCategoryOutcome.deleted;
       });
 }

@@ -35,6 +35,7 @@ ReceiptParserPipeline receiptParserPipeline(Ref ref) => ReceiptParserPipeline(
   amountParser: const AmountParserStrategy(),
   dateParser: const DateParserStrategy(),
   merchantParser: const MerchantParserStrategy(),
+  clock: () => DateTime.now(),
 );
 
 /// The OCR use case: recognises text and parses it into a reviewable receipt.

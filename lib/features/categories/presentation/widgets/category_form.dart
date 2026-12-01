@@ -37,6 +37,8 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
   // Store the prefill display value (localized label) to detect real edits
   // vs locale changes.
   String? _prefillDisplayValue;
+  // Track if the user has edited the name field.
+  bool _nameEdited = false;
   String? _error;
   bool _saving = false;
 
@@ -48,6 +50,12 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
     _icon = category?.icon ?? CategoryIconField.initialIcon;
     _color = category?.colorValue ?? CategoryColorField.initialColor;
     _kind = category?.kind ?? TransactionKind.expense;
+    // Track edits to detect if user actually changed the name.
+    _name.addListener(() {
+      if (_prefilled && _name.text != _prefillDisplayValue) {
+        _nameEdited = true;
+      }
+    });
   }
 
   @override
@@ -59,24 +67,23 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
       _prefillDisplayValue = categoryLabel(context.l10n, widget.category!);
       _name.text = _prefillDisplayValue!;
       _prefilled = true;
+      _nameEdited = false; // Reset on prefill (e.g., locale change).
     }
   }
 
   @override
   void dispose() {
+    _name.removeListener(() {}); // Clear listener to avoid leaks.
     _name.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final existing = widget.category;
-    // Compare against the prefill display value (localized label). If the user
-    // didn't change the field from its prefilled value, keep the original
-    // canonical name. This prevents locale changes between open and save from
-    // corrupting the stored name (e.g. "Market" → "Groceries" if language switched).
-    final keptName = existing != null &&
-        _prefillDisplayValue != null &&
-        _name.text == _prefillDisplayValue;
+    // If the user never edited the name field (kept the prefilled localized
+    // label), keep the original canonical name. This prevents locale changes
+    // between open and save from corrupting the stored name.
+    final keptName = existing != null && !_nameEdited;
 
     setState(() {
       _saving = true;

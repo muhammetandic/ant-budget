@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 
 /// Translates between the `categories` table row and the [Category] entity.
@@ -11,7 +12,7 @@ abstract final class CategoryMapper {
     icon: dto.icon,
     colorValue: dto.colorValue,
     isDefault: dto.isDefault,
-    kind: dto.kind,
+    kind: dto.kind ?? TransactionKind.expense,
   );
 
   /// Builds an insert companion from a domain entity.

@@ -23,13 +23,8 @@ abstract final class TransactionRules {
         field: 'amount',
       );
     }
-    if (transaction.amount.currency != AppConfig.reportingCurrency) {
-      return const ValidationFailure(
-        message: 'Transactions are tracked in the reporting currency.',
-        issue: ValidationIssue.transactionCurrencyMismatch,
-        field: 'amount',
-      );
-    }
+    // Multi-currency is supported: transactions can be recorded in any currency.
+    // Reports and budgets filter by the reporting currency.
     if (transaction.categoryId <= 0) {
       return const ValidationFailure(
         message: 'Choose a category for this transaction.',

@@ -79,6 +79,11 @@ final class AmountCandidateCollector {
   /// OCR sometimes splits `350, 30` into two tokens because of the space after
   /// the comma. This detects when a token ends with a decimal separator (`,`
   /// or `.`) and the next token starts with digits, and merges them.
+  ///
+  /// Constraints to avoid false positives (e.g., "Qty: 100, Price: 200"):
+  /// 1. Gap between tokens must be only whitespace (no other characters).
+  /// 2. First token must look like a price: 1-4 digits before the separator.
+  /// 3. Second token must have exactly 1-2 digits (kuruş/cents).
   static List<_TokenMatch> _joinSpacedDecimals(
     String line,
     List<RegExpMatch> matches,
@@ -95,9 +100,34 @@ final class AmountCandidateCollector {
       if (i + 1 < matches.length &&
           (currentToken.endsWith(',') || currentToken.endsWith('.')) &&
           _isDigitsOnly(matches[i + 1].group(0)!)) {
-        // Merge: extend the current token to include the next token's digits
         final next = matches[i + 1];
-        final mergedToken = '$currentToken${next.group(0)}';
+        final nextToken = next.group(0)!;
+
+        // Constraint 1: gap between tokens must be only whitespace
+        final gap = line.substring(current.end, next.start);
+        if (!_isOnlyWhitespace(gap)) {
+          result.add(_TokenMatch(current.start, current.end, currentToken));
+          i++;
+          continue;
+        }
+
+        // Constraint 2: first token should have 1-4 digits before separator
+        final beforeSep = currentToken.substring(0, currentToken.length - 1);
+        if (!_isDigitsOnly(beforeSep) || beforeSep.length > 4 || beforeSep.isEmpty) {
+          result.add(_TokenMatch(current.start, current.end, currentToken));
+          i++;
+          continue;
+        }
+
+        // Constraint 3: second token should have 1-2 digits (cents/kuruş)
+        if (nextToken.length < 1 || nextToken.length > 2) {
+          result.add(_TokenMatch(current.start, current.end, currentToken));
+          i++;
+          continue;
+        }
+
+        // All constraints passed - merge the tokens
+        final mergedToken = '$currentToken$nextToken';
         result.add(_TokenMatch(current.start, next.end, mergedToken));
         i += 2;
       } else {
@@ -109,6 +139,8 @@ final class AmountCandidateCollector {
   }
 
   static bool _isDigitsOnly(String s) => RegExp(r'^\d+$').hasMatch(s);
+
+  static bool _isOnlyWhitespace(String s) => RegExp(r'^\s*$').hasMatch(s);
 
   /// Line indexes whose number *is* the total.
   ///

@@ -63,9 +63,15 @@ final class Money extends Equatable implements Comparable<Money> {
   Money times(int factor) => Money(minorUnits * factor, currency);
 
   /// Returns the ratio of this amount to [total] as a `0..n` factor.
+  ///
+  /// Throws [ArgumentError] if [total] is zero, since a ratio with a zero
+  /// denominator is undefined and indicates a programming error (e.g., a
+  /// budget limit of 0 should be handled by the caller).
   double ratioTo(Money total) {
     _assertSameCurrency(total);
-    if (total.minorUnits == 0) return 0;
+    if (total.minorUnits == 0) {
+      throw ArgumentError.value(total, 'total', 'Cannot compute ratio with zero total');
+    }
     return minorUnits / total.minorUnits;
   }
 

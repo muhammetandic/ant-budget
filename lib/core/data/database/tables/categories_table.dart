@@ -23,6 +23,9 @@ class Categories extends Table {
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
   /// Direction this category is meant for: expense or income.
+  ///
+  /// Nullable to support SQLite < 3.35 where ALTER TABLE ... NOT NULL DEFAULT
+  /// is not supported. The default is applied in the mapper when reading.
   TextColumn get kind =>
-      textEnum<TransactionKind>().withDefault(const Constant('expense'))();
+      textEnum<TransactionKind>().nullable()();
 }

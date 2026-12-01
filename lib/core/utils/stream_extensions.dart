@@ -29,7 +29,14 @@ extension StreamCombineX<T> on Stream<T> {
 
     void emitIfReady() {
       if (!hasSelf || !hasOther || controller.isClosed) return;
-      controller.add(combine(latestSelf as T, latestOther as U));
+      try {
+        controller.add(combine(latestSelf as T, latestOther as U));
+      } catch (e, st) {
+        // If combine throws, forward the error and close to trigger onCancel
+        // cleanup of upstream subscriptions.
+        controller.addError(e, st);
+        unawaited(controller.close());
+      }
     }
 
     void closeIfDone() {

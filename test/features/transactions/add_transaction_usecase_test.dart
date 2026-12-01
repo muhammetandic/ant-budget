@@ -114,18 +114,12 @@ void main() {
     expect(repository.saved, isEmpty);
   });
 
-  test('rejects a foreign currency before touching storage', () async {
+  test('accepts a foreign currency and stores it with original currency', () async {
     final result = await useCase(command(currency: Currency.usDollar));
 
-    expect(
-      result.failureOrNull,
-      isA<ValidationFailure>().having(
-        (failure) => failure.issue,
-        'issue',
-        ValidationIssue.transactionCurrencyMismatch,
-      ),
-    );
-    expect(repository.saved, isEmpty);
+    expect(result.isOk, isTrue);
+    expect(repository.saved, hasLength(1));
+    expect(repository.saved.first.amount.currency, Currency.usDollar);
   });
 
   test('rejects a category whose kind does not match', () async {

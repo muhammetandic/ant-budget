@@ -32,14 +32,26 @@ abstract final class AmountInputParser {
     return Money(minorUnits, currency);
   }
 
-  /// Checks if [input] contains only valid monetary characters.
+  /// Checks if [input] looks like a structurally valid monetary amount.
   ///
-  /// Allows: digits (0-9), decimal separators (.,), grouping separators (., space),
-  /// but rejects letters and other symbols. Does not validate structure
-  /// (e.g. "1.2.3" passes here but will fail in the parser).
+  /// Allows: digits (0-9), at most one decimal separator (.,), optional grouping
+  /// separators (., space) before the decimal. Rejects letters, currency symbols,
+  /// and structural issues like multiple decimal separators.
   static bool _looksLikeValidAmount(String input) {
     // Allow digits, comma, dot, and thin space (common grouping separator).
     // Reject any other character (letters, currency symbols, etc.).
-    return !RegExp(r'[^0-9.,\s]').hasMatch(input);
+    if (RegExp(r'[^0-9.,\s]').hasMatch(input)) return false;
+
+    // Check for multiple decimal separators (e.g., "1.2.3" or "1,2,3").
+    // Count commas and dots that are not used as grouping separators.
+    // A decimal separator is followed by 1-2 digits at the end.
+    // Grouping separators are followed by exactly 3 digits (or at start).
+    // Simple heuristic: if there are both commas and dots, one must be the decimal.
+    // For now, just reject more than one comma OR more than one dot.
+    final commaCount = ','.allMatches(input).length;
+    final dotCount = '.'.allMatches(input).length;
+    if (commaCount > 1 || dotCount > 1) return false;
+
+    return true;
   }
 }

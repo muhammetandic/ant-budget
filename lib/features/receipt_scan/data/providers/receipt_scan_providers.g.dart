@@ -129,7 +129,7 @@ final class ReceiptParserPipelineProvider
 }
 
 String _$receiptParserPipelineHash() =>
-    r'd9f0b272adb8c4ab3ba718587a96ecda8c496f05';
+    r'5ad51dd9636ac4d408a34a8b87edc741c9f682da';
 
 /// The OCR use case: recognises text and parses it into a reviewable receipt.
 

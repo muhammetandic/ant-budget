@@ -148,9 +148,11 @@ class GoogleDriveBackupService {
         throw const FormatException('Backup database is corrupt.');
       }
       final version = candidate.userVersion;
-      if (version < 1 || version > AppDatabase.categoryKindSchemaVersion) {
+      if (version < 1) {
         throw const FormatException('Backup database schema is unsupported.');
       }
+      // Allow forward compatibility: backup can be from a newer app version.
+      // The migration will run when the restored database is opened.
       if (requireCurrentSchema &&
           version != AppDatabase.categoryKindSchemaVersion) {
         throw const FormatException('Backup database has not been migrated.');
@@ -200,6 +202,11 @@ class GoogleDriveBackupService {
       if (!await previousFile.exists()) return;
       await validateDatabase(dbFile, requireCurrentSchema: true);
       await previousFile.delete();
+      // Also clean up rollback sidecars.
+      for (final suffix in ['-wal', '-shm']) {
+        final prevSidecar = File('${previousFile.path}$suffix');
+        if (await prevSidecar.exists()) await prevSidecar.delete();
+      }
     } catch (_) {
       // Keep the rollback file: it is the only copy of the pre-restore data.
     }
@@ -210,35 +217,55 @@ class GoogleDriveBackupService {
     final previousFile = File('${dbFile.path}.restore_previous');
     await _database.close();
 
-    // Preserve sidecar paths so we can restore them on rollback.
-    final sidecarPaths = <String>[];
-    for (final suffix in ['-wal', '-shm']) {
+    // Collect sidecar files to rename alongside the database.
+    final sidecarSuffixes = ['-wal', '-shm'];
+    final previousSidecars = <String, String>{};
+    for (final suffix in sidecarSuffixes) {
       final sidecar = File('${dbFile.path}$suffix');
-      if (await sidecar.exists()) sidecarPaths.add(sidecar.path);
+      if (await sidecar.exists()) {
+        previousSidecars[suffix] = '${previousFile.path}$suffix';
+      }
     }
 
     try {
-      if (await previousFile.exists()) await previousFile.delete();
-      if (await dbFile.exists()) await dbFile.rename(previousFile.path);
-      // Do NOT delete sidecars yet; keep them for potential rollback.
+      if (await previousFile.exists()) {
+        await previousFile.delete();
+        // Clean up any stale rollback sidecars.
+        for (final suffix in sidecarSuffixes) {
+          final prevSidecar = File('${previousFile.path}$suffix');
+          if (await prevSidecar.exists()) await prevSidecar.delete();
+        }
+      }
+      if (await dbFile.exists()) {
+        // Rename main database to rollback copy.
+        await dbFile.rename(previousFile.path);
+        // Rename sidecars alongside the database.
+        for (final entry in previousSidecars.entries) {
+          final sidecar = File('${dbFile.path}${entry.key}');
+          final dest = File(entry.value);
+          if (await sidecar.exists()) await sidecar.rename(dest.path);
+        }
+      }
+      // Move new database into place.
       await stagedFile.rename(dbFile.path);
       // Validate the new database BEFORE removing rollback/sidecars.
       await _validateDatabase(dbFile);
-      // Validation passed: now safe to remove rollback copy and old sidecars.
+      // Validation passed: now safe to remove rollback copy and its sidecars.
       if (await previousFile.exists()) await previousFile.delete();
-      for (final path in sidecarPaths) {
-        await File(path).delete();
+      for (final suffix in sidecarSuffixes) {
+        final prevSidecar = File('${previousFile.path}$suffix');
+        if (await prevSidecar.exists()) await prevSidecar.delete();
       }
     } catch (_) {
-      // Validation failed or rename failed: restore original DB and sidecars.
+      // Validation failed or rename failed: restore original DB and its sidecars.
       if (await previousFile.exists()) {
         if (await dbFile.exists()) await dbFile.delete();
         await previousFile.rename(dbFile.path);
-        for (final path in sidecarPaths) {
-          // Best-effort restore of sidecars.
-          try {
-            await File(path).create();
-          } catch (_) {}
+        // Restore sidecars alongside the database.
+        for (final entry in previousSidecars.entries) {
+          final sidecar = File(entry.value);
+          final dest = File('${dbFile.path}${entry.key}');
+          if (await sidecar.exists()) await sidecar.rename(dest.path);
         }
       }
       rethrow;
@@ -254,6 +281,11 @@ class GoogleDriveBackupService {
     final previousFile = File('${dbFile.path}.restore_previous');
     await validateDatabase(dbFile, requireCurrentSchema: true);
     if (await previousFile.exists()) await previousFile.delete();
+    // Also clean up rollback sidecars.
+    for (final suffix in ['-wal', '-shm']) {
+      final prevSidecar = File('${previousFile.path}$suffix');
+      if (await prevSidecar.exists()) await prevSidecar.delete();
+    }
   }
 
   /// Failure used when Google Drive did not grant access to the app folder.

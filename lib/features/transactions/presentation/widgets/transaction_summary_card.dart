@@ -125,6 +125,6 @@ class _SummaryItem extends StatelessWidget {
       Theme.of(context).textTheme.bodySmall ?? const TextStyle(fontSize: 11);
 
   TextStyle themeValue(BuildContext context) =>
-      Theme.of(context).textTheme.titleMedium!
+      (Theme.of(context).textTheme.titleMedium ?? const TextStyle(fontSize: 18))
           .copyWith(fontWeight: FontWeight.w700, fontSize: 18);
 }

@@ -6,10 +6,11 @@ import 'package:ant_budget/features/receipt_scan/domain/parsing/merchant_parser_
 import 'package:ant_budget/features/receipt_scan/domain/parsing/receipt_parser_pipeline.dart';
 import 'package:ant_budget/features/receipt_scan/domain/values/ocr_raw_text.dart';
 
-ReceiptParserPipeline buildPipeline() => ReceiptParserPipeline(
+ReceiptParserPipeline buildPipeline({DateTime Function()? clock}) => ReceiptParserPipeline(
   amountParser: const AmountParserStrategy(),
   dateParser: const DateParserStrategy(),
   merchantParser: const MerchantParserStrategy(),
+  clock: clock,
 );
 
 void main() {
@@ -39,13 +40,14 @@ TOTAL 120,00
       expect(result.isErr, isTrue);
     });
 
-    test('falls back to the current date when none is readable', () {
-      final receipt = buildPipeline()
+    test('falls back to the provided clock when no date is readable', () {
+      final fixedDate = DateTime(2026, 10, 15);
+      final receipt = buildPipeline(clock: () => fixedDate)
           .parse(OcrRawText.fromText('TOTAL 15,00'))
           .valueOrNull;
 
       expect(receipt, isNotNull);
-      expect(receipt!.purchasedAt.year, DateTime.now().year);
+      expect(receipt!.purchasedAt, fixedDate);
     });
   });
 }

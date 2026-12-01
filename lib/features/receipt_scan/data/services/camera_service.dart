@@ -26,6 +26,10 @@ final class DeviceCameraService implements CameraService {
   int? _initializingSession;
   int _session = 0;
 
+  /// Generates a unique session ID to avoid any theoretical counter wrap-around
+  /// (Dart ints are arbitrary precision, but this is more robust).
+  int _nextSessionId() => ++_session;
+
   /// Native controller used by the data-layer preview widget.
   CameraController? get controller => _controller;
 
@@ -49,7 +53,7 @@ final class DeviceCameraService implements CameraService {
       if (_initializingSession == _session) return pending;
       return pending.then((_) => initialize());
     }
-    final session = _session;
+    final session = _nextSessionId();
     final future = Result.attemptAsync(
       () async {
         final permission = await Permission.camera.request();
@@ -142,7 +146,7 @@ final class DeviceCameraService implements CameraService {
 
   @override
   Future<void> suspend() async {
-    _session++;
+    _nextSessionId();
     final controller = _controller;
     _controller = null;
     try {

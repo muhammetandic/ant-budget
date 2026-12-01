@@ -58,8 +58,9 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   bool _saving = false;
   bool _prefilledAmount = false;
   String? _error;
-  // Current merchant name for category suggestion (updates as user types).
-  String _currentMerchant = '';
+  // Merchant name used for category suggestion. Starts as the OCR result and
+  // only updates when the user finishes editing the field (not on every keystroke).
+  String _suggestionMerchant = '';
 
   @override
   void initState() {
@@ -67,19 +68,9 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     final receipt = widget.receipt;
     _amount = TextEditingController();
     _merchant = TextEditingController(text: receipt.merchantName ?? '');
-    _currentMerchant = receipt.merchantName ?? '';
+    _suggestionMerchant = receipt.merchantName ?? '';
     _description = TextEditingController(text: receipt.merchantName ?? '');
     _date = receipt.purchasedAt;
-    // When the merchant field changes, update the suggestion by rebuilding.
-    _merchant.addListener(_onMerchantChanged);
-  }
-
-  void _onMerchantChanged() {
-    if (!mounted) return;
-    final newMerchant = _merchant.text.trim();
-    if (newMerchant != _currentMerchant) {
-      setState(() => _currentMerchant = newMerchant);
-    }
   }
 
   @override
@@ -90,8 +81,6 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     if (_prefilledAmount) return;
     _prefilledAmount = true;
     final currency = widget.receipt.total.currency;
-    // No exchange rate exists. A foreign total must be entered manually.
-    if (currency != AppConfig.reportingCurrency) return;
     _amount.text = MoneyFormatter.formatMinorUnits(
       widget.receipt.total.minorUnits,
       currency,
@@ -102,10 +91,16 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   @override
   void dispose() {
     _amount.dispose();
-    _merchant.removeListener(_onMerchantChanged);
     _merchant.dispose();
     _description.dispose();
     super.dispose();
+  }
+
+  void _onMerchantEditingComplete() {
+    final newMerchant = _merchant.text.trim();
+    if (newMerchant != _suggestionMerchant) {
+      setState(() => _suggestionMerchant = newMerchant);
+    }
   }
 
   Future<void> _pickDate() async {
@@ -120,19 +115,10 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   }
 
   Future<void> _save(int? suggestion) async {
-    final currency = AppConfig.reportingCurrency;
     final receiptCurrency = widget.receipt.total.currency;
-    if (receiptCurrency != currency) {
-      setState(() {
-        _error = context.l10n.errorReceiptCurrency(
-          receiptCurrency.code,
-          currency.code,
-        );
-      });
-      return;
-    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final amount = AmountInputParser.tryParse(_amount.text, currency: currency);
+    // Parse with the receipt's original currency (may differ from reporting currency).
+    final amount = AmountInputParser.tryParse(_amount.text, currency: receiptCurrency);
     // An untouched dropdown keeps the suggestion that filled it in.
     final categoryId = _categoryId ?? suggestion;
     if (amount == null || categoryId == null) {
@@ -186,9 +172,10 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     final expenseCategories = categories.requireValue
         .where((c) => c.kind == TransactionKind.expense)
         .toList(growable: false);
-    // Use the current merchant text (updated as user types) for suggestions.
+    // Use the merchant name from OCR (or user's final edit) for suggestions.
+    // Does NOT update on every keystroke to prevent dropdown flicker.
     final suggestion = ref.watch(
-      suggestedCategoryProvider(_currentMerchant.isEmpty ? null : _currentMerchant),
+      suggestedCategoryProvider(_suggestionMerchant.isEmpty ? null : _suggestionMerchant),
     );
     final safeSuggestion = expenseCategories.any((c) => c.id == suggestion)
         ? suggestion
@@ -226,6 +213,7 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
           TextFormField(
             controller: _merchant,
             decoration: InputDecoration(labelText: l10n.fieldMerchant),
+            onEditingComplete: _onMerchantEditingComplete,
           ),
           const SizedBox(height: 16),
           TextFormField(

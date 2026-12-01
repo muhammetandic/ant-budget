@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/app/app_composition.dart';
@@ -47,20 +48,47 @@ void main() {
           .insert(TransactionMapper.toCompanion(transaction));
     }
 
+    final router = GoRouter(routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: Text('Dashboard')),
+      ),
+    ]);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...appProviderOverrides,
           appDatabaseProvider.overrideWithValue(database),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           locale: const Locale('tr'),
           localizationsDelegates: [
             ...AppLocalizations.localizationsDelegates,
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
+          routerConfig: router,
+          builder: (context, child) => Scaffold(body: child!),
+        ),
+      ),
+    );
+    // Navigate to the review form route.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...appProviderOverrides,
+          appDatabaseProvider.overrideWithValue(database),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('tr'),
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (context, child) => Scaffold(
             body: ReceiptReviewForm(
               receipt: ScannedReceipt(
                 total: total,
@@ -113,17 +141,13 @@ void main() {
     expect(selectedCategory(tester), isNull);
   });
 
-  testWidgets('refuses to convert a foreign currency receipt', (tester) async {
+  testWidgets('prefills foreign currency amount', (tester) async {
     await pumpForm(tester, 'ŞOK', total: const Money(29390, Currency.usDollar));
 
     final amount = tester
         .widget<TextFormField>(find.byType(TextFormField).at(1))
         .controller!;
-    expect(amount.text, isEmpty);
-
-    await tester.tap(find.byType(PrimaryActionButton));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('USD'), findsWidgets);
+    // Amount should be prefilled with the foreign currency value.
+    expect(amount.text, isNotEmpty);
   });
 }
