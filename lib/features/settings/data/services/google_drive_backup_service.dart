@@ -298,9 +298,31 @@ class GoogleDriveBackupService {
   Failure _mapError(Object error, StackTrace stackTrace) =>
       FailureMapper.map(error, stackTrace);
 
+  /// Runs an authorization call without letting adapter exceptions escape.
+  ///
+  /// Google Sign-In throws `GoogleSignInException` from `authorizationHeaders`
+  /// when the user cancels or a scope is rejected. Every public operation has
+  /// a result-shaped contract, so the exception becomes a [Failure] here.
+  Future<({http.Client? client, Failure? failure})> _authorizedClient({
+    bool promptIfNecessary = false,
+  }) async {
+    try {
+      final client = await _getAuthClient(
+        promptIfNecessary: promptIfNecessary,
+      );
+      return (client: client, failure: null);
+    } catch (error, stackTrace) {
+      return (client: null, failure: _mapError(error, stackTrace));
+    }
+  }
+
   /// Backs up the database to Google Drive.
   Future<BackupResult> backup() async {
-    final client = await _getAuthClient(promptIfNecessary: true);
+    final auth = await _authorizedClient(promptIfNecessary: true);
+    if (auth.failure != null) {
+      return BackupFailure(failure: auth.failure!);
+    }
+    final client = auth.client;
     if (client == null) {
       return const BackupFailure(failure: _authorizationFailure);
     }
@@ -349,8 +371,9 @@ class GoogleDriveBackupService {
 
   /// Lists available backups in Google Drive.
   Future<List<BackupFile>> listBackups() async {
-    final client = await _getAuthClient();
-    if (client == null) return [];
+    final auth = await _authorizedClient();
+    final client = auth.client;
+    if (auth.failure != null || client == null) return [];
 
     try {
       final driveApi = drive.DriveApi(client);
@@ -384,7 +407,11 @@ class GoogleDriveBackupService {
 
   /// Restores the database from a Google Drive backup.
   Future<RestoreResult> restore(BackupFile backupFile) async {
-    final client = await _getAuthClient(promptIfNecessary: true);
+    final auth = await _authorizedClient(promptIfNecessary: true);
+    if (auth.failure != null) {
+      return RestoreFailure(failure: auth.failure!);
+    }
+    final client = auth.client;
     if (client == null) {
       return const RestoreFailure(failure: _authorizationFailure);
     }
@@ -424,8 +451,9 @@ class GoogleDriveBackupService {
 
   /// Deletes a backup from Google Drive.
   Future<bool> deleteBackup(String fileId) async {
-    final client = await _getAuthClient(promptIfNecessary: true);
-    if (client == null) return false;
+    final auth = await _authorizedClient(promptIfNecessary: true);
+    final client = auth.client;
+    if (auth.failure != null || client == null) return false;
 
     try {
       await drive.DriveApi(client).files.delete(fileId);
