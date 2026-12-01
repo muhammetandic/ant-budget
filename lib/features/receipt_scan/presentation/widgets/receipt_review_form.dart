@@ -234,7 +234,7 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
           DropdownButtonFormField<int>(
             // Controlled value: a fresh suggestion updates an untouched field,
             // while an explicit choice survives later suggestion changes.
-            value: _categoryChosen ? _categoryId : suggestion,
+            initialValue: _categoryChosen ? _categoryId : suggestion,
             decoration: InputDecoration(labelText: l10n.fieldCategory),
             items: [
               for (final category in items)
