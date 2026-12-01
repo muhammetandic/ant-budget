@@ -1,8 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/app/app_composition.dart';
+import 'package:ant_budget/app/router/app_routes.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
 import 'package:ant_budget/core/values/currency.dart';
@@ -128,5 +130,60 @@ void main() {
     // Editing a scanned transaction keeps its provenance.
     expect(rows.single.receiptMerchant, 'Migros');
     expect(rows.single.receiptImagePath, '/tmp/receipt.jpg');
+  });
+
+  testWidgets('saving after a deep link returns to the overview', (
+    tester,
+  ) async {
+    final database = AppDatabase(
+      NativeDatabase.memory(),
+      seeders: const [DefaultCategorySeeder()],
+    );
+    addTearDown(() => shutDown(tester, database));
+    final router = GoRouter(
+      initialLocation: AppRoutes.addTransaction,
+      routes: [
+        GoRoute(
+          path: AppRoutes.dashboard,
+          builder: (_, _) => const Scaffold(body: Text('Dashboard')),
+        ),
+        GoRoute(
+          path: AppRoutes.addTransaction,
+          builder: (_, _) => const TransactionFormScreen(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...appProviderOverrides,
+          appDatabaseProvider.overrideWithValue(database),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('tr'),
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, '250');
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Market').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dashboard'), findsOneWidget);
+    final rows = await database.select(database.transactions).get();
+    expect(rows, hasLength(1));
   });
 }

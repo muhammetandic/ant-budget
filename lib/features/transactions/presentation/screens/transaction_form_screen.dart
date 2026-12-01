@@ -82,6 +82,18 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     );
   }
 
+  /// Returns to the previous screen, or to the overview on direct entry.
+  void _leave() {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) {
+      Navigator.of(context).pop();
+    } else if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(AppRoutes.dashboard);
+    }
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final amount = AmountInputParser.tryParse(
@@ -106,7 +118,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         _error = failureMessageOf(context, failure);
         _submitting = false;
       }),
-      (_) => Navigator.of(context).pop(),
+      (_) => _leave(),
     );
   }
 
@@ -154,13 +166,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         title: widget.initial == null
             ? l10n.addTransactionTitle
             : l10n.editTransactionTitle,
-        onBack: () {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go(AppRoutes.dashboard);
-          }
-        },
+        onBack: _leave,
       ),
       body: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
