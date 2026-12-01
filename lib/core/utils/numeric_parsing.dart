@@ -40,6 +40,7 @@ int? parseAmountToMinorUnits(String rawToken, {int decimalDigits = 2}) {
 
   var wholePart = digitsAndSeparators;
   var fractionPart = '';
+  String? usedDecimalSeparator;
 
   if (decimalSeparatorIndex >= 0) {
     final fractionCandidate = digitsAndSeparators.substring(
@@ -50,10 +51,14 @@ int? parseAmountToMinorUnits(String rawToken, {int decimalDigits = 2}) {
         fractionCandidate.length <= decimalDigits &&
         !fractionCandidate.contains(RegExp(r'[.,]'));
     if (isDecimal) {
+      usedDecimalSeparator = digitsAndSeparators[decimalSeparatorIndex];
       wholePart = digitsAndSeparators.substring(0, decimalSeparatorIndex);
       fractionPart = fractionCandidate;
     }
   }
+
+  // Misread tokens like `12.34.56` must not silently become `123456`.
+  if (!_hasValidGrouping(wholePart, usedDecimalSeparator)) return null;
 
   final wholeDigits = wholePart.replaceAll(RegExp(r'[^0-9]'), '');
   final fractionDigits = fractionPart.replaceAll(RegExp(r'[^0-9]'), '');
@@ -69,6 +74,28 @@ int? parseAmountToMinorUnits(String rawToken, {int decimalDigits = 2}) {
       : int.tryParse(paddedFraction.substring(0, decimalDigits)) ?? 0;
 
   return whole * scale + fraction;
+}
+
+/// Whether [whole] uses separators only as thousands groups.
+bool _hasValidGrouping(String whole, String? decimalSeparator) {
+  if (whole.isEmpty) return true;
+  final dots = '.'.allMatches(whole).length;
+  final commas = ','.allMatches(whole).length;
+  if (decimalSeparator == '.' && dots > 0) return false;
+  if (decimalSeparator == ',' && commas > 0) return false;
+
+  final groupSeparator = switch (decimalSeparator) {
+    '.' => ',',
+    ',' => '.',
+    _ when dots > 0 => '.',
+    _ when commas > 0 => ',',
+    _ => null,
+  };
+  if (groupSeparator == null) return RegExp(r'^\d+$').hasMatch(whole);
+
+  final groups = whole.split(groupSeparator);
+  if (!RegExp(r'^\d+$').hasMatch(groups.first)) return false;
+  return groups.skip(1).every((group) => RegExp(r'^\d{3}$').hasMatch(group));
 }
 
 int _pow10(int exponent) {

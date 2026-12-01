@@ -22,7 +22,7 @@ abstract final class AmountInputParser {
 
     // Validate character set: only digits, decimal/grouping separators allowed.
     // This rejects "12abc", "1.2.3.4", "1,2,3", etc. before parsing.
-    if (!_looksLikeValidAmount(trimmed)) return null;
+    if (!_looksLikeValidAmount(trimmed, currency.decimalDigits)) return null;
 
     final minorUnits = parseAmountToMinorUnits(
       trimmed,
@@ -32,26 +32,63 @@ abstract final class AmountInputParser {
     return Money(minorUnits, currency);
   }
 
-  /// Checks if [input] looks like a structurally valid monetary amount.
+  /// Checks if [input] is structurally valid for [decimalDigits] fraction digits.
   ///
-  /// Allows: digits (0-9), at most one decimal separator (.,), optional grouping
-  /// separators (., space) before the decimal. Rejects letters, currency symbols,
-  /// and structural issues like multiple decimal separators.
-  static bool _looksLikeValidAmount(String input) {
-    // Allow digits, comma, dot, and thin space (common grouping separator).
-    // Reject any other character (letters, currency symbols, etc.).
+  /// The last dot/comma is the decimal separator when it is followed by no
+  /// more than [decimalDigits] digits. Earlier separators of the same kind and
+  /// all separators of the other kind must then group thousands in threes:
+  /// `1.234.567,89` and `1,234,567.89` both pass, `1.2.3` does not.
+  static bool _looksLikeValidAmount(String input, int decimalDigits) {
+    // Reject letters, currency symbols and any other stray character.
     if (RegExp(r'[^0-9.,\s]').hasMatch(input)) return false;
 
-    // Check for multiple decimal separators (e.g., "1.2.3" or "1,2,3").
-    // Count commas and dots that are not used as grouping separators.
-    // A decimal separator is followed by 1-2 digits at the end.
-    // Grouping separators are followed by exactly 3 digits (or at start).
-    // Simple heuristic: if there are both commas and dots, one must be the decimal.
-    // For now, just reject more than one comma OR more than one dot.
-    final commaCount = ','.allMatches(input).length;
-    final dotCount = '.'.allMatches(input).length;
-    if (commaCount > 1 || dotCount > 1) return false;
+    // Spaces are grouping separators; ignore them for the structural check.
+    final compact = input.replaceAll(RegExp(r'\s'), '');
+    if (compact.isEmpty) return false;
 
-    return true;
+    final lastDot = compact.lastIndexOf('.');
+    final lastComma = compact.lastIndexOf(',');
+    final hasDot = lastDot >= 0;
+    final hasComma = lastComma >= 0;
+
+    String? decimalSeparator;
+    if (hasDot && hasComma) {
+      decimalSeparator = lastDot > lastComma ? '.' : ',';
+    } else if (hasDot || hasComma) {
+      final separator = hasDot ? '.' : ',';
+      final trailingDigits = compact.length - (hasDot ? lastDot : lastComma) - 1;
+      // A single separator followed by up to [decimalDigits] digits is a
+      // decimal point. More digits means a thousands group (e.g. `1.234`).
+      if (trailingDigits <= decimalDigits) decimalSeparator = separator;
+    }
+
+    var wholePart = compact;
+    var fractionPart = '';
+    if (decimalSeparator != null) {
+      final decimalIndex = compact.lastIndexOf(decimalSeparator);
+      wholePart = compact.substring(0, decimalIndex);
+      fractionPart = compact.substring(decimalIndex + 1);
+      if (wholePart.isEmpty && !compact.startsWith(decimalSeparator)) {
+        return false;
+      }
+      // A separator of the same kind before the decimal cannot be grouping.
+      if (wholePart.isNotEmpty && wholePart.contains(decimalSeparator)) {
+        return false;
+      }
+      if (fractionPart.isNotEmpty &&
+          (!RegExp(r'^\d+$').hasMatch(fractionPart) ||
+              fractionPart.length > decimalDigits)) {
+        return false;
+      }
+    }
+
+    if (wholePart.isEmpty) return true;
+    final groupSeparator = decimalSeparator == '.' ? ',' : '.';
+    if (!wholePart.contains(groupSeparator)) {
+      return RegExp(r'^\d+$').hasMatch(wholePart);
+    }
+    final groups = wholePart.split(groupSeparator);
+    if (!RegExp(r'^\d+$').hasMatch(groups.first)) return false;
+    return groups.skip(1).every((group) => RegExp(r'^\d{3}$').hasMatch(group));
   }
 }

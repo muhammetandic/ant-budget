@@ -27,6 +27,12 @@ void main() {
       expect(parseAmountToMinorUnits('1,234.56'), 123456);
     });
 
+    test('rejects malformed grouping instead of silently misreading it', () {
+      expect(parseAmountToMinorUnits('12.34.56'), isNull);
+      expect(parseAmountToMinorUnits('1.2.3'), isNull);
+      expect(parseAmountToMinorUnits('1.234.567,89'), 123456789);
+    });
+
     test('returns null for non numeric text', () {
       expect(parseAmountToMinorUnits('Total'), isNull);
     });
