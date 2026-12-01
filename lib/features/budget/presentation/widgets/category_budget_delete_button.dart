@@ -61,12 +61,15 @@ class CategoryBudgetDeleteButton extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
+    // Capture before await: widget may unmount when stream updates.
     final messenger = ScaffoldMessenger.of(context);
+    final onDeletedCallback = onDeleted;
     final result = await ref.read(deleteCategoryBudgetUseCaseProvider)(
       period: period,
       categoryId: categoryId,
     );
-    if (!context.mounted) return;
+    // onDeleted() must run even if widget unmounted (closes modal sheet).
+    // SnackBar uses captured messenger which is safe after unmount.
     result.fold(
       (failure) => messenger.showSnackBar(
         SnackBar(content: Text(failureMessageOf(context, failure))),
@@ -75,7 +78,7 @@ class CategoryBudgetDeleteButton extends ConsumerWidget {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.budgetCategoryDeleted)),
         );
-        onDeleted();
+        onDeletedCallback();
       },
     );
   }

@@ -564,6 +564,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İşlem türüyle eşleşen bir kategori seçin.';
 
   @override
+  String get errorCategoryKindChangeBlocked =>
+      'Bütçeleri silmeden kategoriyi gelire çeviremezsiniz. Önce bütçeleri silin.';
+
+  @override
   String get errorPersonEmpty => 'Bir kişi adı girin.';
 
   @override

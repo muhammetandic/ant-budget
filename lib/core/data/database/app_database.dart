@@ -118,7 +118,8 @@ class AppDatabase extends _$AppDatabase {
       // `category_budgets.category_id` (and the guard on
       // `transactions.category_id`) only exists while this is set.
       await customStatement('PRAGMA foreign_keys = ON');
-      if (!details.wasCreated) return;
+      // Seeders are now idempotent; run on every open to recover from partial
+      // seeding failures on first launch.
       for (final seeder in _seeders) {
         await seeder.seed(this);
       }

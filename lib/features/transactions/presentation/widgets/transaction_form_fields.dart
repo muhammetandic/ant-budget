@@ -75,7 +75,8 @@ class TransactionFormFields extends StatelessWidget {
         const SizedBox(height: 16),
         DropdownButtonFormField<int>(
           key: ValueKey(kind),
-          initialValue: categoryId,
+          initialValue:
+              categories.any((c) => c.id == categoryId) ? categoryId : null,
           decoration: InputDecoration(labelText: l10n.fieldCategory),
           items: [
             for (final category in categories)

@@ -32,4 +32,7 @@ abstract interface class CategoryRepository {
 
   /// Deletes [id] only when no transaction references it, atomically.
   Future<Result<DeleteCategoryOutcome, Failure>> deleteIfUnused(int id);
+
+  /// Returns the number of category budgets referencing [categoryId].
+  Future<int> countBudgets(int categoryId);
 }

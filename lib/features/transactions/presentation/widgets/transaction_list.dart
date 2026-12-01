@@ -29,6 +29,7 @@ class TransactionList extends ConsumerWidget {
     this.limit,
     this.emptyMessage,
     this.groupByDay = false,
+    this.enableSwipeToDelete = false,
   });
 
   final YearMonth period;
@@ -36,6 +37,7 @@ class TransactionList extends ConsumerWidget {
   final int? limit;
   final String? emptyMessage;
   final bool groupByDay;
+  final bool enableSwipeToDelete;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,7 +118,7 @@ class TransactionList extends ConsumerWidget {
       onTap: () => _openEditor(context, transaction),
     );
     final id = transaction.id;
-    if (shrinkWrap || id == null) return tile;
+    if (!enableSwipeToDelete || id == null) return tile;
 
     return Dismissible(
       key: ValueKey(id),

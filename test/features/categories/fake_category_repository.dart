@@ -21,6 +21,9 @@ final class FakeCategoryRepository implements CategoryRepository {
   /// Ids the fake reports as already missing.
   final Set<int> missingIds = {};
 
+  /// Budget counts the fake reports per category id.
+  final Map<int, int> budgetCounts = {};
+
   int saveResult = 7;
 
   final Map<int, Category> categoriesById = {};
@@ -65,4 +68,7 @@ final class FakeCategoryRepository implements CategoryRepository {
     deleted.add(id);
     return Result.success(DeleteCategoryOutcome.deleted);
   }
+
+  @override
+  Future<int> countBudgets(int categoryId) async => budgetCounts[categoryId] ?? 0;
 }

@@ -201,6 +201,8 @@
   "errorCategoryNameTooLong": "Ad en fazla 60 karakter olabilir.",
   "errorCategoryInUse": "Bu kategori işlemlerde kullanıldığı için silinemez.",
   "errorCategoryKindMismatch": "İşlem türüyle eşleşen bir kategori seçin.",
+  "errorCategoryKindChangeBlocked":
+      "Bütçeleri silmeden kategoriyi gelire çeviremezsiniz. Önce bütçeleri silin.",
   "errorPersonEmpty": "Bir kişi adı girin.",
   "errorDebtNotFound": "Bu borç kaydı artık mevcut değil.",
   "errorReceiptCurrency":

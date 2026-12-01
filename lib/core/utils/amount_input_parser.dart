@@ -83,7 +83,11 @@ abstract final class AmountInputParser {
     }
 
     if (wholePart.isEmpty) return true;
-    final groupSeparator = decimalSeparator == '.' ? ',' : '.';
+    // Determine group separator: if decimalSeparator is known, the other is grouping.
+    // If no decimalSeparator, detect from the separator present in wholePart.
+    final groupSeparator = (decimalSeparator != null)
+        ? (decimalSeparator == '.' ? ',' : '.')
+        : (wholePart.contains(',') ? ',' : '.');
     if (!wholePart.contains(groupSeparator)) {
       return RegExp(r'^\d+$').hasMatch(wholePart);
     }

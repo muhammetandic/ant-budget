@@ -1,5 +1,6 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
+import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
 
@@ -38,6 +39,38 @@ final class SaveCategoryUseCase {
           ),
         ),
       );
+    }
+
+    // If updating an existing category and changing kind from expense to income,
+    // reject if category budgets exist (budgets are expense-only).
+    if (category.id != null) {
+      return _repository.getById(category.id!).flatMapResult((existing) async {
+        if (existing.kind == TransactionKind.expense &&
+            category.kind == TransactionKind.income) {
+          final budgetCount = await _repository.countBudgets(category.id!);
+          if (budgetCount > 0) {
+            return Result.failure(
+              ValidationFailure(
+                message:
+                    'Cannot change category to income while budgets exist. '
+                    'Delete the budgets first.',
+                issue: ValidationIssue.categoryKindChangeBlocked,
+                field: 'kind',
+              ),
+            );
+          }
+        }
+        return _repository.save(
+          Category(
+            id: category.id,
+            name: name,
+            icon: category.icon,
+            colorValue: category.colorValue,
+            isDefault: category.isDefault,
+            kind: category.kind,
+          ),
+        );
+      });
     }
 
     // The domain normalises the name, so two spellings of the same input cannot

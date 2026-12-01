@@ -49,6 +49,7 @@ class ReceiptReviewForm extends ConsumerStatefulWidget {
 
 class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   final _formKey = GlobalKey<FormState>();
+  final _categoryFieldKey = GlobalKey<FormFieldState<int>>();
   late final TextEditingController _amount;
   late final TextEditingController _merchant;
   late final TextEditingController _description;
@@ -62,6 +63,7 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
   // Merchant name used for category suggestion. Starts as the OCR result and
   // only updates when the user finishes editing the field (not on every keystroke).
   String _suggestionMerchant = '';
+  int? _lastSuggestion;
 
   @override
   void initState() {
@@ -183,6 +185,18 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
     final l10n = context.l10n;
     final palette = context.designPalette;
     final language = l10n.localeName;
+
+    // Sync form field with suggestion when user hasn't made an explicit choice.
+    // Use post-frame callback to avoid setState during build.
+    if (!_categoryChosen && suggestion != _lastSuggestion) {
+      _lastSuggestion = suggestion;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_categoryChosen) {
+          _categoryFieldKey.currentState?.didChange(suggestion);
+        }
+      });
+    }
+
     return Form(
       key: _formKey,
       child: ListView(
@@ -232,8 +246,8 @@ class _ReceiptReviewFormState extends ConsumerState<ReceiptReviewForm> {
             onTap: _pickDate,
           ),
           DropdownButtonFormField<int>(
-            // Controlled value: a fresh suggestion updates an untouched field,
-            // while an explicit choice survives later suggestion changes.
+            key: _categoryFieldKey,
+            // initialValue only used on first build; subsequent updates via didChange.
             initialValue: _categoryChosen ? _categoryId : suggestion,
             decoration: InputDecoration(labelText: l10n.fieldCategory),
             items: [

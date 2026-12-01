@@ -83,6 +83,9 @@ enum ValidationIssue {
   /// A transaction's kind does not match the selected category's kind.
   categoryKindMismatch,
 
+  /// Changing category kind from expense to income is blocked by existing budgets.
+  categoryKindChangeBlocked,
+
   /// A debt or claim was submitted without a person name.
   personEmpty,
 }

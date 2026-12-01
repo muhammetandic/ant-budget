@@ -7,18 +7,32 @@ import 'package:ant_budget/features/categories/domain/entities/category.dart';
 
 /// Populates the database with the categories the app ships with.
 ///
-/// Registered by the composition root (`appProviderOverrides`) and executed once
-/// by `AppDatabase.beforeOpen` for a freshly created database.
+/// Registered by the composition root (`appProviderOverrides`) and executed
+/// by `AppDatabase.beforeOpen`. Idempotent: safe to run on every open.
 final class DefaultCategorySeeder implements DatabaseSeeder {
   const DefaultCategorySeeder();
 
   @override
-  Future<void> seed(AppDatabase database) => database.batch((batch) {
-    batch.insertAll(
-      database.categories,
-      defaultCategories.map(CategoryMapper.toCompanion).toList(growable: false),
-    );
-  });
+  Future<void> seed(AppDatabase database) async {
+    // Check if default categories already exist (by icon, which is stable).
+    final existingIcons = await database.customSelect(
+      'SELECT icon FROM categories WHERE is_default = 1',
+    ).get();
+    final existingIconSet = existingIcons
+        .map((r) => r.data['icon'] as String)
+        .toSet();
+
+    final toInsert = defaultCategories
+        .where((c) => !existingIconSet.contains(c.icon.name))
+        .map(CategoryMapper.toCompanion)
+        .toList(growable: false);
+
+    if (toInsert.isNotEmpty) {
+      await database.batch((batch) {
+        batch.insertAll(database.categories, toInsert);
+      });
+    }
+  }
 }
 
 /// Categories available out of the box.

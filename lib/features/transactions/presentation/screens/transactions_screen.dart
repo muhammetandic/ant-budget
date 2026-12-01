@@ -36,6 +36,7 @@ class TransactionsScreen extends ConsumerWidget {
               period: month,
               groupByDay: true,
               shrinkWrap: true,
+              enableSwipeToDelete: true,
             ),
           ),
         ],

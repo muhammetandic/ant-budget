@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -87,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1117,6 +1115,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a category that matches the transaction type.'**
   String get errorCategoryKindMismatch;
+
+  /// No description provided for @errorCategoryKindChangeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot change category to income while budgets exist. Delete the budgets first.'**
+  String get errorCategoryKindChangeBlocked;
 
   /// No description provided for @errorPersonEmpty.
   ///

@@ -261,6 +261,8 @@
   "errorCategoryNameTooLong": "The name can be at most 60 characters.",
   "errorCategoryInUse": "This category is used by transactions, so it cannot be deleted.",
   "errorCategoryKindMismatch": "Choose a category that matches the transaction type.",
+  "errorCategoryKindChangeBlocked":
+      "Cannot change category to income while budgets exist. Delete the budgets first.",
   "errorPersonEmpty": "Enter a person's name.",
   "errorDebtNotFound": "That debt entry no longer exists.",
   "errorReceiptCurrency":

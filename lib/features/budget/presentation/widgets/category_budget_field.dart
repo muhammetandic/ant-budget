@@ -38,9 +38,10 @@ class CategoryBudgetField extends ConsumerWidget {
         final expenseCategories = items
             .where((category) => category.kind == TransactionKind.expense)
             .toList(growable: false);
-        // Key changes when the available categories change, forcing a new
-        // FormFieldState and clearing any stale value not in the new list.
-        final categoriesKey = ObjectKey(expenseCategories.map((c) => c.id).toList());
+        // Stable key based on category IDs; avoids new List allocation every build.
+        final categoriesKey = ValueKey(
+          expenseCategories.map((c) => c.id).join(','),
+        );
         return DropdownButtonFormField<int>(
           key: categoriesKey,
           initialValue:

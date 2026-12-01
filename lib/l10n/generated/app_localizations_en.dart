@@ -570,6 +570,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a category that matches the transaction type.';
 
   @override
+  String get errorCategoryKindChangeBlocked =>
+      'Cannot change category to income while budgets exist. Delete the budgets first.';
+
+  @override
   String get errorPersonEmpty => 'Enter a person\'s name.';
 
   @override

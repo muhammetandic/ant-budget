@@ -22,8 +22,7 @@ class BackupSection extends ConsumerStatefulWidget {
 class _BackupSectionState extends ConsumerState<BackupSection> {
   List<BackupFile> _backups = [];
   bool _loadingBackups = false;
-  bool _backingUp = false;
-  bool _restoring = false;
+  bool _busy = false;
   bool _backupListFailed = false;
   String? _accountId;
 
@@ -72,7 +71,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   }
 
   Future<void> _createBackup() async {
-    setState(() => _backingUp = true);
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
       final result = await ref.read(createBackupUseCaseProvider)();
       if (mounted) {
@@ -109,14 +109,14 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         );
       }
     } finally {
-      if (mounted) setState(() => _backingUp = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _restoreBackup(BackupFile backup) async {
-    if (_restoring) return;
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
-    setState(() => _restoring = true);
+    setState(() => _busy = true);
     try {
       final confirm = await showDialog<bool>(
         context: context,
@@ -200,11 +200,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         );
       }
     } finally {
-      if (mounted) setState(() => _restoring = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _deleteBackup(BackupFile backup) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
@@ -227,6 +228,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
     if (confirm != true || !mounted) return;
 
+    setState(() => _busy = true);
     try {
       final success = await ref.read(deleteBackupUseCaseProvider)(backup.id);
       if (!mounted) return;
@@ -251,6 +253,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           ),
         );
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -307,8 +311,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: _backingUp ? null : _createBackup,
-                    icon: _backingUp
+                    onPressed: _busy ? null : _createBackup,
+                    icon: _busy
                         ? SizedBox(
                             width: 16,
                             height: 16,
@@ -319,7 +323,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                           )
                         : const Icon(Icons.backup),
                     label: Text(
-                      _backingUp
+                      _busy
                           ? l10n.settingsBackupCreating
                           : l10n.settingsBackupCreate,
                     ),
@@ -338,7 +342,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             BackupFileList(
               backups: _backups,
               failed: _backupListFailed,
-              busy: _restoring,
+              busy: _busy,
               onRestore: _restoreBackup,
               onDelete: _deleteBackup,
             ),

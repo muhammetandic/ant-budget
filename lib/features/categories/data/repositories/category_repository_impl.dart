@@ -35,4 +35,7 @@ final class CategoryRepositoryImpl implements CategoryRepository {
   @override
   Future<Result<DeleteCategoryOutcome, Failure>> deleteIfUnused(int id) =>
       Result.attemptAsync(() => _dao.deleteIfUnused(id));
+
+  @override
+  Future<int> countBudgets(int categoryId) => _dao.countBudgets(categoryId);
 }

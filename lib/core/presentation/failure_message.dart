@@ -39,6 +39,8 @@ String _validation(AppLocalizations l10n, ValidationIssue issue) =>
       ValidationIssue.categoryNameTooLong => l10n.errorCategoryNameTooLong,
       ValidationIssue.categoryInUse => l10n.errorCategoryInUse,
       ValidationIssue.categoryKindMismatch => l10n.errorCategoryKindMismatch,
+      ValidationIssue.categoryKindChangeBlocked =>
+        l10n.errorCategoryKindChangeBlocked,
       ValidationIssue.personEmpty => l10n.errorPersonEmpty,
     };
 
