@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/theme/app_palette.dart';
 import 'package:ant_budget/core/utils/date_formatter.dart';
 import 'package:ant_budget/core/utils/money_formatter.dart';
@@ -150,14 +151,24 @@ class DebtListTile extends ConsumerWidget {
                                   ? palette.positive
                                   : palette.muted,
                             ),
-                            onPressed: () {
+                            onPressed: () async {
                               final id = entry.id;
-                              if (id != null) {
-                                ref.read(toggleDebtSettledUseCaseProvider)(
-                                  id,
-                                  !entry.isSettled,
-                                );
-                              }
+                              if (id == null) return;
+                              final result = await ref.read(
+                                toggleDebtSettledUseCaseProvider,
+                              )(id, !entry.isSettled);
+                              if (!context.mounted) return;
+                              result.fold(
+                                (failure) => ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          failureMessageOf(context, failure),
+                                        ),
+                                      ),
+                                    ),
+                                (_) => null,
+                              );
                             },
                           ),
                         ),
