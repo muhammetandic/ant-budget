@@ -21,7 +21,7 @@ jobs:
       - run: flutter gen-l10n
       - run: dart run tool/normalize_localizations.dart
       - name: Accept Android licenses
-        run: flutter doctor --android-licenses || yes | flutter doctor --android-licenses
+        run: yes | sdkmanager --licenses
       - name: Flutter doctor
         run: flutter doctor -v
       - name: Build release APK
