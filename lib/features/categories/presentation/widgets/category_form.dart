@@ -51,10 +51,10 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
     _color = category?.colorValue ?? CategoryColorField.initialColor;
     _kind = category?.kind ?? TransactionKind.expense;
     // Track edits to detect if user actually changed the name.
+    // Reset if user reverts to the original prefill value.
     _name.addListener(() {
-      if (_prefilled && _name.text != _prefillDisplayValue) {
-        _nameEdited = true;
-      }
+      if (!_prefilled || _prefillDisplayValue == null) return;
+      _nameEdited = _name.text != _prefillDisplayValue;
     });
   }
 
@@ -79,6 +79,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final existing = widget.category;
     // If the user never edited the name field (kept the prefilled localized
     // label), keep the original canonical name. This prevents locale changes

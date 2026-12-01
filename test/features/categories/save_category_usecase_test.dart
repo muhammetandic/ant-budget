@@ -74,6 +74,8 @@ void main() {
   });
 
   test('keeps the id and the default flag when editing', () async {
+    // Pre-populate the fake with the existing category so getById succeeds.
+    repository.categoriesById[3] = category(id: 3, name: 'Market', isDefault: true);
     await useCase(category(id: 3, name: 'Market', isDefault: true));
 
     expect(repository.saved.single.id, 3);
@@ -81,6 +83,7 @@ void main() {
   });
 
   test('keeps the income kind when editing', () async {
+    repository.categoriesById[4] = category(id: 4, kind: TransactionKind.income);
     await useCase(category(id: 4, kind: TransactionKind.income));
 
     expect(repository.saved.single.kind, TransactionKind.income);

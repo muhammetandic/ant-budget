@@ -1,3 +1,5 @@
+import 'dart:io' show FileSystemException;
+
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -18,6 +20,21 @@ Failure? _mapInfrastructureError(Object error, StackTrace? stackTrace) {
   if (error is DriftRemoteException || error is SqliteException) {
     return StorageFailure(
       message: 'The local database could not complete the operation.',
+      cause: error,
+      stackTrace: stackTrace,
+    );
+  }
+  if (error is FileSystemException) {
+    return StorageFailure(
+      message: 'The file system could not complete the operation.',
+      cause: error,
+      stackTrace: stackTrace,
+    );
+  }
+  if (error is FormatException) {
+    return ParseFailure(
+      message: 'The data format is invalid.',
+      issue: ParseIssue.emptyInput,
       cause: error,
       stackTrace: stackTrace,
     );

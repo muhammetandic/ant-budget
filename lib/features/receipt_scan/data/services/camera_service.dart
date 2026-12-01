@@ -114,7 +114,7 @@ final class DeviceCameraService implements CameraService {
   @override
   Future<Result<String, Failure>> takePicture() {
     final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) {
+    if (controller == null || !controller.value.isInitialized || _isDisposed) {
       return Future.value(
         const Result.err(
           CameraFailure(
@@ -124,9 +124,17 @@ final class DeviceCameraService implements CameraService {
         ),
       );
     }
+    final session = _session;
     return Result.attemptAsync(
       () async {
         final captured = await controller.takePicture();
+        // Verify session hasn't changed (e.g., due to pause/resume).
+        if (_isDisposed || session != _session) {
+          throw const CameraFailure(
+            message: 'The camera session ended before capture completed.',
+            code: CameraFailureCode.unavailable,
+          );
+        }
         return _images.saveCaptured(captured.path);
       },
       onError: (error, stackTrace) => CameraFailure(

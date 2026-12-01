@@ -60,7 +60,7 @@ final class WatchExpenseBreakdownUseCaseProvider
 }
 
 String _$watchExpenseBreakdownUseCaseHash() =>
-    r'5c85f2a3c09791c74213340f6b6b22f68a4b1ff9';
+    r'aa11a816a8af8b0c83a2f8a4ed8d7db390582304';
 
 /// Category and shop report of [period], reactively and auto-disposed per month.
 ///

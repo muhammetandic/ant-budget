@@ -66,6 +66,7 @@ void main() {
             body: TransactionList(
               period: YearMonth.current(),
               groupByDay: groupByDay,
+              enableSwipeToDelete: true,
             ),
           ),
         ),

@@ -57,7 +57,8 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, BudgetDto> {
         aliasedName,
         false,
         type: DriftSqlType.string,
-        requiredDuringInsert: true,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('TRY'),
       ).withConverter<Currency>($BudgetsTable.$convertercurrency);
   @override
   List<GeneratedColumn> get $columns => [
@@ -163,6 +164,8 @@ class BudgetDto extends DataClass implements Insertable<BudgetDto> {
   /// Month of the year, `1..12`.
   final int month;
   final int limitMinorUnits;
+
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
   final Currency currency;
   const BudgetDto({
     required this.id,
@@ -293,11 +296,10 @@ class BudgetsCompanion extends UpdateCompanion<BudgetDto> {
     required int year,
     required int month,
     required int limitMinorUnits,
-    required Currency currency,
+    this.currency = const Value.absent(),
   }) : year = Value(year),
        month = Value(month),
-       limitMinorUnits = Value(limitMinorUnits),
-       currency = Value(currency);
+       limitMinorUnits = Value(limitMinorUnits);
   static Insertable<BudgetDto> custom({
     Expression<int>? id,
     Expression<int>? year,
@@ -860,7 +862,8 @@ class $CategoryBudgetsTable extends CategoryBudgets
         aliasedName,
         false,
         type: DriftSqlType.string,
-        requiredDuringInsert: true,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('TRY'),
       ).withConverter<Currency>($CategoryBudgetsTable.$convertercurrency);
   @override
   List<GeneratedColumn> get $columns => [
@@ -987,6 +990,8 @@ class CategoryBudgetDto extends DataClass
   /// `PRAGMA foreign_keys` is on (see `AppDatabase.migration`).
   final int categoryId;
   final int limitMinorUnits;
+
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
   final Currency currency;
   const CategoryBudgetDto({
     required this.id,
@@ -1133,12 +1138,11 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetDto> {
     required int month,
     required int categoryId,
     required int limitMinorUnits,
-    required Currency currency,
+    this.currency = const Value.absent(),
   }) : year = Value(year),
        month = Value(month),
        categoryId = Value(categoryId),
-       limitMinorUnits = Value(limitMinorUnits),
-       currency = Value(currency);
+       limitMinorUnits = Value(limitMinorUnits);
   static Insertable<CategoryBudgetDto> custom({
     Expression<int>? id,
     Expression<int>? year,
@@ -1252,7 +1256,8 @@ class $TransactionsTable extends Transactions
         aliasedName,
         false,
         type: DriftSqlType.string,
-        requiredDuringInsert: true,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('TRY'),
       ).withConverter<Currency>($TransactionsTable.$convertercurrency);
   @override
   late final GeneratedColumnWithTypeConverter<TransactionKind, String> kind =
@@ -1493,8 +1498,10 @@ class $TransactionsTable extends Transactions
 class TransactionDto extends DataClass implements Insertable<TransactionDto> {
   final int id;
 
-  /// Amount in minor units (kuruş/cents), matching the `Money` value object.
+  /// Amount in minor units (kuruş), matching the `Money` value object.
   final int amountMinorUnits;
+
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
   final Currency currency;
   final TransactionKind kind;
   final String description;
@@ -1743,7 +1750,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionDto> {
   TransactionsCompanion.insert({
     this.id = const Value.absent(),
     required int amountMinorUnits,
-    required Currency currency,
+    this.currency = const Value.absent(),
     required TransactionKind kind,
     this.description = const Value.absent(),
     required DateTime occurredAt,
@@ -1752,7 +1759,6 @@ class TransactionsCompanion extends UpdateCompanion<TransactionDto> {
     this.receiptMerchant = const Value.absent(),
     this.receiptImagePath = const Value.absent(),
   }) : amountMinorUnits = Value(amountMinorUnits),
-       currency = Value(currency),
        kind = Value(kind),
        occurredAt = Value(occurredAt),
        categoryId = Value(categoryId),
@@ -1918,7 +1924,8 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, DebtDto> {
         aliasedName,
         false,
         type: DriftSqlType.string,
-        requiredDuringInsert: true,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('TRY'),
       ).withConverter<Currency>($DebtsTable.$convertercurrency);
   @override
   late final GeneratedColumnWithTypeConverter<DebtType, String> type =
@@ -2097,8 +2104,10 @@ class DebtDto extends DataClass implements Insertable<DebtDto> {
   /// Person associated with the debt or claim.
   final String person;
 
-  /// Amount in minor units (kuruş/cents), matching the [Money] value object.
+  /// Amount in minor units (kuruş), matching the [Money] value object.
   final int amountMinorUnits;
+
+  /// Always TRY. Kept for migration compatibility; new rows default to TRY.
   final Currency currency;
 
   /// Whether this is a debt (user owes) or claim (user is owed).
@@ -2291,14 +2300,13 @@ class DebtsCompanion extends UpdateCompanion<DebtDto> {
     this.id = const Value.absent(),
     required String person,
     required int amountMinorUnits,
-    required Currency currency,
+    this.currency = const Value.absent(),
     required DebtType type,
     required DateTime dueDate,
     this.isSettled = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : person = Value(person),
        amountMinorUnits = Value(amountMinorUnits),
-       currency = Value(currency),
        type = Value(type),
        dueDate = Value(dueDate);
   static Insertable<DebtDto> custom({
@@ -2433,7 +2441,7 @@ typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
   required int year,
   required int month,
   required int limitMinorUnits,
-  required Currency currency,
+  Value<Currency> currency,
 });
 typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
   Value<int> id,
@@ -2587,7 +2595,7 @@ class $$BudgetsTableTableManager
                 required int year,
                 required int month,
                 required int limitMinorUnits,
-                required Currency currency,
+                Value<Currency> currency = const Value.absent(),
               }) => BudgetsCompanion.insert(
                 id: id,
                 year: year,
@@ -3047,7 +3055,7 @@ typedef $$CategoryBudgetsTableCreateCompanionBuilder =
       required int month,
       required int categoryId,
       required int limitMinorUnits,
-      required Currency currency,
+      Value<Currency> currency,
     });
 typedef $$CategoryBudgetsTableUpdateCompanionBuilder =
     CategoryBudgetsCompanion Function({
@@ -3308,7 +3316,7 @@ class $$CategoryBudgetsTableTableManager
                 required int month,
                 required int categoryId,
                 required int limitMinorUnits,
-                required Currency currency,
+                Value<Currency> currency = const Value.absent(),
               }) => CategoryBudgetsCompanion.insert(
                 id: id,
                 year: year,
@@ -3386,7 +3394,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
       Value<int> id,
       required int amountMinorUnits,
-      required Currency currency,
+      Value<Currency> currency,
       required TransactionKind kind,
       Value<String> description,
       required DateTime occurredAt,
@@ -3714,7 +3722,7 @@ class $$TransactionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int amountMinorUnits,
-                required Currency currency,
+                Value<Currency> currency = const Value.absent(),
                 required TransactionKind kind,
                 Value<String> description = const Value.absent(),
                 required DateTime occurredAt,
@@ -3803,7 +3811,7 @@ typedef $$DebtsTableCreateCompanionBuilder = DebtsCompanion Function({
   Value<int> id,
   required String person,
   required int amountMinorUnits,
-  required Currency currency,
+  Value<Currency> currency,
   required DebtType type,
   required DateTime dueDate,
   Value<bool> isSettled,
@@ -4008,7 +4016,7 @@ class $$DebtsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String person,
                 required int amountMinorUnits,
-                required Currency currency,
+                Value<Currency> currency = const Value.absent(),
                 required DebtType type,
                 required DateTime dueDate,
                 Value<bool> isSettled = const Value.absent(),

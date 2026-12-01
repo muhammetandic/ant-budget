@@ -13,6 +13,9 @@ import 'package:ant_budget/l10n/l10n.dart';
 class SmartBudgetApp extends ConsumerWidget {
   const SmartBudgetApp({super.key});
 
+  /// Global key for the root ScaffoldMessenger to show SnackBars above modals.
+  static final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
@@ -27,6 +30,7 @@ class SmartBudgetApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: AppLocale.resolve,
       routerConfig: ref.watch(appRouterProvider),
+      scaffoldMessengerKey: scaffoldMessengerKey,
     );
   }
 }

@@ -133,44 +133,10 @@ class DebtListTile extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            visualDensity: VisualDensity.compact,
-                            tooltip: entry.isSettled
-                                ? l10n.debtMarkPending
-                                : l10n.debtMarkSettled,
-                            icon: Icon(
-                              entry.isSettled
-                                  ? Icons.check_circle
-                                  : Icons.radio_button_unchecked,
-                              size: 18,
-                              color: entry.isSettled
-                                  ? palette.positive
-                                  : palette.muted,
-                            ),
-                            onPressed: () async {
-                              final id = entry.id;
-                              if (id == null) return;
-                              final result = await ref.read(
-                                toggleDebtSettledUseCaseProvider,
-                              )(id, !entry.isSettled);
-                              if (!context.mounted) return;
-                              result.fold(
-                                (failure) => ScaffoldMessenger.of(context)
-                                    .showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          failureMessageOf(context, failure),
-                                        ),
-                                      ),
-                                    ),
-                                (_) => null,
-                              );
-                            },
-                          ),
+                        _SettleToggleButton(
+                          entry: entry,
+                          palette: palette,
+                          l10n: l10n,
                         ),
                       ],
                     ),
@@ -179,6 +145,77 @@ class DebtListTile extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Debounced toggle button for marking a debt/claim as settled or pending.
+/// Maintains its own `_toggling` state to ignore rapid taps.
+class _SettleToggleButton extends StatefulWidget {
+  const _SettleToggleButton({
+    required this.entry,
+    required this.palette,
+    required this.l10n,
+  });
+
+  final DebtEntry entry;
+  final AppPalette palette;
+  final AppLocalizations l10n;
+
+  @override
+  State<_SettleToggleButton> createState() => _SettleToggleButtonState();
+}
+
+class _SettleToggleButtonState extends State<_SettleToggleButton> {
+  bool _toggling = false;
+
+  Future<void> _toggle(WidgetRef ref) async {
+    if (_toggling) return;
+    final id = widget.entry.id;
+    if (id == null) return;
+    setState(() => _toggling = true);
+    final result = await ref.read(
+      toggleDebtSettledUseCaseProvider,
+    )(id, !widget.entry.isSettled);
+    if (!mounted) return;
+    setState(() => _toggling = false);
+    result.fold(
+      (failure) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            failureMessageOf(context, failure),
+          ),
+        ),
+      ),
+      (_) => null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final palette = widget.palette;
+    final l10n = widget.l10n;
+    return Consumer(
+      builder: (context, ref, _) => SizedBox(
+        width: 28,
+        height: 28,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          visualDensity: VisualDensity.compact,
+          tooltip: entry.isSettled
+              ? l10n.debtMarkPending
+              : l10n.debtMarkSettled,
+          icon: Icon(
+            entry.isSettled
+                ? Icons.check_circle
+                : Icons.radio_button_unchecked,
+            size: 18,
+            color: entry.isSettled ? palette.positive : palette.muted,
+          ),
+          onPressed: _toggling ? null : () => _toggle(ref),
         ),
       ),
     );

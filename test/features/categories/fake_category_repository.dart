@@ -52,6 +52,9 @@ final class FakeCategoryRepository implements CategoryRepository {
   @override
   Future<Result<int, Failure>> save(Category category) async {
     saved.add(category);
+    if (category.id != null) {
+      categoriesById[category.id!] = category;
+    }
     return Result.success(saveResult);
   }
 

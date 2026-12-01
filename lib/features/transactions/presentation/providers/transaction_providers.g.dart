@@ -251,7 +251,7 @@ final class WatchMonthlyTotalsUseCaseProvider
 }
 
 String _$watchMonthlyTotalsUseCaseHash() =>
-    r'eb86d250a350fcebcce7b76bf0f15a85f2babae6';
+    r'0d0eac2f20e0bc5b42efd861221fb2364d26074e';
 
 /// The month the dashboard and the transaction list are currently showing.
 ///

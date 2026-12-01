@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ant_budget/app/app.dart';
 import 'package:ant_budget/core/presentation/failure_message.dart';
 import 'package:ant_budget/core/presentation/form_sheet_scaffold.dart';
 import 'package:ant_budget/core/utils/amount_input_parser.dart';
@@ -85,6 +86,7 @@ class _CategoryBudgetFormState extends ConsumerState<CategoryBudgetForm> {
   }
 
   Future<void> _save() async {
+    if (_submitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final categoryId = _categoryId;
     final amount = AmountInputParser.tryParse(
@@ -108,8 +110,9 @@ class _CategoryBudgetFormState extends ConsumerState<CategoryBudgetForm> {
   }
 
   void _notify(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      SmartBudgetApp.scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(message)),
+      );
 
   @override
   Widget build(BuildContext context) {

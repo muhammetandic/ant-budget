@@ -90,6 +90,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving || _deleting) return;
     final person = _personController.text.trim();
     final amount = AmountInputParser.tryParse(
       _amountController.text,
@@ -134,7 +135,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
   Future<void> _delete() async {
     final entry = widget.entry;
     final id = entry?.id;
-    if (id == null || _deleting) return;
+    if (id == null || _deleting || _saving) return;
 
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
@@ -165,6 +166,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
       if (!mounted) return;
       result.fold((failure) {
         setState(() {
+          _deleting = false;
           _error = failureMessageOf(context, failure);
         });
       }, (_) => Navigator.of(context).pop());
@@ -198,7 +200,7 @@ class _DebtFormSheetState extends ConsumerState<DebtFormSheet> {
       footer: PrimaryActionButton(
         label: l10n.actionSave,
         onPressed: _save,
-        loading: _saving,
+        loading: _saving || _deleting,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

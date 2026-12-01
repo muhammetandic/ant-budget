@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:google_sign_in/google_sign_in.dart';
@@ -63,8 +64,41 @@ class GoogleDriveBackupService {
   final AppDatabase _database;
 
   GoogleSignInAccount? _account;
+  // Kept alive for app lifetime to sync _account with auth events.
+  // ignore: unused_field
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _authSub;
 
-  GoogleDriveBackupService(this._googleSignIn, this._database);
+  GoogleDriveBackupService(this._googleSignIn, this._database) {
+    _syncAccount();
+    _listenToAuthEvents();
+  }
+
+  /// Syncs internal account state with GoogleSignIn current user.
+  Future<void> _syncAccount() async {
+    await GoogleSignInInitializer.future;
+    try {
+      final lightweightAttempt = _googleSignIn.attemptLightweightAuthentication();
+      if (lightweightAttempt != null) {
+        _account = await lightweightAttempt;
+      } else {
+        _account = null;
+      }
+    } catch (_) {
+      _account = null;
+    }
+  }
+
+  /// Listens to GoogleSignIn authentication events to keep _account in sync.
+  void _listenToAuthEvents() {
+    _authSub = _googleSignIn.authenticationEvents.listen((event) {
+      switch (event) {
+        case GoogleSignInAuthenticationEventSignIn(:final user):
+          _account = user;
+        case GoogleSignInAuthenticationEventSignOut():
+          _account = null;
+      }
+    }, onError: (_) => _account = null);
+  }
 
   /// Gets an authenticated HTTP client for Google APIs.
   Future<http.Client?> _getAuthClient({bool promptIfNecessary = false}) async {
@@ -80,6 +114,9 @@ class GoogleDriveBackupService {
     final token = authHeader.split(' ').last;
     return _AuthenticatedClient(token);
   }
+
+  /// Checks if user is signed in.
+  bool get isSignedIn => _account != null;
 
   /// Gets or creates the app-specific folder in Google Drive.
   Future<String?> _getOrCreateAppFolder(drive.DriveApi driveApi) async {
@@ -368,9 +405,14 @@ class GoogleDriveBackupService {
 
   /// Lists available backups in Google Drive.
   Future<List<BackupFile>> listBackups() async {
-    final auth = await _authorizedClient();
+    final auth = await _authorizedClient(promptIfNecessary: true);
     final client = auth.client;
-    if (auth.failure != null || client == null) return [];
+    if (auth.failure != null || client == null) {
+      throw auth.failure ?? const UnexpectedFailure(
+        message: 'Google Drive authorization was not available.',
+        code: UnexpectedFailureCode.platform,
+      );
+    }
 
     try {
       final driveApi = drive.DriveApi(client);
@@ -462,14 +504,11 @@ class GoogleDriveBackupService {
     }
   }
 
-  /// Checks if user is signed in.
-  bool get isSignedIn => _account != null;
-
   /// Signs in to Google.
   Future<bool> signIn() async {
     await GoogleSignInInitializer.future;
     try {
-      _account = await _googleSignIn.authenticate(scopeHint: _driveScopes);
+      await _googleSignIn.authenticate(scopeHint: _driveScopes);
       await _googleSignIn.authorizationClient.authorizeScopes(_driveScopes);
       return true;
     } on GoogleSignInException {
@@ -481,7 +520,6 @@ class GoogleDriveBackupService {
   Future<void> signOut() async {
     await GoogleSignInInitializer.future;
     await _googleSignIn.signOut();
-    _account = null;
   }
 }
 

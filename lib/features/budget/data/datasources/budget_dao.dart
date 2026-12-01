@@ -42,7 +42,7 @@ class BudgetDao {
             month: period.month,
             categoryId: categoryId,
             limitMinorUnits: limit.minorUnits,
-            currency: limit.currency,
+            currency: Value(limit.currency),
           ),
           onConflict: DoUpdate(
             (_) => CategoryBudgetsCompanion(

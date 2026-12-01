@@ -25,7 +25,7 @@ abstract final class TransactionMapper {
   static TransactionsCompanion toCompanion(Transaction transaction) =>
       TransactionsCompanion.insert(
         amountMinorUnits: transaction.amount.minorUnits,
-        currency: transaction.amount.currency,
+        currency: Value(transaction.amount.currency),
         kind: transaction.kind,
         occurredAt: transaction.occurredAt,
         categoryId: transaction.categoryId,

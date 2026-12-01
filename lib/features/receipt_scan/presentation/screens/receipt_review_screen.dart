@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +27,6 @@ class ReceiptReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
-  bool _saved = false;
   late final ReceiptImageStore images;
 
   @override
@@ -40,7 +37,9 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
 
   @override
   void dispose() {
-    if (!_saved) unawaited(images.delete(widget.imagePath));
+    // Do NOT delete the image here: the OCR controller may still be reading it.
+    // Cleanup is handled by the image store's periodic cleanup or when the
+    // user explicitly discards the scan.
     super.dispose();
   }
 
@@ -69,7 +68,6 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
         data: (receipt) => ReceiptReviewForm(
           receipt: receipt,
           imagePath: widget.imagePath,
-          onSaved: () => _saved = true,
         ),
       ),
     );

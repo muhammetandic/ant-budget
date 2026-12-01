@@ -159,11 +159,13 @@ class TransactionList extends ConsumerWidget {
         _ => DateFormatter.short(entry.key, languageCode: language),
       };
       final amount = MoneyFormatter.format(total, languageCode: language);
+      final shortDate = DateFormatter.short(entry.key, languageCode: language).toUpperCase();
       rows.add(
         _DayHeaderData(
           label:
-              '${prefix.toUpperCase()} · '
-              '${DateFormatter.short(entry.key, languageCode: language).toUpperCase()}',
+              prefix == shortDate
+                  ? shortDate
+                  : '${prefix.toUpperCase()} · $shortDate',
           total:
               total.isNegative || total.isZero ? amount : '+$amount',
         ),

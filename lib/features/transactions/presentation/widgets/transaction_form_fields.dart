@@ -66,11 +66,16 @@ class TransactionFormFields extends StatelessWidget {
           decoration: InputDecoration(
             labelText: l10n.fieldAmountWithSymbol(Currency.only.symbol),
           ),
-          validator: (value) =>
-              AmountInputParser.tryParse(value ?? '', currency: Currency.only) ==
-                  null
-              ? l10n.validationEnterAmount
-              : null,
+          validator: (value) {
+            final amount = AmountInputParser.tryParse(
+              value ?? '',
+              currency: Currency.only,
+            );
+            if (amount == null || !amount.isPositive) {
+              return l10n.validationEnterAmount;
+            }
+            return null;
+          },
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<int>(

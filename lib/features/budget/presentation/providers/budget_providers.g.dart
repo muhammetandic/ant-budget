@@ -59,7 +59,7 @@ final class WatchBudgetSummaryUseCaseProvider
 }
 
 String _$watchBudgetSummaryUseCaseHash() =>
-    r'959d63663a768455a004ba0ea89aa177db808ea9';
+    r'f393da346228dd9382f05683e993b999f654bf04';
 
 @ProviderFor(setCategoryBudgetUseCase)
 final setCategoryBudgetUseCaseProvider = SetCategoryBudgetUseCaseProvider._();
@@ -205,7 +205,7 @@ final class WatchCategoryBudgetsUseCaseProvider
 }
 
 String _$watchCategoryBudgetsUseCaseHash() =>
-    r'319c5b570aa820ebe5dba1d2e2917d33680b5f24';
+    r'5e30942cbb47b1a6c2f20db5747d63289c5f58ad';
 
 /// The budget health of [period], with its limit summed from category budgets.
 ///

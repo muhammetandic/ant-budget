@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ void main() {
               month: month.month,
               categoryId: budget.categoryId,
               limitMinorUnits: budget.limitMinorUnits,
-              currency: Currency.turkishLira,
+              currency: Value(Currency.turkishLira),
             ),
           );
     }

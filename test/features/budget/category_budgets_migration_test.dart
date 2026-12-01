@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
@@ -32,7 +33,7 @@ void main() {
               month: 10,
               categoryId: 2,
               limitMinorUnits: 50000,
-              currency: Currency.turkishLira,
+              currency: Value(Currency.turkishLira),
             ),
           );
       expect(
