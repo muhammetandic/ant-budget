@@ -151,8 +151,16 @@ class GoogleDriveBackupService {
       if (version < 1) {
         throw const FormatException('Backup database schema is unsupported.');
       }
-      // Allow forward compatibility: backup can be from a newer app version.
-      // The migration will run when the restored database is opened.
+      // Reject backups from newer app versions unless explicitly allowed.
+      // Forward compatibility requires rollback preservation, which is not safe
+      // when requireCurrentSchema=false (restore path before confirmRestore).
+      if (!requireCurrentSchema &&
+          version > AppDatabase.currentSchemaVersion) {
+        throw const FormatException(
+          'Backup database is from a newer app version. '
+          'Please update the app to restore this backup.',
+        );
+      }
       if (requireCurrentSchema &&
           version != AppDatabase.currentSchemaVersion) {
         throw const FormatException('Backup database has not been migrated.');
@@ -230,38 +238,28 @@ class GoogleDriveBackupService {
     try {
       if (await previousFile.exists()) {
         await previousFile.delete();
-        // Clean up any stale rollback sidecars.
         for (final suffix in sidecarSuffixes) {
           final prevSidecar = File('${previousFile.path}$suffix');
           if (await prevSidecar.exists()) await prevSidecar.delete();
         }
       }
       if (await dbFile.exists()) {
-        // Rename main database to rollback copy.
         await dbFile.rename(previousFile.path);
-        // Rename sidecars alongside the database.
         for (final entry in previousSidecars.entries) {
           final sidecar = File('${dbFile.path}${entry.key}');
           final dest = File(entry.value);
           if (await sidecar.exists()) await sidecar.rename(dest.path);
         }
       }
-      // Move new database into place.
       await stagedFile.rename(dbFile.path);
-      // Validate the new database BEFORE removing rollback/sidecars.
+      // Validate the new database (without requireCurrentSchema).
+      // Rollback copy is KEPT until confirmRestore() runs after reopen+migrations.
       await _validateDatabase(dbFile);
-      // Validation passed: now safe to remove rollback copy and its sidecars.
-      if (await previousFile.exists()) await previousFile.delete();
-      for (final suffix in sidecarSuffixes) {
-        final prevSidecar = File('${previousFile.path}$suffix');
-        if (await prevSidecar.exists()) await prevSidecar.delete();
-      }
     } catch (_) {
       // Validation failed or rename failed: restore original DB and its sidecars.
       if (await previousFile.exists()) {
         if (await dbFile.exists()) await dbFile.delete();
         await previousFile.rename(dbFile.path);
-        // Restore sidecars alongside the database.
         for (final entry in previousSidecars.entries) {
           final sidecar = File(entry.value);
           final dest = File('${dbFile.path}${entry.key}');
@@ -281,7 +279,6 @@ class GoogleDriveBackupService {
     final previousFile = File('${dbFile.path}.restore_previous');
     await validateDatabase(dbFile, requireCurrentSchema: true);
     if (await previousFile.exists()) await previousFile.delete();
-    // Also clean up rollback sidecars.
     for (final suffix in ['-wal', '-shm']) {
       final prevSidecar = File('${previousFile.path}$suffix');
       if (await prevSidecar.exists()) await prevSidecar.delete();

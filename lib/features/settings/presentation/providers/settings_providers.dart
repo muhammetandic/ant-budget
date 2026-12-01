@@ -82,7 +82,7 @@ CheckGoogleSignInStatusUseCase checkGoogleSignInStatusUseCase(Ref ref) =>
     CheckGoogleSignInStatusUseCase(ref.watch(backupRepositoryProvider));
 
 /// Reopens the database and checks it after a restore attempt.
-Future<void> reopenDatabaseAfterRestore(WidgetRef ref) async {
+Future<void> reopenDatabaseAfterRestore(Ref ref) async {
   ref.invalidate(appDatabaseProvider);
   await ref
       .read(appDatabaseProvider)
@@ -91,7 +91,15 @@ Future<void> reopenDatabaseAfterRestore(WidgetRef ref) async {
 }
 
 /// Runs migrations on the restored database, then discards its rollback.
-Future<void> finalizeBackupRestore(WidgetRef ref) async {
+Future<void> finalizeBackupRestore(Ref ref) async {
   await reopenDatabaseAfterRestore(ref);
   await ref.read(confirmBackupRestoreUseCaseProvider)();
 }
+
+/// Provider that returns a function to finalize backup restore.
+/// Calling this function runs to completion regardless of UI mount state.
+final finalizeBackupRestoreFnProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    await finalizeBackupRestore(ref);
+  };
+});

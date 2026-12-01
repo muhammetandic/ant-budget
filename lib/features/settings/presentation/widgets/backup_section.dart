@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -138,13 +140,17 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       if (confirm != true || !mounted) return;
 
       final result = await ref.read(restoreBackupUseCaseProvider)(backup);
-      if (!mounted) return;
+      if (!mounted) {
+        // Widget unmounted but restore may have swapped the DB file.
+        // Trigger finalization via provider so it runs to completion.
+        unawaited(ref.read(finalizeBackupRestoreFnProvider)());
+        return;
+      }
       switch (result) {
         case RestoreSuccess():
-          // Reopen through the provider so migrations run before the rollback
-          // copy kept by the backup service is discarded.
+          // Use provider-based finalizer that completes even if widget unmounts.
           try {
-            await finalizeBackupRestore(ref);
+            await ref.read(finalizeBackupRestoreFnProvider)();
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -165,7 +171,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           try {
             // Restore closes the active connection before swapping files. Even
             // a failed swap must reopen the original database after rollback.
-            await reopenDatabaseAfterRestore(ref);
+            await reopenDatabaseAfterRestore(ref as Ref);
           } catch (_) {
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
