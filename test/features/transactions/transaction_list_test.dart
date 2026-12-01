@@ -26,25 +26,31 @@ void main() {
     await tester.runAsync(database.close);
   }
 
-  Future<AppDatabase> pumpList(WidgetTester tester) async {
+  Future<AppDatabase> pumpList(
+    WidgetTester tester, {
+    List<Transaction>? rows,
+    bool groupByDay = false,
+  }) async {
     final database = AppDatabase(
       NativeDatabase.memory(),
       seeders: const [DefaultCategorySeeder()],
     );
     addTearDown(() => shutDown(tester, database));
-    await database
-        .into(database.transactions)
-        .insert(
-          TransactionMapper.toCompanion(
-            Transaction(
-              amount: Money(12050, Currency.turkishLira),
-              categoryId: 1,
-              occurredAt: DateTime.now(),
-              kind: TransactionKind.expense,
-              description: 'Kahve',
-            ),
+    for (final row
+        in rows ??
+        [
+          Transaction(
+            amount: Money(12050, Currency.turkishLira),
+            categoryId: 1,
+            occurredAt: DateTime.now(),
+            kind: TransactionKind.expense,
+            description: 'Kahve',
           ),
-        );
+        ]) {
+      await database
+          .into(database.transactions)
+          .insert(TransactionMapper.toCompanion(row));
+    }
 
     await tester.pumpWidget(
       ProviderScope(
@@ -56,7 +62,12 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: TransactionList(period: YearMonth.current())),
+          home: Scaffold(
+            body: TransactionList(
+              period: YearMonth.current(),
+              groupByDay: groupByDay,
+            ),
+          ),
         ),
       ),
     );
@@ -98,5 +109,34 @@ void main() {
 
     expect(await database.select(database.transactions).get(), isEmpty);
     expect(find.text('İşlem silindi.'), findsOneWidget);
+  });
+
+  testWidgets('a balanced day shows no plus sign on its zero total', (
+    tester,
+  ) async {
+    final day = DateTime.now();
+    await pumpList(
+      tester,
+      groupByDay: true,
+      rows: [
+        Transaction(
+          amount: Money(5000, Currency.turkishLira),
+          categoryId: 1,
+          occurredAt: day,
+          kind: TransactionKind.expense,
+          description: 'Kahve',
+        ),
+        Transaction(
+          amount: Money(5000, Currency.turkishLira),
+          categoryId: 2,
+          occurredAt: day,
+          kind: TransactionKind.income,
+          description: 'Gelir',
+        ),
+      ],
+    );
+
+    expect(find.text('+₺0,00'), findsNothing);
+    expect(find.text('₺0,00'), findsOneWidget);
   });
 }

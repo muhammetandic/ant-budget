@@ -162,7 +162,8 @@ class TransactionList extends ConsumerWidget {
           label:
               '${prefix.toUpperCase()} · '
               '${DateFormatter.short(entry.key, languageCode: language).toUpperCase()}',
-          total: total.isNegative ? amount : '+$amount',
+          total:
+              total.isNegative || total.isZero ? amount : '+$amount',
         ),
       );
       rows.addAll(entry.value);
