@@ -81,12 +81,17 @@ SignOutFromGoogleUseCase signOutFromGoogleUseCase(Ref ref) =>
 CheckGoogleSignInStatusUseCase checkGoogleSignInStatusUseCase(Ref ref) =>
     CheckGoogleSignInStatusUseCase(ref.watch(backupRepositoryProvider));
 
-/// Reopens the restored database, runs migrations, then discards its rollback.
-Future<void> finalizeBackupRestore(WidgetRef ref) async {
+/// Reopens the database and checks it after a restore attempt.
+Future<void> reopenDatabaseAfterRestore(WidgetRef ref) async {
   ref.invalidate(appDatabaseProvider);
   await ref
       .read(appDatabaseProvider)
       .customSelect('PRAGMA integrity_check')
       .get();
+}
+
+/// Runs migrations on the restored database, then discards its rollback.
+Future<void> finalizeBackupRestore(WidgetRef ref) async {
+  await reopenDatabaseAfterRestore(ref);
   await ref.read(confirmBackupRestoreUseCaseProvider)();
 }

@@ -162,6 +162,21 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             );
           }
         case RestoreFailure(:final failure):
+          try {
+            // Restore closes the active connection before swapping files. Even
+            // a failed swap must reopen the original database after rollback.
+            await reopenDatabaseAfterRestore(ref);
+          } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.settingsBackupRestoreFinalizeFailed),
+                backgroundColor: Colors.orange,
+              ),
+            );
+            return;
+          }
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(failureMessageOf(context, failure)),
