@@ -73,6 +73,9 @@ final class BudgetProgress extends Equatable {
     final allowance = limit;
     if (allowance == null) return BudgetStatus.noBudget;
     if (spent > allowance) return BudgetStatus.exceeded;
+    // A zero limit with no spending is not 100% of a budget; `usage` already
+    // treats it as zero, so the status must not report a warning.
+    if (allowance.isZero) return BudgetStatus.healthy;
     final spentMinor = BigInt.from(spent.minorUnits);
     final allowanceAmount = BigInt.from(allowance.minorUnits);
     if (spentMinor * BigInt.from(100) >=
