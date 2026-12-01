@@ -546,11 +546,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorBudgetNotPositive => 'Aylık bütçe sıfırdan büyük olmalı.';
 
   @override
-  String errorBudgetCurrency(String code) {
-    return 'Bütçeler $code cinsinden tutulur.';
-  }
-
-  @override
   String get errorBudgetCategoryMustBeExpense =>
       'Bu bütçe için bir gider kategorisi seçin.';
 
@@ -573,16 +568,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorDebtNotFound => 'Bu borç kaydı artık mevcut değil.';
-
-  @override
-  String errorDebtCurrency(String code) {
-    return 'Borçlar $code cinsinden tutulur.';
-  }
-
-  @override
-  String errorTransactionCurrency(String code) {
-    return 'İşlemler $code cinsinden tutulur.';
-  }
 
   @override
   String errorReceiptCurrency(String code, String reportingCode) {

@@ -551,11 +551,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The monthly budget must be greater than zero.';
 
   @override
-  String errorBudgetCurrency(String code) {
-    return 'Budgets are tracked in $code.';
-  }
-
-  @override
   String get errorBudgetCategoryMustBeExpense =>
       'Choose an expense category for this budget.';
 
@@ -579,16 +574,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorDebtNotFound => 'That debt entry no longer exists.';
-
-  @override
-  String errorDebtCurrency(String code) {
-    return 'Debts are tracked in $code.';
-  }
-
-  @override
-  String errorTransactionCurrency(String code) {
-    return 'Transactions are tracked in $code.';
-  }
 
   @override
   String errorReceiptCurrency(String code, String reportingCode) {

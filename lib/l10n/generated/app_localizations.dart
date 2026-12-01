@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -87,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1086,12 +1088,6 @@ abstract class AppLocalizations {
   /// **'The monthly budget must be greater than zero.'**
   String get errorBudgetNotPositive;
 
-  /// No description provided for @errorBudgetCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Budgets are tracked in {code}.'**
-  String errorBudgetCurrency(String code);
-
   /// No description provided for @errorBudgetCategoryMustBeExpense.
   ///
   /// In en, this message translates to:
@@ -1133,18 +1129,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That debt entry no longer exists.'**
   String get errorDebtNotFound;
-
-  /// No description provided for @errorDebtCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Debts are tracked in {code}.'**
-  String errorDebtCurrency(String code);
-
-  /// No description provided for @errorTransactionCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Transactions are tracked in {code}.'**
-  String errorTransactionCurrency(String code);
 
   /// No description provided for @errorReceiptCurrency.
   ///
