@@ -8,7 +8,7 @@ import 'package:ant_budget/app/router/app_router.dart';
 import 'package:ant_budget/app/router/app_routes.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/providers/database_providers.dart';
-import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
+import 'package:ant_budget/core/data/database/seeders/default_category_seeder.dart';
 
 void main() {
   Future<void> shutDown(WidgetTester tester, AppDatabase database) async {

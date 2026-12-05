@@ -1,4 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
@@ -23,9 +24,8 @@ final class DeleteCategoryUseCase {
   Future<Result<Unit, Failure>> call(int categoryId) async {
     if (categoryId <= 0) {
       return Result.failure(
-        NotFoundFailure(
-          message: 'That category no longer exists.',
-          entityType: 'category',
+        NotFoundFailureHelper.forEntity(
+          entityType: 'Category',
           entityId: categoryId,
         ),
       );
@@ -38,9 +38,8 @@ final class DeleteCategoryUseCase {
         DeleteCategoryOutcome.deleted => Result.success(Unit.instance),
         DeleteCategoryOutcome.inUse => Result.failure(_inUse),
         DeleteCategoryOutcome.missing => Result.failure(
-          NotFoundFailure(
-            message: 'That category no longer exists.',
-            entityType: 'category',
+          NotFoundFailureHelper.forEntity(
+            entityType: 'Category',
             entityId: categoryId,
           ),
         ),

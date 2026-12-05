@@ -9,7 +9,7 @@ import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/year_month.dart';
-import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
+import 'package:ant_budget/core/data/database/seeders/default_category_seeder.dart';
 import 'package:ant_budget/features/reports/presentation/screens/reports_screen.dart';
 import 'package:ant_budget/features/reports/presentation/widgets/category_breakdown_chart.dart';
 import 'package:ant_budget/features/transactions/data/mappers/transaction_mapper.dart';

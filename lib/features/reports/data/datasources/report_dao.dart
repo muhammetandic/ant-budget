@@ -7,6 +7,17 @@ import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/reports/domain/values/expense_group.dart';
 
+/// Shared filter for expense aggregate queries: period and transaction kind.
+///
+/// Extracted to a top-level function for testability and reuse across DAOs.
+Expression<bool> expenseFilter(
+  $TransactionsTable table,
+  YearMonth period,
+) =>
+    table.occurredAt.isBiggerOrEqualValue(period.start) &
+    table.occurredAt.isSmallerThanValue(period.endExclusive) &
+    table.kind.equalsValue(TransactionKind.expense);
+
 /// Data source owning every SQL statement the reports feature needs.
 ///
 /// It aggregates `transactions` directly: the table belongs to the core schema,
@@ -36,11 +47,7 @@ class ReportDao {
 
     final query = _database.selectOnly(table)
       ..addColumns([categoryId, merchant, amount, count, lastSeen])
-      ..where(
-        table.occurredAt.isBiggerOrEqualValue(period.start) &
-            table.occurredAt.isSmallerThanValue(period.endExclusive) &
-            table.kind.equalsValue(TransactionKind.expense),
-      )
+      ..where(expenseFilter(table, period))
       ..groupBy([categoryId, merchant]);
 
     return query

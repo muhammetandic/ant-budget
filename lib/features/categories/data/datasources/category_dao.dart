@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:ant_budget/core/data/database/app_database.dart';
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_stream_x.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 import 'package:ant_budget/core/utils/stream_extensions.dart';
 import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
 
@@ -71,8 +72,7 @@ class CategoryDao {
       ..limit(1);
     final row = await query.getSingleOrNull();
     if (row == null) {
-      throw NotFoundFailure(
-        message: 'That category no longer exists.',
+      throw NotFoundFailureHelper.forEntity(
         entityType: 'Category',
         entityId: id,
       );
@@ -111,8 +111,7 @@ class CategoryDao {
       _database.categories,
     )..where((c) => c.id.equals(id))).write(companion);
     if (rows == 0) {
-      throw NotFoundFailure(
-        message: 'That category no longer exists.',
+      throw NotFoundFailureHelper.forEntity(
         entityType: 'Category',
         entityId: id,
       );

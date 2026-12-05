@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/app_database.dart';
-import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/failure_stream_x.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 
 /// Data source owning SQL statements for `debts`.
 class DebtDao {
@@ -26,7 +26,12 @@ class DebtDao {
     final rows = await (_database.update(
       _database.debts,
     )..where((d) => d.id.equals(id))).write(companion);
-    if (rows == 0) throw _missingDebt(id);
+    if (rows == 0) {
+      throw NotFoundFailureHelper.forEntity(
+        entityType: 'DebtEntry',
+        entityId: id,
+      );
+    }
     return id;
   }
 
@@ -39,13 +44,12 @@ class DebtDao {
     final rows =
         await (_database.update(_database.debts)..where((d) => d.id.equals(id)))
             .write(DebtsCompanion(isSettled: Value(isSettled)));
-    if (rows == 0) throw _missingDebt(id);
+    if (rows == 0) {
+      throw NotFoundFailureHelper.forEntity(
+        entityType: 'DebtEntry',
+        entityId: id,
+      );
+    }
     return rows;
   }
-
-  NotFoundFailure _missingDebt(int id) => NotFoundFailure(
-    message: 'That debt entry no longer exists.',
-    entityType: 'DebtEntry',
-    entityId: id,
-  );
 }

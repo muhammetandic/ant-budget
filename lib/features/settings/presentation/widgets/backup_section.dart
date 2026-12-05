@@ -143,14 +143,14 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       if (!mounted) {
         // Widget unmounted but restore may have swapped the DB file.
         // Trigger finalization via provider so it runs to completion.
-        unawaited(ref.read(finalizeBackupRestoreFnProvider)());
+        unawaited(ref.read(finalizeBackupRestoreFnProvider)(ref));
         return;
       }
       switch (result) {
         case RestoreSuccess():
           // Use provider-based finalizer that completes even if widget unmounts.
           try {
-            await ref.read(finalizeBackupRestoreFnProvider)();
+            await ref.read(finalizeBackupRestoreFnProvider)(ref);
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -171,7 +171,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           try {
             // Restore closes the active connection before swapping files. Even
             // a failed swap must reopen the original database after rollback.
-            await reopenDatabaseAfterRestore(ref as Ref);
+            await reopenDatabaseAfterRestore(ref);
           } catch (_) {
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(

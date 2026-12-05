@@ -1,5 +1,6 @@
 import 'package:ant_budget/core/error/failure.dart';
 import 'package:ant_budget/core/error/result.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/features/transactions/domain/repositories/transaction_repository.dart';
 
@@ -13,8 +14,7 @@ final class DeleteTransactionUseCase {
     if (transactionId <= 0) {
       return Future.value(
         Result.failure(
-          NotFoundFailure(
-            message: 'That transaction no longer exists.',
+          NotFoundFailureHelper.forEntity(
             entityType: 'Transaction',
             entityId: transactionId,
           ),

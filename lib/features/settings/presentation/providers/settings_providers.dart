@@ -82,7 +82,7 @@ CheckGoogleSignInStatusUseCase checkGoogleSignInStatusUseCase(Ref ref) =>
     CheckGoogleSignInStatusUseCase(ref.watch(backupRepositoryProvider));
 
 /// Reopens the database and checks it after a restore attempt.
-Future<void> reopenDatabaseAfterRestore(Ref ref) async {
+Future<void> reopenDatabaseAfterRestore(WidgetRef ref) async {
   ref.invalidate(appDatabaseProvider);
   await ref
       .read(appDatabaseProvider)
@@ -91,15 +91,19 @@ Future<void> reopenDatabaseAfterRestore(Ref ref) async {
 }
 
 /// Runs migrations on the restored database, then discards its rollback.
-Future<void> finalizeBackupRestore(Ref ref) async {
+Future<void> finalizeBackupRestore(WidgetRef ref) async {
   await reopenDatabaseAfterRestore(ref);
   await ref.read(confirmBackupRestoreUseCaseProvider)();
 }
 
 /// Provider that returns a function to finalize backup restore.
-/// Calling this function runs to completion regardless of UI mount state.
-final finalizeBackupRestoreFnProvider = Provider<Future<void> Function()>((ref) {
-  return () async {
-    await finalizeBackupRestore(ref);
+/// This avoids capturing a potentially stale `Ref` by providing a function
+/// that can be called with a fresh `Ref` when needed.
+/// 
+/// Note: The calling code should use `ref.read(finalizeBackupRestoreFnProvider)(ref)`
+/// which returns a function that takes a `WidgetRef` and calls `finalizeBackupRestore` with it.
+final finalizeBackupRestoreFnProvider = Provider<Future<void> Function(WidgetRef)>((ref) {
+  return (WidgetRef newRef) async {
+    await finalizeBackupRestore(newRef);
   };
 });

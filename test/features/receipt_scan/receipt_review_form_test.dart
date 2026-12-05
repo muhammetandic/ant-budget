@@ -10,7 +10,7 @@ import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/transaction_source.dart';
-import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
+import 'package:ant_budget/core/data/database/seeders/default_category_seeder.dart';
 import 'package:ant_budget/features/receipt_scan/domain/entities/scanned_receipt.dart';
 import 'package:ant_budget/features/receipt_scan/presentation/widgets/receipt_review_form.dart';
 import 'package:ant_budget/features/transactions/data/mappers/transaction_mapper.dart';

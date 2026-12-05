@@ -1,4 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/values/unit.dart';
 import 'package:ant_budget/features/debts/data/datasources/debt_dao.dart';
@@ -27,8 +28,7 @@ final class DebtRepositoryImpl implements DebtRepository {
       Result.attemptAsync(() async {
         final rows = await _dao.deleteById(id);
         if (rows == 0) {
-          throw NotFoundFailure(
-            message: 'That debt entry no longer exists.',
+          throw NotFoundFailureHelper.forEntity(
             entityType: 'DebtEntry',
             entityId: id,
           );

@@ -14,7 +14,7 @@ import 'package:ant_budget/features/budget/presentation/screens/budget_screen.da
 import 'package:ant_budget/features/budget/presentation/widgets/category_budget_delete_button.dart';
 import 'package:ant_budget/features/budget/presentation/widgets/category_budget_form.dart';
 import 'package:ant_budget/features/budget/presentation/widgets/category_budget_tile.dart';
-import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
+import 'package:ant_budget/core/data/database/seeders/default_category_seeder.dart';
 import 'package:ant_budget/features/transactions/data/mappers/transaction_mapper.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 import 'package:ant_budget/l10n/l10n.dart';

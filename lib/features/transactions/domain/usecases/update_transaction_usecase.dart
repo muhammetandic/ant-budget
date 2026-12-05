@@ -1,4 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/features/categories/domain/entities/category.dart';
 import 'package:ant_budget/features/categories/domain/repositories/category_repository.dart';
@@ -21,8 +22,7 @@ final class UpdateTransactionUseCase {
     final id = transaction.id;
     if (id == null || id <= 0) {
       return Result.failure(
-        NotFoundFailure(
-          message: 'That transaction no longer exists.',
+        NotFoundFailureHelper.forEntity(
           entityType: 'Transaction',
           entityId: id,
         ),

@@ -8,7 +8,7 @@ import 'package:ant_budget/core/values/currency.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
 import 'package:ant_budget/core/values/year_month.dart';
-import 'package:ant_budget/features/categories/data/datasources/default_category_seeder.dart';
+import 'package:ant_budget/core/data/database/seeders/default_category_seeder.dart';
 import 'package:ant_budget/features/transactions/data/mappers/transaction_mapper.dart';
 import 'package:ant_budget/features/transactions/domain/entities/transaction.dart';
 import 'package:ant_budget/features/transactions/presentation/widgets/transaction_list.dart';

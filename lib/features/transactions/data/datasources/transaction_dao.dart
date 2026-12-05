@@ -8,6 +8,20 @@ import 'package:ant_budget/core/values/transaction_source.dart';
 import 'package:ant_budget/core/values/year_month.dart';
 import 'package:ant_budget/features/transactions/domain/values/transaction_filter.dart';
 
+/// Shared filter of both aggregate queries: period and kind.
+///
+/// Extracted to a top-level function for testability. The `TransactionDao` class
+/// delegates to this function to keep the SQL logic decoupled from the database
+/// instance.
+Expression<bool> _aggregateCondition(
+  $TransactionsTable table,
+  YearMonth period,
+  TransactionKind kind,
+) =>
+    table.occurredAt.isBiggerOrEqualValue(period.start) &
+    table.occurredAt.isSmallerThanValue(period.endExclusive) &
+    table.kind.equalsValue(kind);
+
 /// Data source owning every SQL statement that touches `transactions`.
 ///
 /// It is a plain class (no Drift DAO mixin) so it can be constructed with the
@@ -126,15 +140,4 @@ class TransactionDao {
   Future<int> deleteById(int id) => (_database.delete(
     _database.transactions,
   )..where((t) => t.id.equals(id))).go();
-
-  /// Shared filter of both aggregate queries: period and kind.
-  /// Currency is always TRY, so no currency filter needed.
-  Expression<bool> _aggregateCondition(
-    $TransactionsTable table,
-    YearMonth period,
-    TransactionKind kind,
-  ) =>
-      table.occurredAt.isBiggerOrEqualValue(period.start) &
-      table.occurredAt.isSmallerThanValue(period.endExclusive) &
-      table.kind.equalsValue(kind);
 }

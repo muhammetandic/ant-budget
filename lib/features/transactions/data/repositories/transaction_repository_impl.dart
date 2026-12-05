@@ -1,4 +1,5 @@
 import 'package:ant_budget/core/error/failure.dart';
+import 'package:ant_budget/core/error/not_found_failure_helper.dart';
 import 'package:ant_budget/core/error/result.dart';
 import 'package:ant_budget/core/values/money.dart';
 import 'package:ant_budget/core/values/transaction_kind.dart';
@@ -84,7 +85,12 @@ final class TransactionRepositoryImpl implements TransactionRepository {
         id,
         TransactionMapper.toUpdateCompanion(transaction),
       );
-      if (rows == 0) throw _missingTransaction(id);
+      if (rows == 0) {
+        throw NotFoundFailureHelper.forEntity(
+          entityType: 'Transaction',
+          entityId: id,
+        );
+      }
       return id;
     });
   }
@@ -94,14 +100,13 @@ final class TransactionRepositoryImpl implements TransactionRepository {
       Result.attemptAsync(() async {
         final imagePath = await _dao.receiptImagePathById(id);
         final rows = await _dao.deleteById(id);
-        if (rows == 0) throw _missingTransaction(id);
+        if (rows == 0) {
+          throw NotFoundFailureHelper.forEntity(
+            entityType: 'Transaction',
+            entityId: id,
+          );
+        }
         await _images.delete(imagePath);
         return Unit.instance;
       });
-
-  NotFoundFailure _missingTransaction(int id) => NotFoundFailure(
-    message: 'That transaction no longer exists.',
-    entityType: 'Transaction',
-    entityId: id,
-  );
 }

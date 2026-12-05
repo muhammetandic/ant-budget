@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ant_budget/core/data/database/database_seeder.dart';
+import 'package:ant_budget/core/data/database/schema/schema_helper.dart';
 import 'package:ant_budget/core/data/error/infrastructure_failure_mapper.dart';
 import 'package:ant_budget/core/data/database/tables/tables.dart';
 
@@ -15,23 +16,24 @@ part 'app_database.g.dart';
 
 /// The single Drift database of the application.
 ///
-/// It is opened once (see `appDatabaseProvider`) and shared by every feature
-/// data source. DAOs live inside their feature and only receive this instance,
-/// which keeps query logic close to the feature that owns it.
+/// It is opened once (see `appDatabaseProvider`) and kept alive for the whole
+/// app, then closed when the provider container is disposed. Every feature DAO
+/// depends on this provider, which is the dependency inversion the domain relies
+/// on: nothing above the data layer ever mentions Drift.
 @DriftDatabase(
   tables: [Budgets, CategoryBudgets, Categories, Transactions, Debts],
 )
 class AppDatabase extends _$AppDatabase {
-  static const categoryBudgetSchemaVersion = 2;
-  static const debtSchemaVersion = 3;
-  static const categoryKindSchemaVersion = 4;
-  static const currencyOnlySchemaVersion = 5;
+  static const categoryBudgetSchemaVersion = SchemaHelper.categoryBudgets;
+  static const debtSchemaVersion = SchemaHelper.debts;
+  static const categoryKindSchemaVersion = SchemaHelper.categoryKind;
+  static const currencyOnlySchemaVersion = SchemaHelper.singleCurrency;
 
   /// Version the running app expects after every migration has run.
   ///
   /// Keep this pointing at the newest migration. Backup validation uses it to
   /// decide whether a restored database is safe to keep.
-  static const currentSchemaVersion = currencyOnlySchemaVersion;
+  static const currentSchemaVersion = SchemaHelper.latestVersion;
 
   /// Creates the database on top of [executor].
   ///
