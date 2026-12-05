@@ -24,7 +24,7 @@ void main() {
                 label: 'Transactions',
               ),
               NavigationDestination(
-                icon: Icon(Icons.savings_outlined),
+                icon: Icon(Icons.track_changes_outlined),
                 label: 'Budget',
               ),
             ],

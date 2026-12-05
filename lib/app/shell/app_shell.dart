@@ -72,8 +72,8 @@ class _AppShellState extends State<AppShell> {
             label: l10n.navTransactions,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.savings_outlined),
-            selectedIcon: const Icon(Icons.savings),
+            icon: const Icon(Icons.track_changes_outlined),
+            selectedIcon: const Icon(Icons.track_changes),
             label: l10n.navBudget,
           ),
           NavigationDestination(

@@ -148,26 +148,22 @@ class TransactionList extends ConsumerWidget {
             : total + transaction.amount;
       }
       final today = DateTime.now();
+      final todayDate = DateTime(today.year, today.month, today.day);
+      final yesterdayDate = todayDate.subtract(const Duration(days: 1));
+      final shortDate = DateFormatter.short(entry.key, languageCode: language);
       final prefix = switch (entry.key) {
-        DateTime(:final year, :final month, :final day)
-            when year == today.year &&
-                month == today.month &&
-                day == today.day =>
-          l10n.dateToday,
-        _ when entry.key == DateTime(today.year, today.month, today.day - 1) =>
-          l10n.dateYesterday,
-        _ => DateFormatter.short(entry.key, languageCode: language),
+        _ when entry.key == todayDate => l10n.dateToday,
+        _ when entry.key == yesterdayDate => l10n.dateYesterday,
+        _ => null,
       };
       final amount = MoneyFormatter.format(total, languageCode: language);
-      final shortDate = DateFormatter.short(entry.key, languageCode: language).toUpperCase();
+      final upperDate = _upperCase(shortDate, language);
       rows.add(
         _DayHeaderData(
-          label:
-              prefix == shortDate
-                  ? shortDate
-                  : '${prefix.toUpperCase()} · $shortDate',
-          total:
-              total.isNegative || total.isZero ? amount : '+$amount',
+          label: prefix == null
+              ? upperDate
+              : '${_upperCase(prefix, language)} · $upperDate',
+          total: total.isNegative || total.isZero ? amount : '+$amount',
         ),
       );
       rows.addAll(entry.value);
@@ -282,4 +278,9 @@ class _DeleteBackground extends StatelessWidget {
       child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
     );
   }
+}
+
+String _upperCase(String value, String languageCode) {
+  if (languageCode == 'tr') return value.replaceAll('i', 'İ').toUpperCase();
+  return value.toUpperCase();
 }

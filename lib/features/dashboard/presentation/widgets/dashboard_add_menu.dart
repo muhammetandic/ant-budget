@@ -41,14 +41,14 @@ class _DashboardAddMenuState extends State<DashboardAddMenu> {
                       label: l10n.scanTitle,
                       onPressed: () => _go(AppRoutes.scan),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _Action(
                       key: const ValueKey('dashboardAddTransactionAction'),
                       icon: Icons.receipt_long_outlined,
                       label: l10n.addTransactionTitle,
                       onPressed: () => _go(AppRoutes.addTransaction),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                   ],
                 )
               : const SizedBox.shrink(),
@@ -91,7 +91,7 @@ class _Action extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.designPalette;
     final border = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       side: BorderSide(color: palette.line),
     );
 
@@ -105,19 +105,19 @@ class _Action extends StatelessWidget {
         excludeFromSemantics: true,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 18, color: palette.text),
-                const SizedBox(width: 8),
+                Icon(icon, size: 22, color: palette.text),
+                const SizedBox(width: 10),
                 Text(
                   label,
                   style: TextStyle(
                     color: palette.text,
-                    fontSize: 11,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

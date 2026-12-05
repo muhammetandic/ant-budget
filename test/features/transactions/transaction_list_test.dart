@@ -140,4 +140,26 @@ void main() {
     expect(find.text('+₺0,00'), findsNothing);
     expect(find.text('₺0,00'), findsOneWidget);
   });
+
+  testWidgets('day group label is not duplicated for plain dates', (
+    tester,
+  ) async {
+    await pumpList(
+      tester,
+      groupByDay: true,
+      rows: [
+        Transaction(
+          amount: Money(5000, Currency.turkishLira),
+          categoryId: 1,
+          occurredAt: DateTime(2026, 4, 10),
+          kind: TransactionKind.expense,
+          description: 'Kahve',
+        ),
+      ],
+    );
+
+    // Turkish April short name is "Nis" -> locale-aware upper case "NİS".
+    expect(find.text('10 NİS 2026'), findsOneWidget);
+    expect(find.textContaining('10 NİS 2026 · 10 NİS 2026'), findsNothing);
+  });
 }
